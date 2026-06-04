@@ -1,0 +1,113 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_046_GP0P00",
+    "WBENCH_046_GP2P00",
+    "WBENCH_047_GM2P00",
+    "WBENCH_047_GP0P00",
+    "WBENCH_047_GP2P00",
+    "WBENCH_048_GM2P00",
+    "WBENCH_048_GP0P00",
+    "WBENCH_048_GP2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553356-Q48Y2J9HMIme75KqJbtA\",\"object\":\"chat.completion\",\"created\":1780553356,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"OpenAI\",\"system_fingerprint\":\"fp_2d3cd316d9\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_046_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T090\\\", \\\"T012\\\", \\\"T005\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Localized sine terms and high-frequency cosines capture the main contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_046_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T016\\\"],\\n      \\\"reasoning\\\": \\\"Combination of localized sine and high-frequency cosines explains the behavior effectively.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_047_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Localized sine terms with dominant cosines provide a strong fit to the data.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_047_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T090\\\", \\\"T012\\\", \\\"T005\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Localized sine terms and high-frequency cosines are crucial for capturing the dynamics.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_047_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Localized sine terms combined with dominant cosines explain the observed contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_048_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Localized sine terms and high-frequency cosines effectively capture the main contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_048_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T090\\\", \\\"T012\\\", \\\"T005\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Localized sine terms and dominant cosines are essential for explaining the behavior.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_048_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Combination of localized sine terms and high-frequency cosines captures the dynamics well.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7781,\"completion_tokens\":505,\"total_tokens\":8286,\"cost\":0.00147015,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00147015,\"upstream_inference_prompt_cost\":0.00116715,\"upstream_inference_completions_cost\":0.000303},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_046_GP0P00",
+      "selected_term_ids": [
+        "T090",
+        "T012",
+        "T005",
+        "T001"
+      ],
+      "reasoning": "Localized sine terms and high-frequency cosines capture the main contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 11.403128623962402
+    },
+    {
+      "problem": "WBENCH_046_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T016"
+      ],
+      "reasoning": "Combination of localized sine and high-frequency cosines explains the behavior effectively.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 11.403133392333984
+    },
+    {
+      "problem": "WBENCH_047_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T001"
+      ],
+      "reasoning": "Localized sine terms with dominant cosines provide a strong fit to the data.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 11.403136014938354
+    },
+    {
+      "problem": "WBENCH_047_GP0P00",
+      "selected_term_ids": [
+        "T090",
+        "T012",
+        "T005",
+        "T001"
+      ],
+      "reasoning": "Localized sine terms and high-frequency cosines are crucial for capturing the dynamics.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 11.403138160705566
+    },
+    {
+      "problem": "WBENCH_047_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T001"
+      ],
+      "reasoning": "Localized sine terms combined with dominant cosines explain the observed contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 11.403140544891357
+    },
+    {
+      "problem": "WBENCH_048_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T001"
+      ],
+      "reasoning": "Localized sine terms and high-frequency cosines effectively capture the main contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 11.403142929077148
+    },
+    {
+      "problem": "WBENCH_048_GP0P00",
+      "selected_term_ids": [
+        "T090",
+        "T012",
+        "T005",
+        "T001"
+      ],
+      "reasoning": "Localized sine terms and dominant cosines are essential for explaining the behavior.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 11.403144836425781
+    },
+    {
+      "problem": "WBENCH_048_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T001"
+      ],
+      "reasoning": "Combination of localized sine terms and high-frequency cosines captures the dynamics well.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 11.403146982192993
+    }
+  ]
+}

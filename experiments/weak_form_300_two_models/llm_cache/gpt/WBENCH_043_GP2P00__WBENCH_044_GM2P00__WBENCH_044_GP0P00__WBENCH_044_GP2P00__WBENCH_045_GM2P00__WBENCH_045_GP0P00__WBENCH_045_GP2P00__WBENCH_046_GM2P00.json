@@ -1,0 +1,121 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_043_GP2P00",
+    "WBENCH_044_GM2P00",
+    "WBENCH_044_GP0P00",
+    "WBENCH_044_GP2P00",
+    "WBENCH_045_GM2P00",
+    "WBENCH_045_GP0P00",
+    "WBENCH_045_GP2P00",
+    "WBENCH_046_GM2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553340-qiOs46vU6XTomzoAVI54\",\"object\":\"chat.completion\",\"created\":1780553340,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"Azure\",\"system_fingerprint\":\"fp_4dcfea0a44\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_043_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Combination of high contribution cosine and sine terms with localized terms for better accuracy.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_044_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\", \\\"T091\\\"],\\n      \\\"reasoning\\\": \\\"Strong cosine and sine terms complemented by localized terms to capture variations.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_044_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Effective mix of dominant cosine and sine terms with localized contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_044_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Utilizes high contribution terms to model the behavior accurately.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_045_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Combination of strong cosine and sine terms with localized terms for comprehensive modeling.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_045_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T091\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Incorporates localized terms with dominant sine and cosine contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_045_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"High contribution terms selected for accurate representation of the problem.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_046_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Effective combination of cosine and sine terms with localized contributions for accuracy.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7702,\"completion_tokens\":527,\"total_tokens\":8229,\"cost\":0.0014715,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0014715,\"upstream_inference_prompt_cost\":0.0011553,\"upstream_inference_completions_cost\":0.0003162},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_043_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088",
+        "T001"
+      ],
+      "reasoning": "Combination of high contribution cosine and sine terms with localized terms for better accuracy.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.155774831771851
+    },
+    {
+      "problem": "WBENCH_044_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088",
+        "T091"
+      ],
+      "reasoning": "Strong cosine and sine terms complemented by localized terms to capture variations.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.155779838562012
+    },
+    {
+      "problem": "WBENCH_044_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088",
+        "T001"
+      ],
+      "reasoning": "Effective mix of dominant cosine and sine terms with localized contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.15578293800354
+    },
+    {
+      "problem": "WBENCH_044_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088",
+        "T001"
+      ],
+      "reasoning": "Utilizes high contribution terms to model the behavior accurately.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.155785322189331
+    },
+    {
+      "problem": "WBENCH_045_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088",
+        "T001"
+      ],
+      "reasoning": "Combination of strong cosine and sine terms with localized terms for comprehensive modeling.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.155787944793701
+    },
+    {
+      "problem": "WBENCH_045_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T091",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Incorporates localized terms with dominant sine and cosine contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.155790567398071
+    },
+    {
+      "problem": "WBENCH_045_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088",
+        "T001"
+      ],
+      "reasoning": "High contribution terms selected for accurate representation of the problem.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.155792951583862
+    },
+    {
+      "problem": "WBENCH_046_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088",
+        "T001"
+      ],
+      "reasoning": "Effective combination of cosine and sine terms with localized contributions for accuracy.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.155795097351074
+    }
+  ]
+}

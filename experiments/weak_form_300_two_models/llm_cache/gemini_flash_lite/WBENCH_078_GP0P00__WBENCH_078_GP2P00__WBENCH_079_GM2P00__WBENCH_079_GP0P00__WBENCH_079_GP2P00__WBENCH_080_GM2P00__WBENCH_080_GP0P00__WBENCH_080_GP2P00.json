@@ -1,0 +1,113 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "problems": [
+    "WBENCH_078_GP0P00",
+    "WBENCH_078_GP2P00",
+    "WBENCH_079_GM2P00",
+    "WBENCH_079_GP0P00",
+    "WBENCH_079_GP2P00",
+    "WBENCH_080_GM2P00",
+    "WBENCH_080_GP0P00",
+    "WBENCH_080_GP2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553586-ALYzSBaIGG6uYnBoHQI5\",\"object\":\"chat.completion\",\"created\":1780553586,\"model\":\"google/gemini-2.5-flash-lite\",\"provider\":\"Google\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"STOP\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_078_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"Top Fourier terms (cos6, cos8, sin3) and a localized sin7 term capture the dominant contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_078_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The highest contribution terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_079_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The most significant terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_079_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The top terms are Fourier (cos6, cos8, sin3) and a localized sin7 term, indicating a combination of periodic and localized forcing.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_079_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The highest contribution terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_080_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The dominant terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_080_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The leading terms are Fourier (cos6, cos8, sin3) and a localized sin7 term, suggesting a combination of periodic and localized forcing.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_080_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The most influential terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":10497,\"completion_tokens\":841,\"total_tokens\":11338,\"cost\":0.0013861,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0013861,\"upstream_inference_prompt_cost\":0.0010497,\"upstream_inference_completions_cost\":0.0003364},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_078_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "Top Fourier terms (cos6, cos8, sin3) and a localized sin7 term capture the dominant contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 3.3888237476348877
+    },
+    {
+      "problem": "WBENCH_078_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The highest contribution terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 3.3888278007507324
+    },
+    {
+      "problem": "WBENCH_079_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The most significant terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 3.3888306617736816
+    },
+    {
+      "problem": "WBENCH_079_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The top terms are Fourier (cos6, cos8, sin3) and a localized sin7 term, indicating a combination of periodic and localized forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 3.3888325691223145
+    },
+    {
+      "problem": "WBENCH_079_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The highest contribution terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 3.3888347148895264
+    },
+    {
+      "problem": "WBENCH_080_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The dominant terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 3.388836622238159
+    },
+    {
+      "problem": "WBENCH_080_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The leading terms are Fourier (cos6, cos8, sin3) and a localized sin7 term, suggesting a combination of periodic and localized forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 3.388838768005371
+    },
+    {
+      "problem": "WBENCH_080_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The most influential terms are Fourier (cos6, cos8, sin3) and a localized sin7 term.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 3.388840675354004
+    }
+  ]
+}

@@ -179,6 +179,39 @@ print('corpus_ok', len(rows))
 PY
 ```
 
+
+## Actual Task-2 runner discovered during validation
+
+A task-2 runner now exists at `experiments/weak_form_300_two_models/run.py`. Its actual CLI differs from the initial wrapper contract above and should be treated as the current implementation source of truth unless worker-2/leader changes it:
+
+```bash
+/home/sum/miniconda3/envs/pdesr/bin/python \
+  experiments/weak_form_300_two_models/run.py \
+  --models google/gemini-2.5-flash-lite openai/gpt-4o-mini \
+  --limit 3 \
+  --timeout 120
+```
+
+Full run with the actual CLI:
+
+```bash
+/home/sum/miniconda3/envs/pdesr/bin/python \
+  experiments/weak_form_300_two_models/run.py \
+  --models google/gemini-2.5-flash-lite openai/gpt-4o-mini \
+  --batch-size 8 \
+  --top-k 24 \
+  --timeout 240 \
+  --force-llm
+```
+
+Actual runner behavior:
+
+- Reads the canonical problem list from `data/benchmarks/wave/accepted.json`.
+- Builds a weak-form dictionary from ID data, sends top ranked dictionary terms to each model, asks each model to select up to 5 term IDs, refits selected terms on ID data, and evaluates final `f,g` on ID/OOD raw grids.
+- Loads the OpenRouter API key from process `OPENROUTER_API_KEY`, `.env` `OPENROUTER_API_KEY`, or `.env` `KEY`, without printing secrets.
+- Writes only under `experiments/weak_form_300_two_models/`: `results/`, `llm_cache/`, `summary.csv`, `summary.json`, and `REPORT.md`.
+- Falls back to deterministic top-5 weak-form terms if the API call fails; validate `selection_source` to distinguish true model selections from fallbacks.
+
 ## Required output-owned wrapper contract
 
 Because the reusable scripts write outside the assigned output root, the full 300×2 run should be launched through a new output-owned wrapper under `experiments/weak_form_300_two_models/`.

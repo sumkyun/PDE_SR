@@ -1,0 +1,121 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "problems": [
+    "WBENCH_003_GP2P00",
+    "WBENCH_004_GM2P00",
+    "WBENCH_004_GP0P00",
+    "WBENCH_004_GP2P00",
+    "WBENCH_005_GM2P00",
+    "WBENCH_005_GP0P00",
+    "WBENCH_005_GP2P00",
+    "WBENCH_006_GM2P00"
+  ],
+  "error": "ValueError('unbalanced JSON response')",
+  "raw_response": null,
+  "selections": [
+    {
+      "problem": "WBENCH_003_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "LLM unavailable; deterministic top-5 weak-form fallback. error=ValueError('unbalanced JSON response')",
+      "selection_source": "fallback_top5_llm_error",
+      "elapsed_llm_sec": 2.0157036781311035
+    },
+    {
+      "problem": "WBENCH_004_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "LLM unavailable; deterministic top-5 weak-form fallback. error=ValueError('unbalanced JSON response')",
+      "selection_source": "fallback_top5_llm_error",
+      "elapsed_llm_sec": 2.01570725440979
+    },
+    {
+      "problem": "WBENCH_004_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "LLM unavailable; deterministic top-5 weak-form fallback. error=ValueError('unbalanced JSON response')",
+      "selection_source": "fallback_top5_llm_error",
+      "elapsed_llm_sec": 2.015709638595581
+    },
+    {
+      "problem": "WBENCH_004_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "LLM unavailable; deterministic top-5 weak-form fallback. error=ValueError('unbalanced JSON response')",
+      "selection_source": "fallback_top5_llm_error",
+      "elapsed_llm_sec": 2.0157113075256348
+    },
+    {
+      "problem": "WBENCH_005_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "LLM unavailable; deterministic top-5 weak-form fallback. error=ValueError('unbalanced JSON response')",
+      "selection_source": "fallback_top5_llm_error",
+      "elapsed_llm_sec": 2.0157132148742676
+    },
+    {
+      "problem": "WBENCH_005_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "LLM unavailable; deterministic top-5 weak-form fallback. error=ValueError('unbalanced JSON response')",
+      "selection_source": "fallback_top5_llm_error",
+      "elapsed_llm_sec": 2.0157158374786377
+    },
+    {
+      "problem": "WBENCH_005_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "LLM unavailable; deterministic top-5 weak-form fallback. error=ValueError('unbalanced JSON response')",
+      "selection_source": "fallback_top5_llm_error",
+      "elapsed_llm_sec": 2.0157177448272705
+    },
+    {
+      "problem": "WBENCH_006_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "LLM unavailable; deterministic top-5 weak-form fallback. error=ValueError('unbalanced JSON response')",
+      "selection_source": "fallback_top5_llm_error",
+      "elapsed_llm_sec": 2.0157196521759033
+    }
+  ]
+}

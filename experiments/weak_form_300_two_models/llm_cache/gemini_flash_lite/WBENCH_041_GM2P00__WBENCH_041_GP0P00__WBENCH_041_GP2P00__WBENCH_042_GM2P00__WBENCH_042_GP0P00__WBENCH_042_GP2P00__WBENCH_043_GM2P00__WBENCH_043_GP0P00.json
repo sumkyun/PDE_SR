@@ -1,0 +1,121 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "problems": [
+    "WBENCH_041_GM2P00",
+    "WBENCH_041_GP0P00",
+    "WBENCH_041_GP2P00",
+    "WBENCH_042_GM2P00",
+    "WBENCH_042_GP0P00",
+    "WBENCH_042_GP2P00",
+    "WBENCH_043_GM2P00",
+    "WBENCH_043_GP0P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553314-rC92QLOXTExQLrShO6QP\",\"object\":\"chat.completion\",\"created\":1780553314,\"model\":\"google/gemini-2.5-flash-lite\",\"provider\":\"Google\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"STOP\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\\"problems\\\":[{\\\"problem\\\":\\\"WBENCH_041_GM2P00\\\",\\\"selected_term_ids\\\":[\\\"T012\\\",\\\"T016\\\",\\\"T005\\\",\\\"T013\\\",\\\"T090\\\"],\\\"reasoning\\\":\\\"Top terms are dominated by high-frequency cosine and sine waves, with a localized sine wave also showing significant contribution.\\\"},{\\\"problem\\\":\\\"WBENCH_041_GP0P00\\\",\\\"selected_term_ids\\\":[\\\"T012\\\",\\\"T016\\\",\\\"T005\\\",\\\"T013\\\",\\\"T090\\\"],\\\"reasoning\\\":\\\"Similar to WBENCH_041_GM2P00, high-frequency trigonometric terms and a localized sine wave are the most important.\\\"},{\\\"problem\\\":\\\"WBENCH_041_GP2P00\\\",\\\"selected_term_ids\\\":[\\\"T012\\\",\\\"T016\\\",\\\"T005\\\",\\\"T013\\\",\\\"T090\\\"],\\\"reasoning\\\":\\\"The dominant terms are high-frequency trigonometric functions, including a localized sine wave, indicating a complex spatial structure.\\\"},{\\\"problem\\\":\\\"WBENCH_042_GM2P00\\\",\\\"selected_term_ids\\\":[\\\"T012\\\",\\\"T016\\\",\\\"T005\\\",\\\"T013\\\",\\\"T090\\\"],\\\"reasoning\\\":\\\"The forcing term is well-represented by a combination of high-frequency trigonometric functions and a localized sine wave.\\\"},{\\\"problem\\\":\\\"WBENCH_042_GP0P00\\\",\\\"selected_term_ids\\\":[\\\"T012\\\",\\\"T016\\\",\\\"T005\\\",\\\"T013\\\",\\\"T090\\\"],\\\"reasoning\\\":\\\"High-frequency trigonometric terms and localized sine waves are the most significant contributors to the forcing term.\\\"},{\\\"problem\\\":\\\"WBENCH_042_GP2P00\\\",\\\"selected_term_ids\\\":[\\\"T012\\\",\\\"T016\\\",\\\"T005\\\",\\\"T013\\\",\\\"T090\\\"],\\\"reasoning\\\":\\\"The forcing term is primarily composed of high-frequency trigonometric functions and a localized sine wave, suggesting a spatially oscillatory behavior.\\\"},{\\\"problem\\\":\\\"WBENCH_043_GM2P00\\\",\\\"selected_term_ids\\\":[\\\"T012\\\",\\\"T016\\\",\\\"T005\\\",\\\"T013\\\",\\\"T090\\\"],\\\"reasoning\\\":\\\"The forcing term is well-approximated by a combination of high-frequency trigonometric functions and a localized sine wave.\\\"},{\\\"problem\\\":\\\"WBENCH_043_GP0P00\\\",\\\"selected_term_ids\\\":[\\\"T012\\\",\\\"T016\\\",\\\"T005\\\",\\\"T013\\\",\\\"T090\\\"],\\\"reasoning\\\":\\\"The most important terms are high-frequency trigonometric functions and a localized sine wave, indicating a complex spatial structure.\\\"}]}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":10438,\"completion_tokens\":603,\"total_tokens\":11041,\"cost\":0.001285,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.001285,\"upstream_inference_prompt_cost\":0.0010438,\"upstream_inference_completions_cost\":0.0002412},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_041_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "Top terms are dominated by high-frequency cosine and sine waves, with a localized sine wave also showing significant contribution.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.7959229946136475
+    },
+    {
+      "problem": "WBENCH_041_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "Similar to WBENCH_041_GM2P00, high-frequency trigonometric terms and a localized sine wave are the most important.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.7959272861480713
+    },
+    {
+      "problem": "WBENCH_041_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The dominant terms are high-frequency trigonometric functions, including a localized sine wave, indicating a complex spatial structure.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.7959303855895996
+    },
+    {
+      "problem": "WBENCH_042_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The forcing term is well-represented by a combination of high-frequency trigonometric functions and a localized sine wave.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.7959327697753906
+    },
+    {
+      "problem": "WBENCH_042_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "High-frequency trigonometric terms and localized sine waves are the most significant contributors to the forcing term.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.7959349155426025
+    },
+    {
+      "problem": "WBENCH_042_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The forcing term is primarily composed of high-frequency trigonometric functions and a localized sine wave, suggesting a spatially oscillatory behavior.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.7959375381469727
+    },
+    {
+      "problem": "WBENCH_043_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The forcing term is well-approximated by a combination of high-frequency trigonometric functions and a localized sine wave.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.7959399223327637
+    },
+    {
+      "problem": "WBENCH_043_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The most important terms are high-frequency trigonometric functions and a localized sine wave, indicating a complex spatial structure.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.7959420680999756
+    }
+  ]
+}

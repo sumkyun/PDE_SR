@@ -1,0 +1,121 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "problems": [
+    "WBENCH_057_GM2P00",
+    "WBENCH_057_GP0P00",
+    "WBENCH_057_GP2P00",
+    "WBENCH_058_GM2P00",
+    "WBENCH_058_GP0P00",
+    "WBENCH_058_GP2P00",
+    "WBENCH_059_GM2P00",
+    "WBENCH_059_GP0P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553437-KEGhir3n3uHpczfQECdu\",\"object\":\"chat.completion\",\"created\":1780553437,\"model\":\"google/gemini-2.5-flash-lite\",\"provider\":\"Google\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"STOP\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\\"problems\\\": [\\n  {\\n    \\\"problem\\\": \\\"WBENCH_057_GM2P00\\\",\\n    \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T013\\\", \\\"T090\\\"],\\n    \\\"reasoning\\\": \\\"Top terms are dominated by high-frequency cosines and sines, with a localized sine term also showing significant evidence.\\\"\\n  },\\n  {\\n    \\\"problem\\\": \\\"WBENCH_057_GP0P00\\\",\\n    \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T013\\\", \\\"T090\\\"],\\n    \\\"reasoning\\\": \\\"Similar to WBENCH_057_GM2P00, high-frequency trigonometric terms and a localized sine term are most important.\\\"\\n  },\\n  {\\n    \\\"problem\\\": \\\"WBENCH_057_GP2P00\\\",\\n    \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T013\\\", \\\"T090\\\"],\\n    \\\"reasoning\\\": \\\"The dominant terms are high-frequency trigonometric functions, including a localized sine term, indicating a complex spatial forcing.\\\"\\n  },\\n  {\\n    \\\"problem\\\": \\\"WBENCH_058_GM2P00\\\",\\n    \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T013\\\", \\\"T090\\\"],\\n    \\\"reasoning\\\": \\\"High-frequency trigonometric terms and a localized sine term are the most significant contributors to the forcing.\\\"\\n  },\\n  {\\n    \\\"problem\\\": \\\"WBENCH_058_GP0P00\\\",\\n    \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T013\\\", \\\"T090\\\"],\\n    \\\"reasoning\\\": \\\"The forcing is primarily explained by high-frequency trigonometric terms and a localized sine function.\\\"\\n  },\\n  {\\n    \\\"problem\\\": \\\"WBENCH_058_GP2P00\\\",\\n    \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T013\\\", \\\"T090\\\"],\\n    \\\"reasoning\\\": \\\"The most influential terms are high-frequency trigonometric functions, with a localized sine term also playing a key role.\\\"\\n  },\\n  {\\n    \\\"problem\\\": \\\"WBENCH_059_GM2P00\\\",\\n    \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T013\\\", \\\"T090\\\"],\\n    \\\"reasoning\\\": \\\"The forcing is well-represented by a combination of high-frequency trigonometric terms and a localized sine function.\\\"\\n  },\\n  {\\n    \\\"problem\\\": \\\"WBENCH_059_GP0P00\\\",\\n    \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T013\\\", \\\"T090\\\"],\\n    \\\"reasoning\\\": \\\"High-frequency trigonometric terms and a localized sine term are the most important for explaining the forcing.\\\"\\n  }\\n]}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":10462,\"completion_tokens\":760,\"total_tokens\":11222,\"cost\":0.0013502,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0013502,\"upstream_inference_prompt_cost\":0.0010462,\"upstream_inference_completions_cost\":0.000304},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_057_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "Top terms are dominated by high-frequency cosines and sines, with a localized sine term also showing significant evidence.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.668104887008667
+    },
+    {
+      "problem": "WBENCH_057_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "Similar to WBENCH_057_GM2P00, high-frequency trigonometric terms and a localized sine term are most important.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.668109178543091
+    },
+    {
+      "problem": "WBENCH_057_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The dominant terms are high-frequency trigonometric functions, including a localized sine term, indicating a complex spatial forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.668112277984619
+    },
+    {
+      "problem": "WBENCH_058_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "High-frequency trigonometric terms and a localized sine term are the most significant contributors to the forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.66811466217041
+    },
+    {
+      "problem": "WBENCH_058_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The forcing is primarily explained by high-frequency trigonometric terms and a localized sine function.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.66811728477478
+    },
+    {
+      "problem": "WBENCH_058_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The most influential terms are high-frequency trigonometric functions, with a localized sine term also playing a key role.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.668119668960571
+    },
+    {
+      "problem": "WBENCH_059_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The forcing is well-represented by a combination of high-frequency trigonometric terms and a localized sine function.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.668122053146362
+    },
+    {
+      "problem": "WBENCH_059_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "High-frequency trigonometric terms and a localized sine term are the most important for explaining the forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.668124437332153
+    }
+  ]
+}

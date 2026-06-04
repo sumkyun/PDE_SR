@@ -1,0 +1,113 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_027_GP2P00",
+    "WBENCH_028_GM2P00",
+    "WBENCH_028_GP0P00",
+    "WBENCH_028_GP2P00",
+    "WBENCH_029_GM2P00",
+    "WBENCH_029_GP0P00",
+    "WBENCH_029_GP2P00",
+    "WBENCH_030_GM2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553224-19W0hxjRNTIBeYCAvkXa\",\"object\":\"chat.completion\",\"created\":1780553224,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"OpenAI\",\"system_fingerprint\":\"fp_2d3cd316d9\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_027_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Combines high contribution localized terms with dominant Fourier modes.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_028_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Utilizes significant localized terms alongside strong Fourier components.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_028_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Incorporates effective localized terms and dominant sine/cosine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_028_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Combines localized terms with strong Fourier contributions for accuracy.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_029_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Integrates high contribution localized terms with dominant Fourier modes.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_029_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Combines effective localized terms with significant sine/cosine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_029_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Utilizes strong localized terms alongside dominant Fourier components.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_030_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Combines high contribution localized terms with dominant Fourier modes.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7579,\"completion_tokens\":484,\"total_tokens\":8063,\"cost\":0.00142725,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00142725,\"upstream_inference_prompt_cost\":0.00113685,\"upstream_inference_completions_cost\":0.0002904},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_027_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T088"
+      ],
+      "reasoning": "Combines high contribution localized terms with dominant Fourier modes.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.543213129043579
+    },
+    {
+      "problem": "WBENCH_028_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T088"
+      ],
+      "reasoning": "Utilizes significant localized terms alongside strong Fourier components.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.543217420578003
+    },
+    {
+      "problem": "WBENCH_028_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T088"
+      ],
+      "reasoning": "Incorporates effective localized terms and dominant sine/cosine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.543219566345215
+    },
+    {
+      "problem": "WBENCH_028_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T088"
+      ],
+      "reasoning": "Combines localized terms with strong Fourier contributions for accuracy.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.543221473693848
+    },
+    {
+      "problem": "WBENCH_029_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T088"
+      ],
+      "reasoning": "Integrates high contribution localized terms with dominant Fourier modes.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.543223857879639
+    },
+    {
+      "problem": "WBENCH_029_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T088"
+      ],
+      "reasoning": "Combines effective localized terms with significant sine/cosine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.543225765228271
+    },
+    {
+      "problem": "WBENCH_029_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T088"
+      ],
+      "reasoning": "Utilizes strong localized terms alongside dominant Fourier components.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.543227910995483
+    },
+    {
+      "problem": "WBENCH_030_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T088"
+      ],
+      "reasoning": "Combines high contribution localized terms with dominant Fourier modes.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.543229818344116
+    }
+  ]
+}

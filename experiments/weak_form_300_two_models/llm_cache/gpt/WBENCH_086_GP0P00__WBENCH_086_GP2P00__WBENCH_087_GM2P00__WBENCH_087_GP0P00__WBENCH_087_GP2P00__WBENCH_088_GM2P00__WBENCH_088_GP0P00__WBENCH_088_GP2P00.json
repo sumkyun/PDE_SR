@@ -1,0 +1,113 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_086_GP0P00",
+    "WBENCH_086_GP2P00",
+    "WBENCH_087_GM2P00",
+    "WBENCH_087_GP0P00",
+    "WBENCH_087_GP2P00",
+    "WBENCH_088_GM2P00",
+    "WBENCH_088_GP0P00",
+    "WBENCH_088_GP2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553655-VNSeBzvbmbpaInYy9kIy\",\"object\":\"chat.completion\",\"created\":1780553655,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"Azure\",\"system_fingerprint\":\"fp_4dcfea0a44\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_086_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Combines dominant cosine and sine terms with localized contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_086_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Similar to GP0P00, emphasizing strong cosine and sine terms with localization.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_087_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Maintains the pattern of dominant cosine and sine terms with localized effects.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_087_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Continues the trend of using strong cosine and sine terms with localization.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_087_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Follows the established pattern of dominant terms with localization.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_088_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Utilizes strong cosine and sine terms with localized contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_088_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Retains the effective combination of dominant cosine and sine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_088_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T088\\\"],\\n      \\\"reasoning\\\": \\\"Maintains the effective use of dominant terms with localization.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7751,\"completion_tokens\":493,\"total_tokens\":8244,\"cost\":0.00145845,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00145845,\"upstream_inference_prompt_cost\":0.00116265,\"upstream_inference_completions_cost\":0.0002958},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_086_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088"
+      ],
+      "reasoning": "Combines dominant cosine and sine terms with localized contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 6.633871078491211
+    },
+    {
+      "problem": "WBENCH_086_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088"
+      ],
+      "reasoning": "Similar to GP0P00, emphasizing strong cosine and sine terms with localization.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 6.633875608444214
+    },
+    {
+      "problem": "WBENCH_087_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088"
+      ],
+      "reasoning": "Maintains the pattern of dominant cosine and sine terms with localized effects.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 6.633877992630005
+    },
+    {
+      "problem": "WBENCH_087_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088"
+      ],
+      "reasoning": "Continues the trend of using strong cosine and sine terms with localization.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 6.633880376815796
+    },
+    {
+      "problem": "WBENCH_087_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088"
+      ],
+      "reasoning": "Follows the established pattern of dominant terms with localization.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 6.633882284164429
+    },
+    {
+      "problem": "WBENCH_088_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088"
+      ],
+      "reasoning": "Utilizes strong cosine and sine terms with localized contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 6.63388466835022
+    },
+    {
+      "problem": "WBENCH_088_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088"
+      ],
+      "reasoning": "Retains the effective combination of dominant cosine and sine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 6.633887052536011
+    },
+    {
+      "problem": "WBENCH_088_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T088"
+      ],
+      "reasoning": "Maintains the effective use of dominant terms with localization.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 6.6338889598846436
+    }
+  ]
+}

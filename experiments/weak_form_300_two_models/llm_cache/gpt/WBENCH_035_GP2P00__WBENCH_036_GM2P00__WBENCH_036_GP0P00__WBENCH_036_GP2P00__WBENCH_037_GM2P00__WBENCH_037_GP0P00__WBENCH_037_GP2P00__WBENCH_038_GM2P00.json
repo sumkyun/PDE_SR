@@ -1,0 +1,113 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_035_GP2P00",
+    "WBENCH_036_GM2P00",
+    "WBENCH_036_GP0P00",
+    "WBENCH_036_GP2P00",
+    "WBENCH_037_GM2P00",
+    "WBENCH_037_GP0P00",
+    "WBENCH_037_GP2P00",
+    "WBENCH_038_GM2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553283-uZhHPS97cYEd6azGvZf4\",\"object\":\"chat.completion\",\"created\":1780553283,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"Azure\",\"system_fingerprint\":\"fp_4dcfea0a44\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_035_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Combines dominant cosine and localized sine terms for accurate representation.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_036_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Utilizes strong cosine and localized sine terms to capture wave behavior.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_036_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Focuses on effective cosine and localized sine terms for accurate modeling.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_036_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Incorporates leading cosine and localized sine terms for precise representation.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_037_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Combines dominant cosine and localized sine terms for effective modeling.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_037_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T015\\\", \\\"T091\\\", \\\"T010\\\", \\\"T050\\\"],\\n      \\\"reasoning\\\": \\\"Includes sine and cosine terms with localization for accurate representation.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_037_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Utilizes strong cosine and localized sine terms to capture wave behavior.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_038_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Focuses on effective cosine and localized sine terms for accurate modeling.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7753,\"completion_tokens\":494,\"total_tokens\":8247,\"cost\":0.00145935,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00145935,\"upstream_inference_prompt_cost\":0.00116295,\"upstream_inference_completions_cost\":0.0002964},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_035_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Combines dominant cosine and localized sine terms for accurate representation.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.436033010482788
+    },
+    {
+      "problem": "WBENCH_036_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Utilizes strong cosine and localized sine terms to capture wave behavior.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.436037302017212
+    },
+    {
+      "problem": "WBENCH_036_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Focuses on effective cosine and localized sine terms for accurate modeling.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.436040163040161
+    },
+    {
+      "problem": "WBENCH_036_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Incorporates leading cosine and localized sine terms for precise representation.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.436042308807373
+    },
+    {
+      "problem": "WBENCH_037_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Combines dominant cosine and localized sine terms for effective modeling.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.436044692993164
+    },
+    {
+      "problem": "WBENCH_037_GP0P00",
+      "selected_term_ids": [
+        "T015",
+        "T091",
+        "T010",
+        "T050"
+      ],
+      "reasoning": "Includes sine and cosine terms with localization for accurate representation.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.436047554016113
+    },
+    {
+      "problem": "WBENCH_037_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Utilizes strong cosine and localized sine terms to capture wave behavior.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.436049461364746
+    },
+    {
+      "problem": "WBENCH_038_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Focuses on effective cosine and localized sine terms for accurate modeling.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.436051607131958
+    }
+  ]
+}

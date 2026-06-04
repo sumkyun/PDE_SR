@@ -1,0 +1,37 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_001_GM2P00",
+    "WBENCH_001_GP0P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780552917-XfuFpUJMFXSVfIcKpBm6\",\"object\":\"chat.completion\",\"created\":1780552917,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"Azure\",\"system_fingerprint\":\"fp_4dcfea0a44\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_001_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Combination of high contribution cosine and sine terms with localized terms for better fit.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_001_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Similar to GM2P00, using dominant cosine and sine terms along with localized terms.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":1398,\"completion_tokens\":151,\"total_tokens\":1549,\"cost\":0.0003003,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0003003,\"upstream_inference_prompt_cost\":0.0002097,\"upstream_inference_completions_cost\":0.0000906},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_001_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Combination of high contribution cosine and sine terms with localized terms for better fit.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 1.9802682399749756
+    },
+    {
+      "problem": "WBENCH_001_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Similar to GM2P00, using dominant cosine and sine terms along with localized terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 1.9802727699279785
+    }
+  ]
+}

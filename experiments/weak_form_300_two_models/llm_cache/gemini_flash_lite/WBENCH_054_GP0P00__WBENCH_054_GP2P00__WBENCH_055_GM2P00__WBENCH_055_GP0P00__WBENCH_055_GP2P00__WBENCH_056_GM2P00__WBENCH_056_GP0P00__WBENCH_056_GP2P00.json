@@ -1,0 +1,121 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "problems": [
+    "WBENCH_054_GP0P00",
+    "WBENCH_054_GP2P00",
+    "WBENCH_055_GM2P00",
+    "WBENCH_055_GP0P00",
+    "WBENCH_055_GP2P00",
+    "WBENCH_056_GM2P00",
+    "WBENCH_056_GP0P00",
+    "WBENCH_056_GP2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553413-jbhxULSYP7hhXlfVGJeR\",\"object\":\"chat.completion\",\"created\":1780553413,\"model\":\"google/gemini-2.5-flash-lite\",\"provider\":\"Google\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"STOP\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_054_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The top terms are dominated by high-frequency cosine and sine functions, with T090 (localized sine) also showing significant contribution, suggesting a combination of global and localized oscillatory behavior.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_054_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"Similar to GP0P00, high-frequency trigonometric terms are dominant. T090, a localized sine, is also a strong contributor, indicating a mix of global and localized oscillatory forcing.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_055_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The highest contributions come from high-frequency cosine and sine terms, along with localized sine terms (T090, T092, T088), suggesting a complex oscillatory forcing with localized features.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_055_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T005\\\",\\n        \\\"T016\\\",\\n        \\\"T015\\\",\\n        \\\"T091\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The dominant terms are trigonometric, with a mix of frequencies. Localized cosine (T091) and tanh terms also appear, indicating a combination of global oscillations and localized features.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_055_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"High-frequency trigonometric terms are most significant. Localized sine terms (T090, T092, T088) are also strong, pointing to a forcing that is both globally oscillatory and locally concentrated.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_056_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The strongest terms are high-frequency cosine and sine functions, with significant contributions from localized sine terms (T090, T092, T088), indicating a forcing with both global and localized oscillatory components.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_056_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The top terms are dominated by high-frequency trigonometric functions. Localized sine terms (T090, T092, T088) are also important, suggesting a forcing that is a combination of global oscillations and localized features.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_056_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The most influential terms are high-frequency cosine and sine functions. Localized sine terms (T090, T092, T088) also show substantial contributions, indicating a forcing that is both globally oscillatory and locally concentrated.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":10480,\"completion_tokens\":1056,\"total_tokens\":11536,\"cost\":0.0014704,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0014704,\"upstream_inference_prompt_cost\":0.001048,\"upstream_inference_completions_cost\":0.0004224},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_054_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The top terms are dominated by high-frequency cosine and sine functions, with T090 (localized sine) also showing significant contribution, suggesting a combination of global and localized oscillatory behavior.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.724688291549683
+    },
+    {
+      "problem": "WBENCH_054_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "Similar to GP0P00, high-frequency trigonometric terms are dominant. T090, a localized sine, is also a strong contributor, indicating a mix of global and localized oscillatory forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.7246928215026855
+    },
+    {
+      "problem": "WBENCH_055_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The highest contributions come from high-frequency cosine and sine terms, along with localized sine terms (T090, T092, T088), suggesting a complex oscillatory forcing with localized features.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.724695444107056
+    },
+    {
+      "problem": "WBENCH_055_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T016",
+        "T015",
+        "T091"
+      ],
+      "reasoning": "The dominant terms are trigonometric, with a mix of frequencies. Localized cosine (T091) and tanh terms also appear, indicating a combination of global oscillations and localized features.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.724698305130005
+    },
+    {
+      "problem": "WBENCH_055_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "High-frequency trigonometric terms are most significant. Localized sine terms (T090, T092, T088) are also strong, pointing to a forcing that is both globally oscillatory and locally concentrated.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.724700927734375
+    },
+    {
+      "problem": "WBENCH_056_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The strongest terms are high-frequency cosine and sine functions, with significant contributions from localized sine terms (T090, T092, T088), indicating a forcing with both global and localized oscillatory components.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.724703311920166
+    },
+    {
+      "problem": "WBENCH_056_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The top terms are dominated by high-frequency trigonometric functions. Localized sine terms (T090, T092, T088) are also important, suggesting a forcing that is a combination of global oscillations and localized features.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.724705457687378
+    },
+    {
+      "problem": "WBENCH_056_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "The most influential terms are high-frequency cosine and sine functions. Localized sine terms (T090, T092, T088) also show substantial contributions, indicating a forcing that is both globally oscillatory and locally concentrated.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.724707841873169
+    }
+  ]
+}

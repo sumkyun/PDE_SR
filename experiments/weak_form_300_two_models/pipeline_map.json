@@ -43,5 +43,28 @@
       "id": "019e9133-b349-7503-a391-b1a879ac9fcf",
       "task": "Change-slice/run-plan hazard probe"
     }
-  ]
+  ],
+  "actual_task2_runner": {
+    "path": "experiments/weak_form_300_two_models/run.py",
+    "problem_source": "data/benchmarks/wave/accepted.json",
+    "models": [
+      "google/gemini-2.5-flash-lite",
+      "openai/gpt-4o-mini"
+    ],
+    "smoke_command": "/home/sum/miniconda3/envs/pdesr/bin/python experiments/weak_form_300_two_models/run.py --models google/gemini-2.5-flash-lite openai/gpt-4o-mini --limit 3 --timeout 120",
+    "full_command": "/home/sum/miniconda3/envs/pdesr/bin/python experiments/weak_form_300_two_models/run.py --models google/gemini-2.5-flash-lite openai/gpt-4o-mini --batch-size 8 --top-k 24 --timeout 240 --force-llm",
+    "outputs": [
+      "results/",
+      "llm_cache/",
+      "summary.csv",
+      "summary.json",
+      "REPORT.md"
+    ],
+    "api_key_sources": [
+      "OPENROUTER_API_KEY env",
+      ".env OPENROUTER_API_KEY",
+      ".env KEY"
+    ],
+    "validation_note": "Check selection_source to distinguish model selections from deterministic fallback."
+  }
 }

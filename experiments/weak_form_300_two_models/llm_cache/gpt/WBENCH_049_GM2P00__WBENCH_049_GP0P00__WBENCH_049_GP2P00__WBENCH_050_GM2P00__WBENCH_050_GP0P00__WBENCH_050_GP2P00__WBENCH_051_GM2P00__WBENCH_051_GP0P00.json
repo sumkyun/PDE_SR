@@ -1,0 +1,113 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_049_GM2P00",
+    "WBENCH_049_GP0P00",
+    "WBENCH_049_GP2P00",
+    "WBENCH_050_GM2P00",
+    "WBENCH_050_GP0P00",
+    "WBENCH_050_GP2P00",
+    "WBENCH_051_GM2P00",
+    "WBENCH_051_GP0P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553380-EKesp4zHKYL0zv5Y4fKR\",\"object\":\"chat.completion\",\"created\":1780553380,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"OpenAI\",\"system_fingerprint\":\"fp_2d3cd316d9\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_049_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Combines dominant cosine and sine terms with localized sine for compact representation.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_049_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Similar to GM2P00, includes key cosine and sine terms with localized sine.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_049_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Retains the effective combination of dominant terms from previous problems.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_050_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Maintains effective terms from previous problems with localized sine.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_050_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Continues to use effective cosine and sine terms with localized sine.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_050_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Follows the pattern of effective term selection from previous problems.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_051_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Retains effective terms with localized sine for compact representation.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_051_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Maintains the effective combination of terms for representation.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7688,\"completion_tokens\":493,\"total_tokens\":8181,\"cost\":0.001449,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.001449,\"upstream_inference_prompt_cost\":0.0011532,\"upstream_inference_completions_cost\":0.0002958},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_049_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Combines dominant cosine and sine terms with localized sine for compact representation.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.8275625705719
+    },
+    {
+      "problem": "WBENCH_049_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Similar to GM2P00, includes key cosine and sine terms with localized sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.82756757736206
+    },
+    {
+      "problem": "WBENCH_049_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Retains the effective combination of dominant terms from previous problems.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.827569961547852
+    },
+    {
+      "problem": "WBENCH_050_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Maintains effective terms from previous problems with localized sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.827572345733643
+    },
+    {
+      "problem": "WBENCH_050_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Continues to use effective cosine and sine terms with localized sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.827574729919434
+    },
+    {
+      "problem": "WBENCH_050_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Follows the pattern of effective term selection from previous problems.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.827576875686646
+    },
+    {
+      "problem": "WBENCH_051_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Retains effective terms with localized sine for compact representation.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.827579259872437
+    },
+    {
+      "problem": "WBENCH_051_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Maintains the effective combination of terms for representation.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.827581644058228
+    }
+  ]
+}

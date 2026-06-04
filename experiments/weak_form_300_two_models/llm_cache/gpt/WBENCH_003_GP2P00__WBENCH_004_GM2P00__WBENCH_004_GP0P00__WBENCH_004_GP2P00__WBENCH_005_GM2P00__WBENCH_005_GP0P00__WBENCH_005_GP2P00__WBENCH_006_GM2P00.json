@@ -1,0 +1,113 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_003_GP2P00",
+    "WBENCH_004_GM2P00",
+    "WBENCH_004_GP0P00",
+    "WBENCH_004_GP2P00",
+    "WBENCH_005_GM2P00",
+    "WBENCH_005_GP0P00",
+    "WBENCH_005_GP2P00",
+    "WBENCH_006_GM2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553056-tLgrC3x1iyOK6OJfKUni\",\"object\":\"chat.completion\",\"created\":1780553056,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"OpenAI\",\"system_fingerprint\":\"fp_2d3cd316d9\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_003_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T013\\\"],\\n      \\\"reasoning\\\": \\\"Combination of high contribution cosine and localized sine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_004_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T013\\\"],\\n      \\\"reasoning\\\": \\\"Strong cosine and localized sine terms capture the behavior.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_004_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T013\\\"],\\n      \\\"reasoning\\\": \\\"Effective combination of cosine and localized sine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_004_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T013\\\"],\\n      \\\"reasoning\\\": \\\"High contribution terms provide a compact representation.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_005_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T013\\\"],\\n      \\\"reasoning\\\": \\\"Combination of dominant cosine and localized sine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_005_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T013\\\"],\\n      \\\"reasoning\\\": \\\"Effective use of cosine and localized sine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_005_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T013\\\"],\\n      \\\"reasoning\\\": \\\"Strong contributions from cosine and localized sine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_006_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T005\\\", \\\"T013\\\"],\\n      \\\"reasoning\\\": \\\"Combination of high contribution cosine and localized sine terms.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7645,\"completion_tokens\":467,\"total_tokens\":8112,\"cost\":0.00142695,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00142695,\"upstream_inference_prompt_cost\":0.00114675,\"upstream_inference_completions_cost\":0.0002802},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_003_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T013"
+      ],
+      "reasoning": "Combination of high contribution cosine and localized sine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.965447187423706
+    },
+    {
+      "problem": "WBENCH_004_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T013"
+      ],
+      "reasoning": "Strong cosine and localized sine terms capture the behavior.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.96545147895813
+    },
+    {
+      "problem": "WBENCH_004_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T013"
+      ],
+      "reasoning": "Effective combination of cosine and localized sine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.9654541015625
+    },
+    {
+      "problem": "WBENCH_004_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T013"
+      ],
+      "reasoning": "High contribution terms provide a compact representation.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.965456247329712
+    },
+    {
+      "problem": "WBENCH_005_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T013"
+      ],
+      "reasoning": "Combination of dominant cosine and localized sine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.965458393096924
+    },
+    {
+      "problem": "WBENCH_005_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T013"
+      ],
+      "reasoning": "Effective use of cosine and localized sine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.965460777282715
+    },
+    {
+      "problem": "WBENCH_005_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T013"
+      ],
+      "reasoning": "Strong contributions from cosine and localized sine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.965463399887085
+    },
+    {
+      "problem": "WBENCH_006_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T005",
+        "T013"
+      ],
+      "reasoning": "Combination of high contribution cosine and localized sine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 10.965465307235718
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_081_GM2P00",
+    "WBENCH_081_GP0P00",
+    "WBENCH_081_GP2P00",
+    "WBENCH_082_GM2P00",
+    "WBENCH_082_GP0P00",
+    "WBENCH_082_GP2P00",
+    "WBENCH_083_GM2P00",
+    "WBENCH_083_GP0P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553614-rlreI0iJrjtlugIM3sB9\",\"object\":\"chat.completion\",\"created\":1780553614,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"OpenAI\",\"system_fingerprint\":\"fp_2d3cd316d9\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_081_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Combination of high contribution terms including localized sine and fundamental sine.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_081_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Similar to GM2P00, high contribution terms with localized sine and fundamental sine.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_081_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Maintains consistency with previous selections, focusing on high contribution terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_082_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"High contribution terms with localized sine and fundamental sine.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_082_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Consistent selection of high contribution terms including localized sine.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_082_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Focus on high contribution terms with localized sine and fundamental sine.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_083_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"High contribution terms with localized sine and fundamental sine.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_083_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Consistent selection of high contribution terms including localized sine.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7757,\"completion_tokens\":489,\"total_tokens\":8246,\"cost\":0.00145695,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00145695,\"upstream_inference_prompt_cost\":0.00116355,\"upstream_inference_completions_cost\":0.0002934},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_081_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Combination of high contribution terms including localized sine and fundamental sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 8.324912071228027
+    },
+    {
+      "problem": "WBENCH_081_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Similar to GM2P00, high contribution terms with localized sine and fundamental sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 8.32491683959961
+    },
+    {
+      "problem": "WBENCH_081_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Maintains consistency with previous selections, focusing on high contribution terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 8.324918985366821
+    },
+    {
+      "problem": "WBENCH_082_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "High contribution terms with localized sine and fundamental sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 8.324921369552612
+    },
+    {
+      "problem": "WBENCH_082_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Consistent selection of high contribution terms including localized sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 8.324923515319824
+    },
+    {
+      "problem": "WBENCH_082_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Focus on high contribution terms with localized sine and fundamental sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 8.324925661087036
+    },
+    {
+      "problem": "WBENCH_083_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "High contribution terms with localized sine and fundamental sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 8.324928045272827
+    },
+    {
+      "problem": "WBENCH_083_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T001"
+      ],
+      "reasoning": "Consistent selection of high contribution terms including localized sine.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 8.324930667877197
+    }
+  ]
+}

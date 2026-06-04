@@ -1,0 +1,229 @@
+{
+  "problem": "WBENCH_005_GP0P00",
+  "model": "google/gemini-2.5-flash-lite",
+  "model_alias": "gemini_flash_lite",
+  "selection_source": "fallback_top5_llm_error",
+  "model_reasoning": "LLM unavailable; deterministic top-5 weak-form fallback. error=ValueError('unbalanced JSON response')",
+  "elapsed_llm_sec": 2.0157158374786377,
+  "equation_kind": "wave",
+  "selected_terms": [
+    {
+      "term_id": "T012",
+      "expr": "np.cos(6*np.pi*x0)",
+      "family": "cos6"
+    },
+    {
+      "term_id": "T016",
+      "expr": "np.cos(8*np.pi*x0)",
+      "family": "cos8"
+    },
+    {
+      "term_id": "T005",
+      "expr": "np.sin(3*np.pi*x0)",
+      "family": "sin3"
+    },
+    {
+      "term_id": "T013",
+      "expr": "np.sin(7*np.pi*x0)",
+      "family": "sin7"
+    },
+    {
+      "term_id": "T008",
+      "expr": "np.cos(4*np.pi*x0)",
+      "family": "cos4"
+    }
+  ],
+  "coeffs": [
+    1.3437392517371707,
+    -0.8903119463356299,
+    1.8005411773878255,
+    -1.6806054092822003,
+    1.5984733011705252
+  ],
+  "g": 3.1987797126305914e-17,
+  "gt_g": 0.0,
+  "g_abs_error": 3.1987797126305914e-17,
+  "weak_rel_residual": 1.7192921140007031e-15,
+  "f_nmse_id": 0.7628496582267391,
+  "f_nmse_ood": 0.7628496582267391,
+  "f_rmse_id": 1.5042979929409876,
+  "f_rmse_ood": 1.5042979929409876,
+  "forward_nmse_id": {
+    "nmse_ood": 0.001125032653535961,
+    "nmse_final_t": 0.005632009771742572
+  },
+  "forward_nmse_ood": {
+    "nmse_ood": 1.0472135233585687,
+    "nmse_final_t": 1.333990619335899
+  },
+  "top_ranked_terms": [
+    {
+      "term_id": "T012",
+      "expr": "np.cos(6*np.pi*x0)",
+      "family": "cos6",
+      "weak_coeff_full_dict": -209292.57147373247,
+      "contribution": 148708.58962127683
+    },
+    {
+      "term_id": "T016",
+      "expr": "np.cos(8*np.pi*x0)",
+      "family": "cos8",
+      "weak_coeff_full_dict": 159729.3833474518,
+      "contribution": 113492.47205200963
+    },
+    {
+      "term_id": "T005",
+      "expr": "np.sin(3*np.pi*x0)",
+      "family": "sin3",
+      "weak_coeff_full_dict": -164102.6003568174,
+      "contribution": 110202.01445349623
+    },
+    {
+      "term_id": "T013",
+      "expr": "np.sin(7*np.pi*x0)",
+      "family": "sin7",
+      "weak_coeff_full_dict": 96418.07051980356,
+      "contribution": 67286.18039227062
+    },
+    {
+      "term_id": "T008",
+      "expr": "np.cos(4*np.pi*x0)",
+      "family": "cos4",
+      "weak_coeff_full_dict": -85726.34648987136,
+      "contribution": 60911.11590883028
+    },
+    {
+      "term_id": "T090",
+      "expr": "np.sin(7*np.pi*x0)*np.exp(-((x0-0.5)/0.18)**2)",
+      "family": "locsin7_c0.50",
+      "weak_coeff_full_dict": 179174.38621682543,
+      "contribution": 59879.19071117425
+    },
+    {
+      "term_id": "T092",
+      "expr": "np.sin(7*np.pi*x0)*np.exp(-((x0-0.75)/0.18)**2)",
+      "family": "locsin7_c0.75",
+      "weak_coeff_full_dict": 152726.74827286747,
+      "contribution": 50996.86675952727
+    },
+    {
+      "term_id": "T088",
+      "expr": "np.sin(7*np.pi*x0)*np.exp(-((x0-0.25)/0.18)**2)",
+      "family": "locsin7_c0.25",
+      "weak_coeff_full_dict": 123346.65203962686,
+      "contribution": 41186.58224857995
+    },
+    {
+      "term_id": "T017",
+      "expr": "1",
+      "family": "const",
+      "weak_coeff_full_dict": 33815.281160203114,
+      "contribution": 33815.281160203114
+    },
+    {
+      "term_id": "T050",
+      "expr": "np.tanh(18.0*(x0-0.7))",
+      "family": "tanh_c0.70_s18",
+      "weak_coeff_full_dict": 37734.977867713365,
+      "contribution": 32310.13786905958
+    },
+    {
+      "term_id": "T009",
+      "expr": "np.sin(5*np.pi*x0)",
+      "family": "sin5",
+      "weak_coeff_full_dict": -45106.22593825439,
+      "contribution": 31225.201730783174
+    },
+    {
+      "term_id": "T010",
+      "expr": "np.cos(5*np.pi*x0)",
+      "family": "cos5",
+      "weak_coeff_full_dict": 43299.64170293817,
+      "contribution": 30768.66857468569
+    },
+    {
+      "term_id": "T068",
+      "expr": "1/(1+70.0*(x0-0.85)**2)",
+      "family": "rat_c0.85_a70",
+      "weak_coeff_full_dict": 92555.27934053174,
+      "contribution": 29043.22169704702
+    },
+    {
+      "term_id": "T093",
+      "expr": "np.cos(7*np.pi*x0)*np.exp(-((x0-0.75)/0.18)**2)",
+      "family": "loccos7_c0.75",
+      "weak_coeff_full_dict": 86689.07673691885,
+      "contribution": 28927.73881020932
+    },
+    {
+      "term_id": "T091",
+      "expr": "np.cos(7*np.pi*x0)*np.exp(-((x0-0.5)/0.18)**2)",
+      "family": "loccos7_c0.50",
+      "weak_coeff_full_dict": 86380.97590613493,
+      "contribution": 28861.75018681253
+    },
+    {
+      "term_id": "T015",
+      "expr": "np.sin(8*np.pi*x0)",
+      "family": "sin8",
+      "weak_coeff_full_dict": -38734.760709998416,
+      "contribution": 27253.682531270268
+    },
+    {
+      "term_id": "T069",
+      "expr": "1/(1+160.0*(x0-0.85)**2)",
+      "family": "rat_c0.85_a160",
+      "weak_coeff_full_dict": 96081.97571274295,
+      "contribution": 27108.543588967117
+    },
+    {
+      "term_id": "T006",
+      "expr": "np.cos(3*np.pi*x0)",
+      "family": "cos3",
+      "weak_coeff_full_dict": 35232.104455657456,
+      "contribution": 25035.887193294526
+    },
+    {
+      "term_id": "T062",
+      "expr": "1/(1+70.0*(x0-0.5)**2)",
+      "family": "rat_c0.50_a70",
+      "weak_coeff_full_dict": -84954.67531593927,
+      "contribution": 24704.68026999234
+    },
+    {
+      "term_id": "T014",
+      "expr": "np.cos(7*np.pi*x0)",
+      "family": "cos7",
+      "weak_coeff_full_dict": -34139.29829493455,
+      "contribution": 24259.340569506265
+    },
+    {
+      "term_id": "T041",
+      "expr": "np.tanh(18.0*(x0-0.15))",
+      "family": "tanh_c0.15_s18",
+      "weak_coeff_full_dict": 36902.95804216562,
+      "contribution": 23639.238768625706
+    },
+    {
+      "term_id": "T056",
+      "expr": "1/(1+70.0*(x0-0.15)**2)",
+      "family": "rat_c0.15_a70",
+      "weak_coeff_full_dict": 74082.43860768588,
+      "contribution": 23246.56900904271
+    },
+    {
+      "term_id": "T001",
+      "expr": "np.sin(1*np.pi*x0)",
+      "family": "sin1",
+      "weak_coeff_full_dict": -72255.36643202858,
+      "contribution": 22598.24355453446
+    },
+    {
+      "term_id": "T040",
+      "expr": "np.tanh(8.0*(x0-0.15))",
+      "family": "tanh_c0.15_s8",
+      "weak_coeff_full_dict": -36806.60150100493,
+      "contribution": 20324.630361550837
+    }
+  ]
+}

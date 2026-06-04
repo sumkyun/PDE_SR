@@ -1,0 +1,121 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_094_GP0P00",
+    "WBENCH_094_GP2P00",
+    "WBENCH_095_GM2P00",
+    "WBENCH_095_GP0P00",
+    "WBENCH_095_GP2P00",
+    "WBENCH_096_GM2P00",
+    "WBENCH_096_GP0P00",
+    "WBENCH_096_GP2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553716-J986zkJBr7cHivWPc3v4\",\"object\":\"chat.completion\",\"created\":1780553716,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"Azure\",\"system_fingerprint\":\"fp_4dcfea0a44\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_094_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T068\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Combination of high-frequency cosine, sine, localized sine, rational terms, and a fundamental sine term captures the behavior.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_094_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T068\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"Similar to GP0P00, this selection uses high-frequency terms and localized effects to explain the response.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_095_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T068\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"High contributions from cosine, sine, and localized sine terms effectively model the dynamics.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_095_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T068\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"The selected terms provide a robust representation of the wave behavior with localized effects.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_095_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T068\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"This combination captures the essential features of the wave dynamics through high-frequency and localized terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_096_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T068\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"High-frequency terms and localized sine terms effectively explain the observed behavior.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_096_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T068\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"The combination of terms captures the wave dynamics with both high-frequency and localized contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_096_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T005\\\", \\\"T090\\\", \\\"T068\\\", \\\"T001\\\"],\\n      \\\"reasoning\\\": \\\"This selection provides a comprehensive model of the wave behavior using a mix of high-frequency and localized terms.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7693,\"completion_tokens\":566,\"total_tokens\":8259,\"cost\":0.00149355,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00149355,\"upstream_inference_prompt_cost\":0.00115395,\"upstream_inference_completions_cost\":0.0003396},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_094_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T068",
+        "T001"
+      ],
+      "reasoning": "Combination of high-frequency cosine, sine, localized sine, rational terms, and a fundamental sine term captures the behavior.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 7.4192938804626465
+    },
+    {
+      "problem": "WBENCH_094_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T068",
+        "T001"
+      ],
+      "reasoning": "Similar to GP0P00, this selection uses high-frequency terms and localized effects to explain the response.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 7.419298410415649
+    },
+    {
+      "problem": "WBENCH_095_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T068",
+        "T001"
+      ],
+      "reasoning": "High contributions from cosine, sine, and localized sine terms effectively model the dynamics.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 7.419301271438599
+    },
+    {
+      "problem": "WBENCH_095_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T068",
+        "T001"
+      ],
+      "reasoning": "The selected terms provide a robust representation of the wave behavior with localized effects.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 7.41930365562439
+    },
+    {
+      "problem": "WBENCH_095_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T068",
+        "T001"
+      ],
+      "reasoning": "This combination captures the essential features of the wave dynamics through high-frequency and localized terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 7.419306039810181
+    },
+    {
+      "problem": "WBENCH_096_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T068",
+        "T001"
+      ],
+      "reasoning": "High-frequency terms and localized sine terms effectively explain the observed behavior.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 7.419308662414551
+    },
+    {
+      "problem": "WBENCH_096_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T068",
+        "T001"
+      ],
+      "reasoning": "The combination of terms captures the wave dynamics with both high-frequency and localized contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 7.419311046600342
+    },
+    {
+      "problem": "WBENCH_096_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T005",
+        "T090",
+        "T068",
+        "T001"
+      ],
+      "reasoning": "This selection provides a comprehensive model of the wave behavior using a mix of high-frequency and localized terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 7.419313430786133
+    }
+  ]
+}

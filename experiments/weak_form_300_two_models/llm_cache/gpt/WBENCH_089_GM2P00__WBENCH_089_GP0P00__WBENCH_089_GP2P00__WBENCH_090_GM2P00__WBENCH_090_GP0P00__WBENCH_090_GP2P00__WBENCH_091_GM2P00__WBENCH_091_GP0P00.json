@@ -1,0 +1,113 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_089_GM2P00",
+    "WBENCH_089_GP0P00",
+    "WBENCH_089_GP2P00",
+    "WBENCH_090_GM2P00",
+    "WBENCH_090_GP0P00",
+    "WBENCH_090_GP2P00",
+    "WBENCH_091_GM2P00",
+    "WBENCH_091_GP0P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553673-IOxgwfD1lV3E6vNp2koJ\",\"object\":\"chat.completion\",\"created\":1780553673,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"OpenAI\",\"system_fingerprint\":\"fp_2d3cd316d9\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_089_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Combines high contribution cosine and localized sine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_089_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Similar to GM2P00, effective combination of cosine and localized sine terms.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_089_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Maintains effective terms from previous problems for consistency.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_090_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Utilizes strong cosine and localized sine terms for high contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_090_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Effective combination of terms with high contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_090_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Consistent selection of effective terms across similar problems.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_091_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"High contribution terms selected for effective representation.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_091_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T090\\\", \\\"T088\\\", \\\"T005\\\"],\\n      \\\"reasoning\\\": \\\"Maintains effective terms for strong contributions.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7629,\"completion_tokens\":475,\"total_tokens\":8104,\"cost\":0.00142935,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00142935,\"upstream_inference_prompt_cost\":0.00114435,\"upstream_inference_completions_cost\":0.000285},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_089_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Combines high contribution cosine and localized sine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.713622570037842
+    },
+    {
+      "problem": "WBENCH_089_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Similar to GM2P00, effective combination of cosine and localized sine terms.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.713626861572266
+    },
+    {
+      "problem": "WBENCH_089_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Maintains effective terms from previous problems for consistency.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.713629245758057
+    },
+    {
+      "problem": "WBENCH_090_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Utilizes strong cosine and localized sine terms for high contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.713631391525269
+    },
+    {
+      "problem": "WBENCH_090_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Effective combination of terms with high contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.71363353729248
+    },
+    {
+      "problem": "WBENCH_090_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Consistent selection of effective terms across similar problems.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.713635683059692
+    },
+    {
+      "problem": "WBENCH_091_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "High contribution terms selected for effective representation.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.713637828826904
+    },
+    {
+      "problem": "WBENCH_091_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T090",
+        "T088",
+        "T005"
+      ],
+      "reasoning": "Maintains effective terms for strong contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 9.713639974594116
+    }
+  ]
+}

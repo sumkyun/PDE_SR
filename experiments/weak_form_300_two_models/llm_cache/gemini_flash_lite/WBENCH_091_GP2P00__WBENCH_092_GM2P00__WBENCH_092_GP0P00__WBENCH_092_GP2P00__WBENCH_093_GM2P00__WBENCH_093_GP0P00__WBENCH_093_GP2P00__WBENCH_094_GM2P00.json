@@ -1,0 +1,114 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "problems": [
+    "WBENCH_091_GP2P00",
+    "WBENCH_092_GM2P00",
+    "WBENCH_092_GP0P00",
+    "WBENCH_092_GP2P00",
+    "WBENCH_093_GM2P00",
+    "WBENCH_093_GP0P00",
+    "WBENCH_093_GP2P00",
+    "WBENCH_094_GM2P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553688-tAdRqXJHzxSP6VcYy0PS\",\"object\":\"chat.completion\",\"created\":1780553688,\"model\":\"google/gemini-2.5-flash-lite\",\"provider\":\"Google\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"STOP\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_091_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"Top Fourier terms T012, T016, T005 have high contributions. T090 (localized sin7) also has significant contribution, suggesting a localized forcing component.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_092_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"Similar to WBENCH_091_GP2P00, the top Fourier terms T012, T016, T005 are dominant. T090 (localized sin7) also shows a strong presence.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_092_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The highest contribution terms are Fourier-based (T012, T016, T005), with T090 (localized sin7) also being significant.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_093_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The dominant terms are Fourier (T012, T016, T005) and a localized term (T090), indicating a combination of global and localized forcing.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_093_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The top terms are Fourier (T012, T016, T005) and a localized term (T090), suggesting a mix of periodic and localized forcing.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_094_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The most influential terms are Fourier (T012, T016, T005) and a localized term (T090), indicating a strong periodic component with a localized feature.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_092_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"The highest contribution terms are Fourier (T012, T016, T005) and a localized term (T090), suggesting a combination of periodic and localized forcing.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":10468,\"completion_tokens\":857,\"total_tokens\":11325,\"cost\":0.0013896,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0013896,\"upstream_inference_prompt_cost\":0.0010468,\"upstream_inference_completions_cost\":0.0003428},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_091_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "Top Fourier terms T012, T016, T005 have high contributions. T090 (localized sin7) also has significant contribution, suggesting a localized forcing component.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.747195482254028
+    },
+    {
+      "problem": "WBENCH_092_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "Similar to WBENCH_091_GP2P00, the top Fourier terms T012, T016, T005 are dominant. T090 (localized sin7) also shows a strong presence.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.74720025062561
+    },
+    {
+      "problem": "WBENCH_092_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The highest contribution terms are Fourier-based (T012, T016, T005), with T090 (localized sin7) also being significant.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.747202634811401
+    },
+    {
+      "problem": "WBENCH_092_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The highest contribution terms are Fourier (T012, T016, T005) and a localized term (T090), suggesting a combination of periodic and localized forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.747205018997192
+    },
+    {
+      "problem": "WBENCH_093_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The dominant terms are Fourier (T012, T016, T005) and a localized term (T090), indicating a combination of global and localized forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.747207403182983
+    },
+    {
+      "problem": "WBENCH_093_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The top terms are Fourier (T012, T016, T005) and a localized term (T090), suggesting a mix of periodic and localized forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.747209548950195
+    },
+    {
+      "problem": "WBENCH_093_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "",
+      "selection_source": "fallback_top5_after_empty_model_selection",
+      "elapsed_llm_sec": 4.747214317321777
+    },
+    {
+      "problem": "WBENCH_094_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The most influential terms are Fourier (T012, T016, T005) and a localized term (T090), indicating a strong periodic component with a localized feature.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 4.747216701507568
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "model": "google/gemini-2.5-flash-lite",
+  "problems": [
+    "WBENCH_073_GM2P00",
+    "WBENCH_073_GP0P00",
+    "WBENCH_073_GP2P00",
+    "WBENCH_074_GM2P00",
+    "WBENCH_074_GP0P00",
+    "WBENCH_074_GP2P00",
+    "WBENCH_075_GM2P00",
+    "WBENCH_075_GP0P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553548-wDeUUW4jz2C9xMWiNCsy\",\"object\":\"chat.completion\",\"created\":1780553548,\"model\":\"google/gemini-2.5-flash-lite\",\"provider\":\"Google\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"STOP\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_073_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T015\\\",\\n        \\\"T091\\\",\\n        \\\"T010\\\",\\n        \\\"T044\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"Combination of sinusoidal and localized cosine terms, along with a step-like tanh function, captures the dominant contributions.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_073_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"Top terms are a mix of high-frequency cosines and sines, with a localized sine term showing significant contribution.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_073_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"Similar to WBENCH_073_GP0P00, high-frequency sinusoidal terms and a localized sine term dominate.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_074_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"High-frequency cosine and sine terms, along with a localized sine, are the strongest predictors.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_074_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"Dominant terms are high-frequency cosines and sines, with a significant localized sine component.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_075_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T012\\\",\\n        \\\"T016\\\",\\n        \\\"T005\\\",\\n        \\\"T013\\\",\\n        \\\"T090\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"A combination of high-frequency sinusoidal terms and a localized sine term explains the forcing.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_075_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\n        \\\"T015\\\",\\n        \\\"T091\\\",\\n        \\\"T010\\\",\\n        \\\"T050\\\",\\n        \\\"T044\\\"\\n      ],\\n      \\\"reasoning\\\": \\\"A mix of sinusoidal, localized cosine, and step-like tanh functions best represents the forcing.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":10511,\"completion_tokens\":758,\"total_tokens\":11269,\"cost\":0.0013543,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0013543,\"upstream_inference_prompt_cost\":0.0010511,\"upstream_inference_completions_cost\":0.0003032},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_073_GM2P00",
+      "selected_term_ids": [
+        "T015",
+        "T091",
+        "T010",
+        "T044"
+      ],
+      "reasoning": "Combination of sinusoidal and localized cosine terms, along with a step-like tanh function, captures the dominant contributions.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.6153643131256104
+    },
+    {
+      "problem": "WBENCH_073_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "Top terms are a mix of high-frequency cosines and sines, with a localized sine term showing significant contribution.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.6153697967529297
+    },
+    {
+      "problem": "WBENCH_073_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "Similar to WBENCH_073_GP0P00, high-frequency sinusoidal terms and a localized sine term dominate.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.615372896194458
+    },
+    {
+      "problem": "WBENCH_074_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "High-frequency cosine and sine terms, along with a localized sine, are the strongest predictors.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.615375280380249
+    },
+    {
+      "problem": "WBENCH_074_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "Dominant terms are high-frequency cosines and sines, with a significant localized sine component.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.615377426147461
+    },
+    {
+      "problem": "WBENCH_074_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T008"
+      ],
+      "reasoning": "",
+      "selection_source": "fallback_top5_after_empty_model_selection",
+      "elapsed_llm_sec": 2.615381956100464
+    },
+    {
+      "problem": "WBENCH_075_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T013",
+        "T090"
+      ],
+      "reasoning": "A combination of high-frequency sinusoidal terms and a localized sine term explains the forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.615384578704834
+    },
+    {
+      "problem": "WBENCH_075_GP0P00",
+      "selected_term_ids": [
+        "T015",
+        "T091",
+        "T010",
+        "T050",
+        "T044"
+      ],
+      "reasoning": "A mix of sinusoidal, localized cosine, and step-like tanh functions best represents the forcing.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 2.6153876781463623
+    }
+  ]
+}

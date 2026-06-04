@@ -1,0 +1,113 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "problems": [
+    "WBENCH_073_GM2P00",
+    "WBENCH_073_GP0P00",
+    "WBENCH_073_GP2P00",
+    "WBENCH_074_GM2P00",
+    "WBENCH_074_GP0P00",
+    "WBENCH_074_GP2P00",
+    "WBENCH_075_GM2P00",
+    "WBENCH_075_GP0P00"
+  ],
+  "error": null,
+  "raw_response": "\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1780553553-Y32Hjrb5zKay5513n82U\",\"object\":\"chat.completion\",\"created\":1780553553,\"model\":\"openai/gpt-4o-mini\",\"provider\":\"Azure\",\"system_fingerprint\":\"fp_4dcfea0a44\",\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"```json\\n{\\n  \\\"problems\\\": [\\n    {\\n      \\\"problem\\\": \\\"WBENCH_073_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T091\\\", \\\"T015\\\", \\\"T044\\\", \\\"T050\\\"],\\n      \\\"reasoning\\\": \\\"Combination of localized cosine and sine terms with hyperbolic tangent functions captures the behavior effectively.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_073_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T090\\\"],\\n      \\\"reasoning\\\": \\\"High contributions from cosine and sine terms, including localized sine terms, provide a strong fit.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_073_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T090\\\"],\\n      \\\"reasoning\\\": \\\"Similar to GP0P00, the combination of dominant cosine and sine terms with localized effects is effective.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_074_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T090\\\"],\\n      \\\"reasoning\\\": \\\"Strong contributions from cosine and sine terms with localized sine terms enhance the model.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_074_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T090\\\"],\\n      \\\"reasoning\\\": \\\"The same effective combination of terms as in GM2P00 captures the dynamics well.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_074_GP2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T090\\\"],\\n      \\\"reasoning\\\": \\\"Consistent with previous problems, these terms provide a robust explanation of the behavior.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_075_GM2P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T012\\\", \\\"T016\\\", \\\"T005\\\", \\\"T090\\\"],\\n      \\\"reasoning\\\": \\\"Dominant cosine and sine terms with localized sine terms effectively model the response.\\\"\\n    },\\n    {\\n      \\\"problem\\\": \\\"WBENCH_075_GP0P00\\\",\\n      \\\"selected_term_ids\\\": [\\\"T091\\\", \\\"T010\\\", \\\"T050\\\", \\\"T044\\\"],\\n      \\\"reasoning\\\": \\\"Localized cosine terms combined with sine and hyperbolic tangent functions provide a good fit.\\\"\\n    }\\n  ]\\n}\\n```\",\"refusal\":null,\"reasoning\":null}}],\"usage\":{\"prompt_tokens\":7768,\"completion_tokens\":531,\"total_tokens\":8299,\"cost\":0.0014838,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0014838,\"upstream_inference_prompt_cost\":0.0011652,\"upstream_inference_completions_cost\":0.0003186},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "selections": [
+    {
+      "problem": "WBENCH_073_GM2P00",
+      "selected_term_ids": [
+        "T091",
+        "T015",
+        "T044",
+        "T050"
+      ],
+      "reasoning": "Combination of localized cosine and sine terms with hyperbolic tangent functions captures the behavior effectively.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.5079429149627686
+    },
+    {
+      "problem": "WBENCH_073_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "High contributions from cosine and sine terms, including localized sine terms, provide a strong fit.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.507946968078613
+    },
+    {
+      "problem": "WBENCH_073_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "Similar to GP0P00, the combination of dominant cosine and sine terms with localized effects is effective.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.507949113845825
+    },
+    {
+      "problem": "WBENCH_074_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "Strong contributions from cosine and sine terms with localized sine terms enhance the model.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.507950782775879
+    },
+    {
+      "problem": "WBENCH_074_GP0P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "The same effective combination of terms as in GM2P00 captures the dynamics well.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.5079522132873535
+    },
+    {
+      "problem": "WBENCH_074_GP2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "Consistent with previous problems, these terms provide a robust explanation of the behavior.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.507954120635986
+    },
+    {
+      "problem": "WBENCH_075_GM2P00",
+      "selected_term_ids": [
+        "T012",
+        "T016",
+        "T005",
+        "T090"
+      ],
+      "reasoning": "Dominant cosine and sine terms with localized sine terms effectively model the response.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.507956266403198
+    },
+    {
+      "problem": "WBENCH_075_GP0P00",
+      "selected_term_ids": [
+        "T091",
+        "T010",
+        "T050",
+        "T044"
+      ],
+      "reasoning": "Localized cosine terms combined with sine and hyperbolic tangent functions provide a good fit.",
+      "selection_source": "model",
+      "elapsed_llm_sec": 5.507958173751831
+    }
+  ]
+}
