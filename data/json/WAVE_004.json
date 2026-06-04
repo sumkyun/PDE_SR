@@ -1,0 +1,68 @@
+{
+  "ode_id": 300004,
+  "pde_id": 300004,
+  "name": "WAVE_004",
+  "dimension": 1,
+  "category": "Wave Equation",
+  "description": "Generated forced 1D wave benchmark with shared Robin boundary constant g_left=g_right. Initial velocity condition is u_t(x,0)=0.",
+  "equation": {
+    "python": [
+      "u_tt = 0.02 * u_xx + -0.03 * u + 0.04 * f"
+    ]
+  },
+  "parameters": {
+    "alpha": 0.02,
+    "beta": -0.03,
+    "gamma": 0.04,
+    "s_left": 1.0,
+    "s_right": 1.0,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "g_left": -0.9383117019159415,
+    "g_right": -0.9383117019159415,
+    "u_t(x,0)": 0.0
+  },
+  "f": {
+    "python": "1.379223093 * sin(pi * x) + 0.07826006331 * cos(pi * x) + 0.6228667206 * sin(2 * pi * x) - 0.05827450857 * cos(2 * pi * x) - 0.1687667753 * sin(3 * pi * x) - 0.2106958135 * cos(3 * pi * x) + 0.6646027846 * sin(4 * pi * x) + 0.3810427396 * cos(4 * pi * x)"
+  },
+  "forcing_term": {
+    "python": "1.379223093 * sin(pi * x) + 0.07826006331 * cos(pi * x) + 0.6228667206 * sin(2 * pi * x) - 0.05827450857 * cos(2 * pi * x) - 0.1687667753 * sin(3 * pi * x) - 0.2106958135 * cos(3 * pi * x) + 0.6646027846 * sin(4 * pi * x) + 0.3810427396 * cos(4 * pi * x)"
+  },
+  "time_domain": {
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "t_ood_end": 10.0,
+    "dt": 0.001,
+    "snapshot_dt": 0.01,
+    "L": 1.0
+  },
+  "generation": {
+    "script": "gen_data/generate_wave_benchmark.py",
+    "seed": 93538457,
+    "family": "dense_decay",
+    "fourier_kmax": 4,
+    "coeff_order": [
+      "sin1",
+      "cos1",
+      "sin2",
+      "cos2",
+      "sin3",
+      "cos3",
+      "sin4",
+      "cos4"
+    ],
+    "coeffs": [
+      1.379223092628101,
+      0.0782600633094358,
+      0.6228667205760896,
+      -0.05827450856698977,
+      -0.16876677525575448,
+      -0.2106958135270531,
+      0.6646027846472207,
+      0.38104273963154184
+    ],
+    "ic_seed": 1466669830,
+    "ic_amp": 0.2500480585386292,
+    "ic_modes": 11
+  }
+}

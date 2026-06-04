@@ -1,0 +1,38 @@
+{
+  "ode_id": 202,
+  "pde_id": 202,
+  "name": "ID_02",
+  "dimension": 1,
+  "category": "Wave Equation",
+  "description": "Robin boundary conditions applied at both ends in the form: s_left * u_x(0) + lambda_left * u(0) = g_left (left boundary) and s_right * u_x(L) + lambda_right * u(L) = g_right (right boundary), where s and lambda are coefficients and g represents boundary source values. Initial velocity condition is u_t(x,0) = 0.",
+  "equation": {
+    "python": [
+      "u_tt = 0.02 * u_xx - 0.03 * u + 0.04 * f"
+    ]
+  },
+  "parameters": {
+    "alpha": 0.02,
+    "beta": -0.03,
+    "gamma": 0.04,
+    "s_left": 1.0,
+    "s_right": 1.0,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "g_left": 1.43526,
+    "g_right": 1.43526,
+    "u_t(x,0)": 0.0
+  },
+  "f": {
+    "python": "0.6 * sin(pi * x) + 1.4 * cos(pi * x) + 1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - 0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - 1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x)"
+  },
+  "forcing_term": {
+    "python": "0.6 * sin(pi * x) + 1.4 * cos(pi * x) + 1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - 0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - 1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x)"
+  },
+  "time_domain": {
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "t_ood_end": 10.0,
+    "dt": 0.0001,
+    "L": 1.0
+  }
+}

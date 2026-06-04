@@ -1,0 +1,1245 @@
+"""
+Evolution chain for LLM-guided symbolic regression (Sampler + optimizer only).
+
+This module implements the search workflow using LangGraph. The Scientist agent
+present in the original DoLQ codebase has been removed; the loop is:
+
+    make_func_list -> make_prompt -> sampler -> parse_candidates
+        -> evaluate_candidates -> select_best -> update_global_best -> END
+"""
+
+import os
+import time
+import warnings
+from datetime import datetime, timezone
+from typing import List, Optional, Callable, Dict, Any
+from abc import ABC, abstractmethod
+from functools import wraps
+
+import numpy as np
+import pandas as pd
+
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage
+from langgraph.graph import END, StateGraph, START
+from langchain_openai import ChatOpenAI
+from typing_extensions import TypedDict, Annotated
+
+# Local imports
+from config import (
+    OPENROUTER_BASE_URL,
+    SAMPLER_MAX_TOKENS,
+    SAMPLER_TEMPERATURE,
+    DEFAULT_NUM_EQUATIONS,
+    PARALLEL_N_JOBS,
+)
+from utils import (
+    get_x_cols,
+    get_func_names,
+    get_target_cols,
+    make_function_from_code,
+    create_functions_from_codes,
+)
+from optimization import (
+    calculate_scores,
+    run_differential_evolution,
+    run_bfgs_optimization,
+)
+from io_utils import get_experiment_logger
+
+
+LOGGER = get_experiment_logger(__name__)
+
+
+def should_log_score_improvement(previous_score: float, current_score: float) -> bool:
+    """Return True for improvements large enough to be useful in human logs."""
+    if not (np.isfinite(previous_score) and np.isfinite(current_score)):
+        return True
+    return not np.isclose(previous_score, current_score, rtol=1e-12, atol=1e-15)
+
+
+# ==============================================================================
+# Module-level helper function for parallel candidate evaluation (pickle-safe)
+# ==============================================================================
+def _evaluate_single_candidate(args):
+    """Evaluate a single candidate function with DE and BFGS optimization.
+
+    Defined at module level for pickle compatibility with multiprocessing.Pool.
+
+    Args:
+        args: Tuple of (code_str, func_name, df_train_dict, y_true, n_params,
+              use_de, de_tol, bfgs_tol, cand_original)
+              func_name: Function name (e.g., 'x0_t').
+                         Note: Also used as DataFrame column name for target data access.
+              n_params: Number of params the code actually uses (from terms_to_function_code return value, can exceed MAX_PARAMS)
+
+    Returns:
+        Dict with candidate info, score, optimized_params, and opt_details
+    """
+    from utils import make_function_from_code
+
+    (
+        code_str,
+        func_name,
+        df_train_dict,
+        y_true,
+        n_params,
+        use_de,
+        de_tol,
+        bfgs_tol,
+        cand_original,
+    ) = args
+    df_train = pd.DataFrame(df_train_dict)
+
+    opt_details = {}  # Store loss and params for each method
+
+    try:
+        func = make_function_from_code(code_str, func_name)
+        candidates = []
+
+        # 1. Pure BFGS (Always check)
+        init_params_ones = np.ones(n_params)
+        bfgs_params = run_bfgs_optimization(
+            func, df_train, y_true, init_params_ones, tol=bfgs_tol
+        )
+        bfgs_score_res = calculate_scores(
+            func_list=[func],
+            params_list=[bfgs_params],
+            df_dict={"train": df_train},
+            dt_cols=[func_name],
+        )
+        bfgs_score = bfgs_score_res["train"][0]
+        candidates.append(
+            {"score": bfgs_score, "params": bfgs_params, "method": "BFGS"}
+        )
+
+        opt_details["BFGS"] = {
+            "loss": bfgs_score,
+            "params": bfgs_params.tolist()
+            if isinstance(bfgs_params, np.ndarray)
+            else bfgs_params,
+        }
+
+        if use_de:
+            # 2. Differential Evolution
+            de_params, de_score = run_differential_evolution(
+                func, df_train, y_true, max_params=n_params, tol=de_tol
+            )
+            candidates.append({"score": de_score, "params": de_params, "method": "DE"})
+
+            opt_details["DE"] = {
+                "loss": de_score,
+                "params": de_params.tolist()
+                if isinstance(de_params, np.ndarray)
+                else de_params,
+            }
+
+            # 3. DE + BFGS (Hybrid)
+            hybrid_params = run_bfgs_optimization(
+                func, df_train, y_true, de_params, tol=bfgs_tol
+            )
+            hybrid_score_res = calculate_scores(
+                func_list=[func],
+                params_list=[hybrid_params],
+                df_dict={"train": df_train},
+                dt_cols=[func_name],
+            )
+            hybrid_score = hybrid_score_res["train"][0]
+            candidates.append(
+                {"score": hybrid_score, "params": hybrid_params, "method": "DE+BFGS"}
+            )
+
+            opt_details["DE+BFGS"] = {
+                "loss": hybrid_score,
+                "params": hybrid_params.tolist()
+                if isinstance(hybrid_params, np.ndarray)
+                else hybrid_params,
+            }
+
+        # Select best based on score (minimized)
+        best_candidate = min(candidates, key=lambda x: x["score"])
+
+        best_score = best_candidate["score"]
+        best_params = best_candidate["params"]
+        best_method = best_candidate["method"]
+
+        return {
+            **cand_original,
+            "score": best_score,
+            "optimized_params": best_params,
+            "optimization_method": best_method,
+            "opt_details": opt_details,
+        }
+
+    except Exception as e:
+        LOGGER.exception("Error evaluating candidate for %s: %s", func_name, e)
+        return {
+            **cand_original,
+            "score": 1e10,
+            "optimized_params": np.ones(n_params),
+            "optimization_method": "error",
+            "opt_details": {},
+        }
+
+
+from prompt import make_sampler_ODE_prompt
+from with_structured_output import create_function_output_class
+
+warnings.filterwarnings("ignore")
+load_dotenv(".env")
+openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
+
+
+def init_score(
+    evo, init_func_str_list: List[str], df_dict: dict, params_list: List
+) -> dict:
+    """Calculate initial scores for given function strings.
+
+    Args:
+        evo: Evolution chain instance
+        init_func_str_list: List of initial function code strings
+        df_dict: Dictionary of DataFrames
+        params_list: List of parameter arrays
+
+    Returns:
+        Dictionary with scores for each dataset
+    """
+    func_names = evo.get_func_names()
+    target_cols = evo.get_target_cols()
+    func_list = [
+        make_function_from_code(code_str, func_names[idx])
+        for idx, code_str in enumerate(init_func_str_list)
+    ]
+
+    # Ensure params are numpy arrays
+    params_numpy = [
+        np.array(p) if not isinstance(p, np.ndarray) else p for p in params_list
+    ]
+
+    score_dict = calculate_scores(func_list, params_numpy, df_dict, target_cols)
+    return score_dict
+
+
+class RuntimeMetrics(TypedDict, total=False):
+    started_at: Optional[str]
+    ended_at: Optional[str]
+    elapsed_seconds: Optional[float]
+    started_at_monotonic: Optional[float]
+    ended_at_monotonic: Optional[float]
+    process_cpu_seconds_start: Optional[float]
+    process_cpu_seconds_end: Optional[float]
+    process_cpu_seconds_delta: Optional[float]
+
+
+def _process_cpu_seconds() -> float:
+    return time.process_time()
+
+
+def start_runtime_metrics() -> RuntimeMetrics:
+    started_at = datetime.now(timezone.utc).isoformat()
+    started_at_monotonic = time.perf_counter()
+    process_cpu_seconds_start = _process_cpu_seconds()
+    return {
+        "started_at": started_at,
+        "ended_at": None,
+        "elapsed_seconds": None,
+        "started_at_monotonic": started_at_monotonic,
+        "ended_at_monotonic": None,
+        "process_cpu_seconds_start": process_cpu_seconds_start,
+        "process_cpu_seconds_end": None,
+        "process_cpu_seconds_delta": None,
+    }
+
+
+def finish_runtime_metrics(runtime_metrics: Dict[str, Any]) -> RuntimeMetrics:
+    ended_at = datetime.now(timezone.utc).isoformat()
+    ended_at_monotonic = time.perf_counter()
+    process_cpu_seconds_end = _process_cpu_seconds()
+    started_at_monotonic = runtime_metrics.get("started_at_monotonic")
+    process_cpu_seconds_start = runtime_metrics.get("process_cpu_seconds_start")
+    return {
+        **runtime_metrics,
+        "ended_at": ended_at,
+        "elapsed_seconds": ended_at_monotonic - started_at_monotonic
+        if started_at_monotonic is not None
+        else None,
+        "ended_at_monotonic": ended_at_monotonic,
+        "process_cpu_seconds_end": process_cpu_seconds_end,
+        "process_cpu_seconds_delta": process_cpu_seconds_end - process_cpu_seconds_start
+        if process_cpu_seconds_start is not None
+        else None,
+    }
+
+
+class GraphState(TypedDict, total=False):
+    """State definition for the evolution graph."""
+
+    ### Initial state
+    initial_state: Annotated[Optional[dict], "Initial state"]
+
+    ### Boolean flags (served from main.py)
+    use_var_desc: Annotated[bool, "Whether to use variable description"]
+    use_differential_evolution: Annotated[
+        bool, "Whether to use Differential Evolution"
+    ]
+
+    ### Iteration tracking (served from main.py)
+    current_iteration: Annotated[Optional[int], "Current iteration number (1-based)"]
+    total_iterations: Annotated[Optional[int], "Total number of iterations"]
+
+    ### served from main.py
+    generated_code: Annotated[Optional[List[str]], "Generated Python function strings"]
+    describe: Annotated[Optional[str], "Variable/System description string"]
+    score: Annotated[
+        Optional[Dict[str, List[float]]], "MSE scores (train/test_id/test_ood)"
+    ]
+
+    ### made by evolution_chain
+    sampler_prompt: Annotated[Optional[str], "Full prompt string sent to LLM"]
+    func_list: Annotated[
+        Optional[List[Callable]], "Executable function objects compiled from code"
+    ]
+    params_list: Annotated[
+        Optional[List[np.ndarray]], "Optimized parameters (numpy arrays)"
+    ]
+    error_occurred: Annotated[bool, "Flag indicating if an error occurred in the chain"]
+    total_error_count: Annotated[int, "Total accumulated errors during evolution"]
+    sampler_output: Annotated[
+        Optional[Dict[str, Any]], "Raw structured output from functional generation"
+    ]
+    raw_candidates: Annotated[
+        Optional[List[Dict[str, Any]]], "List of system pairs"
+    ]
+
+    ### system-based fields
+    evaluated_candidates: Annotated[
+        Optional[List[Dict[str, Any]]], "List of evaluated system pairs"
+    ]
+    best_ode_system: Annotated[
+        Optional[Dict[str, Any]], "Best system (codes, dim_scores, combined_mse)"
+    ]
+    current_ode_system: Annotated[
+        Optional[Dict[str, Any]], "Current iteration's best system"
+    ]
+    previous_generation_ode_system: Annotated[
+        Optional[Dict[str, Any]],
+        "Previous iteration's batch-best system; shown to the Sampler as the previous attempt",
+    ]
+    best_iteration_per_dim: Annotated[
+        Optional[Dict[str, int]],
+        "Iteration number where the best equation for each dimension was found",
+    ]
+
+    ### Logging
+    token_usage: Annotated[
+        Optional[Dict[str, Dict[str, int]]], "Token usage stats for this iteration"
+    ]
+    iteration_runtime_metrics: Annotated[
+        Optional[RuntimeMetrics], "Per-iteration runtime metrics"
+    ]
+    stage_runtime_metrics: Annotated[
+        Optional[Dict[str, RuntimeMetrics]],
+        "Per-stage runtime metrics keyed by node name",
+    ]
+    runtime_metrics_history: Annotated[
+        Optional[List[RuntimeMetrics]], "Optional runtime metric snapshots/history"
+    ]
+
+
+class EvolutionBase(ABC):
+    """Abstract base class for evolution chain with error handling."""
+
+    @abstractmethod
+    def handle_error(
+        self, error: Exception, state: GraphState, func_name: str = ""
+    ) -> GraphState:
+        """Handle errors during node execution."""
+        pass
+
+
+def safe_node(func: Callable) -> Callable:
+    """Decorator to wrap node functions with error handling."""
+
+    @wraps(func)
+    def wrapper(self, state: GraphState, *args, **kwargs) -> GraphState:
+        stage_name = func.__name__
+        stage_metrics = start_runtime_metrics()
+        try:
+            result = func(self, state, *args, **kwargs)
+            finished_stage_metrics = finish_runtime_metrics(stage_metrics)
+            stage_runtime_metrics = dict(
+                result.get("stage_runtime_metrics")
+                or state.get("stage_runtime_metrics")
+                or {}
+            )
+            stage_runtime_metrics[stage_name] = finished_stage_metrics
+            return {**result, "stage_runtime_metrics": stage_runtime_metrics}
+        except Exception as e:
+            finished_stage_metrics = finish_runtime_metrics(stage_metrics)
+            stage_runtime_metrics = dict(state.get("stage_runtime_metrics") or {})
+            stage_runtime_metrics[stage_name] = finished_stage_metrics
+            error_state = {**state, "stage_runtime_metrics": stage_runtime_metrics}
+            return self.handle_error(e, error_state, func_name=stage_name)
+
+    return wrapper
+
+
+class evolution_chain(EvolutionBase):
+    """Main evolution chain class for LLM-guided symbolic regression."""
+
+    def __init__(
+        self,
+        df_train: pd.DataFrame,
+        df_test_id: pd.DataFrame,
+        df_test_ood: pd.DataFrame,
+        max_params: int,
+        dim: int,
+        num_equations: int = DEFAULT_NUM_EQUATIONS,
+        de_tolerance: float = None,
+        bfgs_tolerance: float = None,
+        use_gt: bool = False,
+        sampler_model_name: str = "google/gemini-2.5-flash-lite",
+        eval_mode: str = "residual",
+        raw_grids: Optional[dict] = None,
+        problem_name: Optional[str] = None,
+        solver_cfg: Optional[dict] = None,
+    ):
+        """Initialize evolution chain.
+
+        Args:
+            df_train: Training dataframe
+            df_test_id: In-distribution test dataframe
+            df_test_ood: Out-of-distribution test dataframe
+            max_params: Maximum number of parameters allowed
+            dim: Dimension of the system
+            num_equations: Number of equations in the system
+            de_tolerance: Differential Evolution tolerance
+            bfgs_tolerance: BFGS Optimization tolerance
+            use_gt: Whether to use ground truth targets (x*_t_gt)
+            sampler_model_name: Model name for Sampler LLM
+            eval_mode: Evaluation mode, "residual" (default) or "forward". In
+                forward mode each candidate is scored by solving the PDE and
+                comparing u to the observed grid (system-level u-MSE), instead
+                of the finite-difference residual targets.
+            raw_grids: Raw 2D solution grids (from data_loader.load_raw_grids),
+                required when eval_mode == "forward".
+            problem_name: Problem name used to read PDE parameters from
+                data/json/<problem_name>.json (forward mode only).
+            solver_cfg: Optional solver configuration passed to ForwardFitter.
+        """
+        self.df_train = df_train
+        self.df_test_id = df_test_id
+        self.df_test_ood = df_test_ood
+        self.max_params = max_params
+        self.sampler_model_name = sampler_model_name
+        self.dim = dim
+        self.num_equations = num_equations
+        self.de_tolerance = de_tolerance
+        self.bfgs_tolerance = bfgs_tolerance
+        self.use_gt = use_gt
+
+        # Evaluation mode wiring. "residual" keeps the original behavior; in
+        # "forward" mode we build a ForwardFitter that solves the PDE and scores
+        # u directly (see docs/evaluation.md).
+        self.eval_mode = eval_mode
+        self.raw_grids = raw_grids
+        self.problem_name = problem_name
+        self.solver_cfg = solver_cfg
+        self.forward_fitter = None
+        if self.eval_mode == "forward":
+            import pde_solver
+
+            pde_params = self._load_pde_params(problem_name)
+            self.forward_fitter = pde_solver.ForwardFitter(
+                raw_grids, pde_params, solver_cfg
+            )
+
+        # The LLM only proposes terms for the forcing f. The boundary constant g is
+        # NOT a term list — it is auto-filled as a single constant by the system.
+        #   f -> forcing column (x0_t, LLM proposes terms)
+        #   g -> boundary column (x1_t, auto constant ["1"])
+        internal = self.get_func_names()  # sorted, e.g. ['x0_t', 'x1_t']
+        if self.dim == 2:
+            self.col_to_label = {internal[0]: "f", internal[1]: "g"}
+            self.llm_field_names = ["f"]                 # only f is asked of the LLM
+            self.llm_field_to_col = {"f": internal[0]}   # f -> x0_t
+            self.const_cols = internal[1:]               # x1_t auto-filled as constant
+        else:
+            self.col_to_label = {n: n for n in internal}
+            self.llm_field_names = list(internal)
+            self.llm_field_to_col = {n: n for n in internal}
+            self.const_cols = []
+
+        # Sampler LLM (Term Generation)
+        self.llm = ChatOpenAI(
+            model=sampler_model_name,
+            api_key=openrouter_api_key,
+            base_url=OPENROUTER_BASE_URL,
+            max_tokens=SAMPLER_MAX_TOKENS,
+            verbose=True,
+            temperature=SAMPLER_TEMPERATURE,
+        )
+
+        self.graph = StateGraph(GraphState)
+
+    @staticmethod
+    def _load_pde_params(problem_name: Optional[str]) -> dict:
+        """Read PDE parameters {alpha, beta, gamma, s, lam} from the metadata JSON.
+
+        Reads ``data/json/<problem_name>.json`` and maps the stored names
+        (s_left/lambda_left) to the short names the forward solver expects.
+        """
+        import json
+
+        if not problem_name:
+            raise ValueError("problem_name is required for forward eval mode")
+        meta_path = os.path.join("data", "json", f"{problem_name}.json")
+        with open(meta_path, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+        p = meta.get("parameters", {})
+        category = str(meta.get("category", "")).lower()
+        eq = " ".join((meta.get("equation") or {}).get("python", []))
+        equation_kind = "wave" if "wave" in category or "u_tt" in eq else "heat"
+        return {
+            "alpha": p.get("alpha"),
+            "beta": p.get("beta"),
+            "gamma": p.get("gamma"),
+            "s": p.get("s_left", 1.0),
+            "lam": p.get("lambda_left", 1.0),
+            "equation_kind": equation_kind,
+        }
+
+    def get_x_cols(self) -> List[str]:
+        """Get x column names from training data."""
+        return get_x_cols(self.df_train)
+
+    def get_func_names(self) -> List[str]:
+        """Get function names (always x*_t, regardless of use_gt)."""
+        return get_func_names(self.df_train)
+
+    def get_target_cols(self) -> List[str]:
+        """Get target column names from training data (x*_t or x*_t_gt based on use_gt)."""
+        return get_target_cols(self.df_train, use_gt=self.use_gt)
+
+    def handle_error(
+        self, error: Exception, state: GraphState, func_name: str = ""
+    ) -> GraphState:
+        """Handle errors by logging and reverting to initial state."""
+        LOGGER.exception("Error occurred in %s: %s", func_name, error)
+        initial_state = state.get("initial_state", state)
+        current_errors = state.get("total_error_count", 0)
+        stage_runtime_metrics = dict(initial_state.get("stage_runtime_metrics") or {})
+        stage_runtime_metrics.update(state.get("stage_runtime_metrics") or {})
+        return {
+            **initial_state,
+            "error_occurred": True,
+            "initial_state": initial_state,
+            "total_error_count": current_errors + 1,
+            "stage_runtime_metrics": stage_runtime_metrics,
+        }
+
+    @safe_node
+    def make_func_list(self, state: GraphState) -> GraphState:
+        """Create function list from state."""
+        # Evaluate error state and restore initial state if needed
+        if state.get("error_occurred", False) and state.get("initial_state"):
+            state = {**state.get("initial_state"), "error_occurred": False}
+
+        func_names = self.get_func_names()
+        initial_state = state
+
+        func_list = create_functions_from_codes(state["generated_code"], func_names)
+
+        return {
+            **state,
+            "func_list": func_list,
+            "initial_state": initial_state,
+            "error_occurred": False,
+        }
+
+    @safe_node
+    def make_prompt(self, state: GraphState) -> GraphState:
+        """Generate the Sampler prompt from state."""
+        from utils import code_to_equation
+
+        x_cols = self.get_x_cols()
+        describe = state.get("describe", "")
+
+        # Format the previous attempt — include BOTH unknowns with their optimized
+        # coefficients (f's terms and g's constant) plus their MSEs, so the LLM can
+        # improve. Internal columns (x0_t/x1_t) are shown with PDE labels (f/g).
+        previous_attempt_str = ""
+        prev_pair = state.get("previous_generation_ode_system")
+        if prev_pair:
+            lines = ["[Previous Attempt (Optimized Coefficients + MSE)]"]
+            codes = prev_pair.get("codes", {})
+            params = prev_pair.get("dim_params", {})
+            scores = prev_pair.get("dim_scores", {})
+            for dim_name in sorted(codes.keys()):
+                code = codes.get(dim_name)
+                p_list = params.get(dim_name, [])
+                mse = scores.get(dim_name, float("inf"))
+                label = self.col_to_label.get(dim_name, dim_name)
+                if code and len(p_list) > 0:
+                    eq_str = code_to_equation(code, label, p_list)
+                    lines.append(f"{eq_str}   (MSE: {mse:.6e})")
+                else:
+                    lines.append(f"{label}: No valid equation")
+            previous_attempt_str = "\n".join(lines)
+
+        prompt = make_sampler_ODE_prompt(
+            x_cols=x_cols,
+            func_names=", ".join(self.llm_field_names),
+            max_params=self.max_params,
+            describe=describe,
+            dim=self.dim,
+            previous_attempt_str=previous_attempt_str,
+            field_names=self.llm_field_names,
+        )
+
+        return {**state, "sampler_prompt": prompt}
+
+    @safe_node
+    def sampler(self, state: GraphState) -> GraphState:
+        """Sample new functions from LLM based on current state."""
+        message = HumanMessage(
+            content=[{"type": "text", "text": state["sampler_prompt"]}]
+        )
+
+        # Dynamically create FunctionOutput class with term list schema
+        FunctionOutput = create_function_output_class(
+            dim=self.dim,
+            num_equations=self.num_equations,
+            max_params=self.max_params,
+            field_names=self.llm_field_names,
+        )
+
+        llm = self.llm.with_structured_output(FunctionOutput, include_raw=True)
+        response = llm.invoke([message])
+
+        # Extract parsed result and raw usage
+        result = response["parsed"].model_dump()
+        raw_msg = response["raw"]
+
+        # Log token usage
+        token_usage_update = {}
+        if hasattr(raw_msg, "usage_metadata"):
+            usage = raw_msg.usage_metadata
+            input_tokens = usage.get("input_tokens", 0)
+            output_tokens = usage.get("output_tokens", 0)
+            LOGGER.info(
+                "[Sampler Token Usage] Input: %s, Output: %s",
+                input_tokens,
+                output_tokens,
+            )
+            token_usage_update["sampler"] = {
+                "input": input_tokens,
+                "output": output_tokens,
+            }
+
+        current_usage = state.get("token_usage") or {}
+        current_usage.update(token_usage_update)
+
+        return {**state, "sampler_output": result, "token_usage": current_usage}
+
+    @safe_node
+    def parse_candidates(self, state: GraphState) -> GraphState:
+        """Parse LLM output term lists into system pairs with Python code."""
+        from utils import terms_to_function_code, validate_terms
+
+        result = state["sampler_output"]
+        func_names = self.get_func_names()
+
+        ode_pairs = result.get("ode_pairs", [])
+        raw_candidates = []
+
+        for ode_system in ode_pairs:
+            codes = {}
+            dim_n_params = {}
+            ode_system_valid = True
+            validation_errors = []
+            term_reasonings = {}
+
+            # 1) LLM-proposed fields (the forcing f): build terms from the LLM output.
+            for llm_field in self.llm_field_names:
+                func_name = self.llm_field_to_col[llm_field]
+                term_suggestions = ode_system.get(llm_field)
+                if term_suggestions and isinstance(term_suggestions, list):
+                    terms = []
+                    reasonings = []
+                    for ts in term_suggestions:
+                        if isinstance(ts, dict):
+                            terms.append(ts.get("term", ""))
+                            reasonings.append(ts.get("reasoning", ""))
+                        else:
+                            terms.append(str(ts))
+                            reasonings.append("")
+
+                    is_valid, error_msg = validate_terms(
+                        terms, func_name, self.dim, self.max_params
+                    )
+                    if is_valid:
+                        code, n_params = terms_to_function_code(
+                            terms, func_name, self.dim, self.max_params
+                        )
+                        codes[func_name] = code
+                        dim_n_params[func_name] = n_params
+                        term_reasonings[func_name] = reasonings
+                    else:
+                        ode_system_valid = False
+                        validation_errors.append(error_msg)
+                else:
+                    ode_system_valid = False
+                    validation_errors.append(f"{llm_field}: missing or not a list")
+
+            # 2) Constant columns (the boundary constant g): auto-filled, not from LLM.
+            for func_name in self.const_cols:
+                code, n_params = terms_to_function_code(
+                    ["1"], func_name, self.dim, self.max_params
+                )
+                codes[func_name] = code
+                dim_n_params[func_name] = n_params
+                term_reasonings[func_name] = ["boundary constant (auto)"]
+
+            if ode_system_valid and len(codes) == len(func_names):
+                raw_candidates.append(
+                    {
+                        "codes": codes,
+                        "dim_n_params": dim_n_params,
+                        "pair_reasoning": ode_system.get("pair_reasoning", ""),
+                        "term_reasonings": term_reasonings,
+                    }
+                )
+            elif validation_errors:
+                LOGGER.warning(
+                    "Skipping invalid system: %s", "; ".join(validation_errors)
+                )
+
+        return {**state, "raw_candidates": raw_candidates}
+
+    def _evaluate_candidates_forward(self, state: GraphState) -> GraphState:
+        """Evaluate candidate systems by forward-solving the PDE (forward mode).
+
+        For each candidate we compile the 'x0_t' forcing function, fit (theta, g)
+        via the ForwardFitter (linear least squares on the forward solution) and
+        score the resulting u. Both x0_t and x1_t dims share that single
+        system-level u-MSE (scores["train"]) so the same system wins both dims in
+        select_best; dim_params hold theta (x0_t) and [g] (x1_t). The full
+        forward scores dict is stashed on the candidate for the final u-MSE
+        score_dict in select_best.
+        """
+        raw_candidates = state["raw_candidates"]
+        func_names = self.get_func_names()
+        # Forcing column is the LLM field column (x0_t); boundary column (x1_t)
+        # is the auto constant. Fall back to sorted func_names if needed.
+        forcing_col = self.llm_field_to_col.get("f", func_names[0])
+        boundary_col = self.const_cols[0] if self.const_cols else (
+            func_names[1] if len(func_names) > 1 else func_names[0]
+        )
+
+        evaluated_candidates = []
+        for ode_system in raw_candidates:
+            codes = ode_system.get("codes", {})
+            dim_n_params = ode_system.get("dim_n_params", {})
+            code_str = codes.get(forcing_col, "")
+            n_params = dim_n_params.get(forcing_col, self.max_params)
+
+            dim_scores = {}
+            dim_params = {}
+            dim_opt_methods = {}
+            forward_scores = None
+            try:
+                f_func = make_function_from_code(code_str, forcing_col)
+                result = self.forward_fitter.fit_and_score(f_func, n_params)
+                forward_scores = result["scores"]
+                theta = result["theta"]
+                g = result["g"]
+                train_mse = forward_scores.get("train", float("inf"))
+                if train_mse is None:
+                    train_mse = float("inf")
+                # Both dims share the system-level u-MSE.
+                dim_scores[forcing_col] = train_mse
+                dim_scores[boundary_col] = train_mse
+                dim_params[forcing_col] = np.asarray(theta, dtype=float)
+                dim_params[boundary_col] = np.asarray([g], dtype=float)
+                dim_opt_methods[forcing_col] = "forward_lstsq"
+                dim_opt_methods[boundary_col] = "forward_lstsq"
+            except Exception as e:
+                LOGGER.exception(
+                    "Forward evaluation failed for candidate: %s", e
+                )
+                dim_scores[forcing_col] = float("inf")
+                dim_scores[boundary_col] = float("inf")
+                dim_params[forcing_col] = np.ones(n_params)
+                dim_params[boundary_col] = np.ones(1)
+                dim_opt_methods[forcing_col] = "error"
+                dim_opt_methods[boundary_col] = "error"
+
+            evaluated_candidates.append(
+                {
+                    "codes": codes,
+                    "dim_scores": dim_scores,
+                    "dim_params": dim_params,
+                    "dim_opt_methods": dim_opt_methods,
+                    "dim_opt_details": {},
+                    "forward_scores": forward_scores,
+                    "pair_reasoning": ode_system.get("pair_reasoning", ""),
+                    "term_reasonings": ode_system.get("term_reasonings", {}),
+                }
+            )
+
+        return {**state, "evaluated_candidates": evaluated_candidates}
+
+    @safe_node
+    def evaluate_candidates(self, state: GraphState) -> GraphState:
+        """Evaluate all system pairs using DE and/or BFGS (fully parallelized)."""
+        from multiprocessing import Pool, cpu_count
+
+        if self.eval_mode == "forward":
+            return self._evaluate_candidates_forward(state)
+
+        raw_candidates = state["raw_candidates"]
+        func_names = self.get_func_names()
+        target_cols = self.get_target_cols()
+        use_de = state.get("use_differential_evolution", False)
+
+        df_train_dict = self.df_train.to_dict()
+        n_workers = PARALLEL_N_JOBS if PARALLEL_N_JOBS > 0 else cpu_count()
+
+        eval_tasks = []
+        task_map = []
+
+        for ode_system_idx, ode_system in enumerate(raw_candidates):
+            codes = ode_system["codes"]
+            dim_n_params = ode_system.get("dim_n_params", {})
+            for i, func_name in enumerate(func_names):
+                code_str = codes.get(func_name, "")
+                if not code_str:
+                    continue
+                n_params = dim_n_params.get(func_name, self.max_params)
+
+                if i >= len(target_cols):
+                    target_col = func_name
+                else:
+                    target_col = target_cols[i]
+                if target_col not in self.df_train.columns:
+                    LOGGER.warning("Target column %s not found, skipping", target_col)
+                    continue
+
+                y_true = self.df_train[target_col].values.astype(np.float32)
+                args = (
+                    code_str,
+                    func_name,
+                    df_train_dict,
+                    y_true,
+                    n_params,
+                    use_de,
+                    self.de_tolerance,
+                    self.bfgs_tolerance,
+                    {"code": code_str},
+                )
+                eval_tasks.append(args)
+                task_map.append((ode_system_idx, func_name))
+
+        if eval_tasks:
+            with Pool(processes=n_workers) as pool:
+                results = pool.map(_evaluate_single_candidate, eval_tasks)
+        else:
+            results = []
+
+        ode_system_results = {
+            i: {
+                "dim_scores": {},
+                "dim_params": {},
+                "dim_codes": {},
+                "dim_opt_methods": {},
+            }
+            for i in range(len(raw_candidates))
+        }
+
+        for (ode_system_idx, func_name), result in zip(task_map, results):
+            n_params = (
+                raw_candidates[ode_system_idx]
+                .get("dim_n_params", {})
+                .get(func_name, self.max_params)
+            )
+            ode_system_results[ode_system_idx]["dim_scores"][func_name] = result.get(
+                "score", float("inf")
+            )
+            ode_system_results[ode_system_idx]["dim_params"][func_name] = result.get(
+                "optimized_params", np.ones(n_params)
+            )
+            ode_system_results[ode_system_idx]["dim_codes"][func_name] = result.get(
+                "code", ""
+            )
+            ode_system_results[ode_system_idx]["dim_opt_methods"][func_name] = (
+                result.get("optimization_method", "unknown")
+            )
+            if "opt_details" in result:
+                if "dim_opt_details" not in ode_system_results[ode_system_idx]:
+                    ode_system_results[ode_system_idx]["dim_opt_details"] = {}
+                ode_system_results[ode_system_idx]["dim_opt_details"][func_name] = (
+                    result["opt_details"]
+                )
+
+        evaluated_candidates = []
+        for ode_system_idx, ode_system in enumerate(raw_candidates):
+            pr = ode_system_results[ode_system_idx]
+            evaluated_candidates.append(
+                {
+                    "codes": ode_system.get("codes", {}),
+                    "dim_scores": pr["dim_scores"],
+                    "dim_params": pr["dim_params"],
+                    "dim_opt_methods": pr["dim_opt_methods"],
+                    "dim_opt_details": pr.get("dim_opt_details", {}),
+                    "pair_reasoning": ode_system.get("pair_reasoning", ""),
+                    "term_reasonings": ode_system.get("term_reasonings", {}),
+                }
+            )
+
+        return {**state, "evaluated_candidates": evaluated_candidates}
+
+    def _forward_score_dict(
+        self,
+        new_best_ode_system: dict,
+        evaluated_candidates: List[Dict[str, Any]],
+        func_names: List[str],
+    ) -> Dict[str, List[float]]:
+        """Build the returned score dict (u-MSE) for forward mode.
+
+        Both dims of the composite global best share the same system u-MSE, so
+        the winning system is the evaluated candidate whose dim_scores match the
+        composite. We report that candidate's forward_scores (train/test_id/
+        test_ood u-MSE) as a per-dim list, matching the shape produced by
+        calculate_scores. If no match is found, fall back to the composite
+        dim_scores so the report is still populated.
+        """
+        composite_scores = new_best_ode_system.get("dim_scores", {})
+
+        winning = None
+        for cand in evaluated_candidates:
+            cand_scores = cand.get("dim_scores", {})
+            if all(
+                fn in cand_scores
+                and fn in composite_scores
+                and np.isclose(
+                    cand_scores[fn], composite_scores[fn], rtol=0.0, atol=0.0
+                )
+                for fn in func_names
+            ):
+                if cand.get("forward_scores") is not None:
+                    winning = cand
+                    break
+
+        n_dims = len(func_names)
+        if winning is not None:
+            fs = winning["forward_scores"]
+            train = fs.get("train")
+            test_id = fs.get("test_id", train)
+            test_ood = fs.get("test_ood")
+        else:
+            # Fallback: use the composite per-dim best score (already u-MSE).
+            best_val = min(
+                (composite_scores.get(fn, float("inf")) for fn in func_names),
+                default=float("inf"),
+            )
+            train = best_val
+            test_id = best_val
+            test_ood = None
+
+        def _as_list(value):
+            v = float("inf") if value is None else float(value)
+            return [v for _ in range(n_dims)]
+
+        return {
+            "train": _as_list(train),
+            "test_id": _as_list(test_id),
+            "test_ood": _as_list(test_ood),
+        }
+
+    @safe_node
+    def select_best(self, state: GraphState) -> GraphState:
+        """Select best system using Composite Best strategy (per-dimension)."""
+        import copy
+
+        evaluated_candidates = state.get("evaluated_candidates", [])
+        func_names = self.get_func_names()
+        prev_best_ode_system = state.get("best_ode_system")
+
+        if not evaluated_candidates:
+            return state
+
+        # 1. Initialize new_best_ode_system from previous best if exists.
+        if prev_best_ode_system:
+            new_best_ode_system = copy.deepcopy(prev_best_ode_system)
+        else:
+            new_best_ode_system = {
+                "codes": {},
+                "dim_scores": {},
+                "dim_params": {},
+                "dim_opt_methods": {},
+                "dim_opt_details": {},
+                "pair_reasoning": "Composite of best equations found so far.",
+                "term_reasonings": {},
+            }
+
+        # 2. Per-dimension: keep the absolute best equation found so far.
+        for func_name in func_names:
+            prev_dim_best_score = new_best_ode_system["dim_scores"].get(
+                func_name, float("inf")
+            )
+            current_dim_best_score = prev_dim_best_score
+            best_offer_cand = None
+
+            for cand in evaluated_candidates:
+                score = cand.get("dim_scores", {}).get(func_name, float("inf"))
+                if score < current_dim_best_score:
+                    current_dim_best_score = score
+                    best_offer_cand = cand
+
+            if best_offer_cand:
+                if should_log_score_improvement(
+                    prev_dim_best_score, current_dim_best_score
+                ):
+                    LOGGER.info(
+                        "[Global Best Update] %s MSE improved: %.12e -> %.12e",
+                        func_name,
+                        prev_dim_best_score,
+                        current_dim_best_score,
+                    )
+                new_best_ode_system["codes"][func_name] = best_offer_cand["codes"].get(
+                    func_name, ""
+                )
+                new_best_ode_system["dim_scores"][func_name] = current_dim_best_score
+                new_best_ode_system["dim_params"][func_name] = best_offer_cand[
+                    "dim_params"
+                ].get(func_name, [])
+                new_best_ode_system["dim_opt_methods"][func_name] = best_offer_cand[
+                    "dim_opt_methods"
+                ].get(func_name, "unknown")
+
+                if "dim_opt_details" in best_offer_cand:
+                    if "dim_opt_details" not in new_best_ode_system:
+                        new_best_ode_system["dim_opt_details"] = {}
+                    new_best_ode_system["dim_opt_details"][func_name] = best_offer_cand[
+                        "dim_opt_details"
+                    ].get(func_name, {})
+
+                if "term_reasonings" in best_offer_cand:
+                    if "term_reasonings" not in new_best_ode_system:
+                        new_best_ode_system["term_reasonings"] = {}
+                    new_best_ode_system["term_reasonings"][func_name] = best_offer_cand[
+                        "term_reasonings"
+                    ].get(func_name, [])
+
+        # 3. Batch best (best of current generation) for observation / next prompt.
+        batch_best_ode_system = {
+            "codes": {},
+            "dim_scores": {},
+            "dim_params": {},
+            "dim_opt_methods": {},
+            "dim_opt_details": {},
+            "term_reasonings": {},
+        }
+        for func_name in func_names:
+            best_score = float("inf")
+            best_cand = None
+            for cand in evaluated_candidates:
+                score = cand.get("dim_scores", {}).get(func_name, float("inf"))
+                if score < best_score:
+                    best_score = score
+                    best_cand = cand
+            if best_cand:
+                batch_best_ode_system["codes"][func_name] = best_cand["codes"].get(
+                    func_name, ""
+                )
+                batch_best_ode_system["dim_scores"][func_name] = best_score
+                batch_best_ode_system["dim_params"][func_name] = best_cand[
+                    "dim_params"
+                ].get(func_name, [])
+                batch_best_ode_system["dim_opt_methods"][func_name] = best_cand[
+                    "dim_opt_methods"
+                ].get(func_name, "unknown")
+                if "dim_opt_details" in best_cand:
+                    if "dim_opt_details" not in batch_best_ode_system:
+                        batch_best_ode_system["dim_opt_details"] = {}
+                    batch_best_ode_system["dim_opt_details"][func_name] = best_cand[
+                        "dim_opt_details"
+                    ].get(func_name, {})
+                if "term_reasonings" in best_cand:
+                    if "term_reasonings" not in batch_best_ode_system:
+                        batch_best_ode_system["term_reasonings"] = {}
+                    batch_best_ode_system["term_reasonings"][func_name] = best_cand[
+                        "term_reasonings"
+                    ].get(func_name, [])
+
+        # Build func_list, params_list, generated_code from the composite global best.
+        final_func_list = []
+        final_params_list = []
+        final_code_list = []
+        for func_name in func_names:
+            code = new_best_ode_system["codes"].get(func_name, "")
+            params = new_best_ode_system["dim_params"].get(
+                func_name, np.ones(self.max_params)
+            )
+            final_code_list.append(code)
+            final_params_list.append(params)
+            if code:
+                final_func_list.append(make_function_from_code(code, func_name))
+            else:
+                final_func_list.append(None)
+
+        if self.eval_mode == "forward":
+            # In forward mode the composite per-dim scores ARE the system-level
+            # u-MSE, so the returned score dict must report u-MSE (not residual).
+            # Find the evaluated candidate whose dim_scores match the composite
+            # winner and use its stashed forward_scores.
+            score_dict = self._forward_score_dict(
+                new_best_ode_system, evaluated_candidates, func_names
+            )
+        else:
+            df_dict = {
+                "train": self.df_train,
+                "test_id": self.df_test_id,
+                "test_ood": self.df_test_ood,
+            }
+            target_cols = self.get_target_cols()
+            score_dict = calculate_scores(
+                func_list=final_func_list,
+                params_list=final_params_list,
+                df_dict=df_dict,
+                dt_cols=target_cols,
+            )
+
+        return {
+            **state,
+            "func_list": final_func_list,
+            "params_list": final_params_list,
+            "generated_code": final_code_list,
+            "score": score_dict,
+            "best_ode_system": new_best_ode_system,
+            "current_ode_system": batch_best_ode_system,
+            "previous_generation_ode_system": prev_best_ode_system,
+        }
+
+    def check_error_and_route(self, state: GraphState) -> str:
+        """Check if error occurred and route to restart or continue."""
+        if state.get("error_occurred", False):
+            return "restart"
+        return "continue"
+
+    @safe_node
+    def update_global_best(self, state: GraphState) -> GraphState:
+        """Update Global Best system per dimension based on MSE scores."""
+        import copy
+
+        current_ode_system = state.get("current_ode_system")
+        best_ode_system = state.get("best_ode_system")
+
+        if not current_ode_system:
+            return state
+
+        if best_ode_system is None:
+            new_best_ode_system = copy.deepcopy(current_ode_system)
+            best_iteration_per_dim = {}
+            current_iter = state.get("current_iteration", 0)
+            if "dim_scores" in new_best_ode_system:
+                for dim in new_best_ode_system["dim_scores"]:
+                    best_iteration_per_dim[dim] = current_iter
+        else:
+            new_best_ode_system = copy.deepcopy(best_ode_system)
+            best_iteration_per_dim = (state.get("best_iteration_per_dim") or {}).copy()
+            current_iter = state.get("current_iteration", 0)
+
+            curr_scores = current_ode_system.get("dim_scores", {})
+            best_scores = new_best_ode_system.get("dim_scores", {})
+
+            for dim_name, curr_mse in curr_scores.items():
+                best_mse = best_scores.get(dim_name, float("inf"))
+                if curr_mse < best_mse:
+                    if should_log_score_improvement(best_mse, curr_mse):
+                        LOGGER.info(
+                            "[Global Best Update] %s MSE improved: "
+                            "%.12e -> %.12e (Iter %s)",
+                            dim_name,
+                            best_mse,
+                            curr_mse,
+                            current_iter,
+                        )
+                    new_best_ode_system["dim_scores"][dim_name] = curr_mse
+                    if (
+                        "codes" in current_ode_system
+                        and dim_name in current_ode_system["codes"]
+                    ):
+                        new_best_ode_system["codes"][dim_name] = current_ode_system[
+                            "codes"
+                        ][dim_name]
+                    if (
+                        "dim_params" in current_ode_system
+                        and dim_name in current_ode_system["dim_params"]
+                    ):
+                        new_best_ode_system["dim_params"][dim_name] = (
+                            current_ode_system["dim_params"][dim_name]
+                        )
+                    best_iteration_per_dim[dim_name] = current_iter
+
+        return {
+            **state,
+            "best_ode_system": new_best_ode_system,
+            "best_iteration_per_dim": best_iteration_per_dim,
+        }
+
+    def link_nodes(self):
+        """Link nodes in the state graph (Sampler-only, no Scientist)."""
+        if hasattr(self, "graph") and len(self.graph.nodes) > 0:
+            self.graph = StateGraph(GraphState)
+
+        self.graph.add_node("make_func_list", self.make_func_list)
+        self.graph.add_node("make_prompt", self.make_prompt)
+        self.graph.add_node("sampler", self.sampler)
+        self.graph.add_node("parse_candidates", self.parse_candidates)
+        self.graph.add_node("evaluate_candidates", self.evaluate_candidates)
+        self.graph.add_node("select_best", self.select_best)
+        self.graph.add_node("update_global_best", self.update_global_best)
+
+        # Connect edges
+        self.graph.add_edge(START, "make_func_list")
+
+        self.graph.add_conditional_edges(
+            "make_func_list",
+            self.check_error_and_route,
+            {"restart": "make_func_list", "continue": "make_prompt"},
+        )
+        self.graph.add_conditional_edges(
+            "make_prompt",
+            self.check_error_and_route,
+            {"restart": "make_func_list", "continue": "sampler"},
+        )
+        self.graph.add_conditional_edges(
+            "sampler",
+            self.check_error_and_route,
+            {"restart": "make_func_list", "continue": "parse_candidates"},
+        )
+        self.graph.add_conditional_edges(
+            "parse_candidates",
+            self.check_error_and_route,
+            {"restart": "make_func_list", "continue": "evaluate_candidates"},
+        )
+        self.graph.add_conditional_edges(
+            "evaluate_candidates",
+            self.check_error_and_route,
+            {"restart": "make_func_list", "continue": "select_best"},
+        )
+        self.graph.add_conditional_edges(
+            "select_best",
+            self.check_error_and_route,
+            {"restart": "make_func_list", "continue": "update_global_best"},
+        )
+        self.graph.add_conditional_edges(
+            "update_global_best",
+            self.check_error_and_route,
+            {"restart": "make_func_list", "continue": END},
+        )
+
+        self.app = self.graph.compile()
+        return self.app

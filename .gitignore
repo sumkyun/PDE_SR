@@ -1,0 +1,13 @@
+# Secrets — never commit the real API key
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Experiment outputs
+logs/
+
+# Backups
+*.bak

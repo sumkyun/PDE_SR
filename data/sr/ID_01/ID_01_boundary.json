@@ -1,0 +1,26 @@
+{
+  "problem": "ID_01",
+  "note": "g recovered inside the SR loop as the x1_t constant term; values below are direct finite-difference estimates for reference.",
+  "in_distribution": {
+    "grid": "ID_01.csv",
+    "n_rows": 99,
+    "f_recovery_rms_vs_gt": 0.30836734759658757,
+    "f_recovery_max_abs_err": 0.9059179466563244,
+    "g_left_mean": 1.3413737373737344,
+    "g_right_mean": 1.4401323232323233,
+    "g_target_mean": 1.3907530303030289,
+    "g_gt_left": 1.43526,
+    "g_gt_right": 1.43526
+  },
+  "out_of_distribution": {
+    "grid": "ID_01_ood.csv",
+    "n_rows": 99,
+    "f_recovery_rms_vs_gt": 0.1211356818853506,
+    "f_recovery_max_abs_err": 0.3754967261819009,
+    "g_left_mean": 1.376501501501503,
+    "g_right_mean": 1.3692833833833846,
+    "g_target_mean": 1.389069696969696,
+    "g_gt_left": 1.43526,
+    "g_gt_right": 1.43526
+  }
+}

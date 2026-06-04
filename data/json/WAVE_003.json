@@ -1,0 +1,68 @@
+{
+  "ode_id": 300003,
+  "pde_id": 300003,
+  "name": "WAVE_003",
+  "dimension": 1,
+  "category": "Wave Equation",
+  "description": "Generated forced 1D wave benchmark with shared Robin boundary constant g_left=g_right. Initial velocity condition is u_t(x,0)=0.",
+  "equation": {
+    "python": [
+      "u_tt = 0.02 * u_xx + -0.03 * u + 0.04 * f"
+    ]
+  },
+  "parameters": {
+    "alpha": 0.02,
+    "beta": -0.03,
+    "gamma": 0.04,
+    "s_left": 1.0,
+    "s_right": 1.0,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "g_left": -2.152882762587585,
+    "g_right": -2.152882762587585,
+    "u_t(x,0)": 0.0
+  },
+  "f": {
+    "python": "0.8465095982 * sin(2 * pi * x) - 0.07323250352 * sin(3 * pi * x) - 0.02097919045 * cos(4 * pi * x)"
+  },
+  "forcing_term": {
+    "python": "0.8465095982 * sin(2 * pi * x) - 0.07323250352 * sin(3 * pi * x) - 0.02097919045 * cos(4 * pi * x)"
+  },
+  "time_domain": {
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "t_ood_end": 10.0,
+    "dt": 0.001,
+    "snapshot_dt": 0.01,
+    "L": 1.0
+  },
+  "generation": {
+    "script": "gen_data/generate_wave_benchmark.py",
+    "seed": 2138821142,
+    "family": "sparse_low",
+    "fourier_kmax": 4,
+    "coeff_order": [
+      "sin1",
+      "cos1",
+      "sin2",
+      "cos2",
+      "sin3",
+      "cos3",
+      "sin4",
+      "cos4"
+    ],
+    "coeffs": [
+      0.0,
+      0.0,
+      0.8465095982164393,
+      0.0,
+      -0.07323250351550728,
+      0.0,
+      0.0,
+      -0.020979190453583544
+    ],
+    "ic_seed": 1715056114,
+    "ic_amp": 0.3592116076745758,
+    "ic_modes": 6
+  }
+}
