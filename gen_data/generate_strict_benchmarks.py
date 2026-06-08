@@ -34,6 +34,7 @@ from gen_data.generate_wave_benchmark import (  # noqa: E402
     solve_wave,
     write_grid_csv,
 )
+from gen_data.strict_heat_adapter import solve_heat as solve_heat_adapter  # noqa: E402
 from gen_data.strict_counterfactual import (  # noqa: E402
     EffectThresholds,
     assess_effect_gates,
@@ -560,7 +561,7 @@ def solve_family(
     )
     if equation == "wave":
         return solve_wave(initial_velocity=0.0, **common)
-    return solve_heat(**common)
+    return solve_heat_adapter(**common)
 
 
 def attempt_case(
