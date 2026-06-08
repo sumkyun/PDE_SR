@@ -98,6 +98,19 @@ class HeatCounterfactual:
         return self.u_zero_ood[: self.n_id]
 
 
+@dataclass(frozen=True)
+class HeatSolveTrace:
+    """Heat solve output plus derivatives captured during the solver loop."""
+
+    ts: np.ndarray
+    xs: np.ndarray
+    U: np.ndarray
+    u_t: np.ndarray
+    u_xx: np.ndarray
+    g_left: np.ndarray
+    g_right: np.ndarray
+
+
 def _snapshot_count(t_end: float, snapshot_dt: float) -> int:
     if snapshot_dt <= 0.0:
         raise ValueError("snapshot_dt must be positive")
@@ -147,6 +160,43 @@ def apply_robin_heat(
     ) / (lambda_right + 3.0 * s_right / (2.0 * dx))
 
 
+def _heat_solver_terms(
+    u: np.ndarray,
+    *,
+    dx: float,
+    source: np.ndarray,
+    alpha: float,
+    beta: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return ``(u_t, u_xx)`` using the same stencil as the heat update."""
+
+    uxx = np.empty_like(u)
+    uxx[1:-1] = (u[2:] - 2.0 * u[1:-1] + u[:-2]) / (dx * dx)
+    uxx[0] = uxx[1]
+    uxx[-1] = uxx[-2]
+    u_t = float(alpha) * uxx + float(beta) * u + source
+    return u_t, uxx
+
+
+def _robin_trace(
+    u: np.ndarray,
+    *,
+    dx: float,
+    s_left: float,
+    s_right: float,
+    lambda_left: float,
+    lambda_right: float,
+) -> tuple[float, float]:
+    """Return left/right Robin measurements from the current solver state."""
+
+    u_x_left = (-3.0 * u[0] + 4.0 * u[1] - u[2]) / (2.0 * dx)
+    u_x_right = (3.0 * u[-1] - 4.0 * u[-2] + u[-3]) / (2.0 * dx)
+    return (
+        float(s_left) * u_x_left + float(lambda_left) * u[0],
+        float(s_right) * u_x_right + float(lambda_right) * u[-1],
+    )
+
+
 def make_heat_initial_condition(
     config: HeatSolveConfig,
     xs: np.ndarray | None = None,
@@ -192,6 +242,46 @@ def solve_heat(
     ``gamma`` internally so callers can pass zeros for the counterfactual without
     modifying PDE coefficients or boundary/initial data.
     """
+    trace = solve_heat_trace(
+        xs=xs,
+        snapshot_dt=snapshot_dt,
+        t_end=t_end,
+        dt_solve=dt_solve,
+        initial_u=initial_u,
+        f_values=f_values,
+        alpha=alpha,
+        beta=beta,
+        gamma=gamma,
+        s_left=s_left,
+        s_right=s_right,
+        lambda_left=lambda_left,
+        lambda_right=lambda_right,
+        g_left=g_left,
+        g_right=g_right,
+    )
+    return trace.ts, trace.U
+
+
+def solve_heat_trace(
+    *,
+    xs: np.ndarray,
+    snapshot_dt: float,
+    t_end: float,
+    dt_solve: float,
+    initial_u: np.ndarray,
+    f_values: np.ndarray,
+    alpha: float,
+    beta: float,
+    gamma: float,
+    s_left: float,
+    s_right: float,
+    lambda_left: float,
+    lambda_right: float,
+    g_left: float,
+    g_right: float,
+) -> HeatSolveTrace:
+    """Explicit heat solve with per-snapshot derivatives captured in-loop."""
+
     grid = np.asarray(xs, dtype=float)
     ic = np.asarray(initial_u, dtype=float)
     forcing = np.asarray(f_values, dtype=float)
@@ -207,6 +297,10 @@ def solve_heat(
     dx2 = dx * dx
     u = ic.copy()
     out = np.empty((n_snapshots, grid.shape[0]), dtype=float)
+    u_t_out = np.empty_like(out)
+    u_xx_out = np.empty_like(out)
+    g_left_out = np.empty(n_snapshots, dtype=float)
+    g_right_out = np.empty(n_snapshots, dtype=float)
 
     apply_robin_heat(
         u,
@@ -219,6 +313,21 @@ def solve_heat(
         g_right=g_right,
     )
     out[0] = u
+    u_t_out[0], u_xx_out[0] = _heat_solver_terms(
+        u,
+        dx=dx,
+        source=source,
+        alpha=alpha,
+        beta=beta,
+    )
+    g_left_out[0], g_right_out[0] = _robin_trace(
+        u,
+        dx=dx,
+        s_left=s_left,
+        s_right=s_right,
+        lambda_left=lambda_left,
+        lambda_right=lambda_right,
+    )
 
     for snap in range(1, n_snapshots):
         for _ in range(nsub):
@@ -239,9 +348,32 @@ def solve_heat(
             )
             u = u_new
         out[snap] = u
+        u_t_out[snap], u_xx_out[snap] = _heat_solver_terms(
+            u,
+            dx=dx,
+            source=source,
+            alpha=alpha,
+            beta=beta,
+        )
+        g_left_out[snap], g_right_out[snap] = _robin_trace(
+            u,
+            dx=dx,
+            s_left=s_left,
+            s_right=s_right,
+            lambda_left=lambda_left,
+            lambda_right=lambda_right,
+        )
 
     ts = np.linspace(0.0, snapshot_dt * (n_snapshots - 1), n_snapshots)
-    return ts, out
+    return HeatSolveTrace(
+        ts=ts,
+        xs=grid,
+        U=out,
+        u_t=u_t_out,
+        u_xx=u_xx_out,
+        g_left=g_left_out,
+        g_right=g_right_out,
+    )
 
 
 def solve_heat_counterfactual(

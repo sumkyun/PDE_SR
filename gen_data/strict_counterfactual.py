@@ -26,6 +26,15 @@ class EffectThresholds:
     min_effect_rel_late_ood: float = 0.25
 
 
+@dataclass(frozen=True)
+class EffectGateResult:
+    """Compatibility result object for strict effect-gate evaluation tests."""
+
+    accepted: bool
+    reason: str
+    metrics: dict[str, float | None]
+
+
 T = TypeVar("T", bound=Mapping[str, object])
 
 
@@ -96,7 +105,7 @@ def late_ood_slice(values: np.ndarray | Sequence[float], n_id: int) -> np.ndarra
 def effect_rel_late_ood(
     a: np.ndarray | Sequence[float],
     b: np.ndarray | Sequence[float],
-    n_id: int,
+    n_id: int = 0,
     eps: float = EPS,
 ) -> float:
     """Relative effect over the late half of the OOD trajectory."""
@@ -170,6 +179,50 @@ def assess_effect_gates(
     return True, "accepted"
 
 
+def evaluate_effect_gates(
+    forced_id: np.ndarray | Sequence[float],
+    zero_id: np.ndarray | Sequence[float],
+    forced_ood: np.ndarray | Sequence[float],
+    zero_ood: np.ndarray | Sequence[float],
+    *,
+    min_effect_rel_id: float = 0.30,
+    min_effect_rel_ood: float = 0.30,
+    min_effect_rel_late_ood: float = 0.25,
+) -> EffectGateResult:
+    """Evaluate strict counterfactual gates for already-split ID/OOD arrays.
+
+    The generator computes metrics from a full ID+OOD solve through
+    :func:`counterfactual_metrics`.  This wrapper keeps the public test contract
+    explicit for callers that already have separate ID and OOD arrays.
+    """
+
+    arrays = [forced_id, zero_id, forced_ood, zero_ood]
+    if not all(finite_array(values) for values in arrays):
+        return EffectGateResult(False, "nonfinite_solution", {})
+
+    metrics: dict[str, float | None] = {
+        "effect_rel_id": effect_rel(forced_id, zero_id),
+        "effect_rel_ood": effect_rel(forced_ood, zero_ood),
+        "effect_rel_late_ood": effect_rel_late_ood(forced_ood, zero_ood),
+        "effect_final_rel_id": effect_final_rel(forced_id, zero_id),
+        "effect_final_rel_ood": effect_final_rel(forced_ood, zero_ood),
+        "effect_corr_id": effect_corr(forced_id, zero_id),
+        "effect_corr_ood": effect_corr(forced_ood, zero_ood),
+    }
+    checks = (
+        ("effect_rel_id", min_effect_rel_id),
+        ("effect_rel_ood", min_effect_rel_ood),
+        ("effect_rel_late_ood", min_effect_rel_late_ood),
+    )
+    for key, threshold in checks:
+        value = metrics[key]
+        if not _finite_number(value):
+            return EffectGateResult(False, f"nonfinite_{key}", metrics)
+        if float(value) < float(threshold):
+            return EffectGateResult(False, f"{key}_too_small", metrics)
+    return EffectGateResult(True, "accepted", metrics)
+
+
 def parse_scale_schedule(text: str | Iterable[float]) -> list[float]:
     """Parse a strictly increasing finite positive f-scale schedule."""
 
@@ -192,6 +245,9 @@ def parse_scale_schedule(text: str | Iterable[float]) -> list[float]:
     return values
 
 
+parse_f_scale_schedule = parse_scale_schedule
+
+
 def scale_forcing_values(values: np.ndarray | Sequence[float], scale: float) -> np.ndarray:
     """Scale only the forcing values, not PDE coefficients or IC/BC data."""
 
@@ -204,7 +260,62 @@ def scale_forcing_values(values: np.ndarray | Sequence[float], scale: float) -> 
 def scaled_expression(expr: str, scale: float) -> str:
     """Return explicit metadata for a whole-expression forcing scale."""
 
-    return f"({fmt_float(scale)})*({expr})"
+    scale = float(scale)
+    if math.isclose(scale, 1.0, rel_tol=0.0, abs_tol=1e-12):
+        return expr
+    scale_text = str(int(scale)) if scale.is_integer() else fmt_float(scale)
+    return f"({scale_text})*({expr})"
+
+
+def build_accepted_metadata(
+    *,
+    candidate_id: str,
+    family: str,
+    equation_kind: str,
+    original_f_expr: str,
+    f_scale: float,
+    metrics: Mapping[str, float | None],
+    numerical_diagnostics: Mapping[str, object],
+    seed_config: Mapping[str, object],
+) -> dict[str, object]:
+    """Build JSON-audit metadata for an accepted strict candidate."""
+
+    meta: dict[str, object] = dict(seed_config)
+    meta.update(
+        {
+            "candidate_id": candidate_id,
+            "family": family,
+            "equation_kind": equation_kind,
+            "original_f_expr": original_f_expr,
+            "f_scale": float(f_scale),
+            "scaled_f_expr": scaled_expression(original_f_expr, f_scale),
+            "numerical_diagnostics": dict(numerical_diagnostics),
+            "accepted": True,
+        }
+    )
+    meta.update(dict(metrics))
+    meta["effect_metrics"] = dict(metrics)
+    return meta
+
+
+def build_rejected_metadata(
+    *,
+    candidate_id: str,
+    family: str,
+    equation_kind: str,
+    attempted_scales: Sequence[Mapping[str, object]],
+    final_reason: str,
+) -> dict[str, object]:
+    """Build JSON-audit metadata for a rejected strict candidate."""
+
+    return {
+        "candidate_id": candidate_id,
+        "family": family,
+        "equation_kind": equation_kind,
+        "attempted_scales": [dict(item) for item in attempted_scales],
+        "final_reason": final_reason,
+        "accepted": False,
+    }
 
 
 def restricted_eval_forcing(expr: str, xs: np.ndarray) -> np.ndarray:

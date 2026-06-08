@@ -79,6 +79,27 @@ def _records_from_summary(summary: dict[str, Any]) -> list[dict[str, Any]]:
     return []
 
 
+def _generation_meta(meta: dict[str, Any]) -> dict[str, Any]:
+    generation = meta.get("generation")
+    return generation if isinstance(generation, dict) else {}
+
+
+def _effect_metrics(meta: dict[str, Any]) -> dict[str, Any]:
+    generation = _generation_meta(meta)
+    metrics = generation.get("effect_metrics")
+    return metrics if isinstance(metrics, dict) else meta
+
+
+def _meta_value(meta: dict[str, Any], key: str) -> Any:
+    if key in meta:
+        return meta[key]
+    generation = _generation_meta(meta)
+    if key in generation:
+        return generation[key]
+    metrics = _effect_metrics(meta)
+    return metrics.get(key)
+
+
 def verify_strict_root(
     data_root: Path,
     *,
@@ -121,18 +142,30 @@ def verify_strict_root(
     }
     for idx, meta in enumerate(metadata_by_name.values(), start=1):
         name = _record_name(meta, idx)
-        family = meta.get("family") or meta.get("equation_kind") or meta.get("category", "").lower()
-        if equation not in str(family).lower() and str(meta.get("equation_kind", "")).lower() not in {"", equation}:
+        generation = _generation_meta(meta)
+        family = (
+            meta.get("family")
+            or meta.get("equation_kind")
+            or generation.get("equation_kind")
+            or meta.get("category", "").lower()
+        )
+        equation_kind = str(meta.get("equation_kind") or generation.get("equation_kind") or "").lower()
+        if equation not in str(family).lower() and equation_kind not in {"", equation}:
             raise AssertionError(f"{name}: family/equation metadata does not include {equation!r}")
-        missing = [key for key in (*REQUIRED_EFFECT_KEYS, *REQUIRED_METADATA_KEYS) if key not in meta]
+        missing = [
+            key
+            for key in (*REQUIRED_EFFECT_KEYS, *REQUIRED_METADATA_KEYS)
+            if _meta_value(meta, key) is None
+        ]
         if missing:
             raise AssertionError(f"{name}: missing required metadata keys {missing}")
         for key, threshold in thresholds.items():
-            value = float(meta[key])
+            value = float(_meta_value(meta, key))
             if value < threshold:
                 raise AssertionError(f"{name}: {key}={value} below {threshold}")
-        if float(meta["f_scale"]) not in {1.0, 2.0, 4.0, 8.0}:
-            raise AssertionError(f"{name}: f_scale not in bounded default schedule: {meta['f_scale']}")
+        f_scale = float(_meta_value(meta, "f_scale"))
+        if f_scale not in {1.0, 2.0, 4.0, 8.0}:
+            raise AssertionError(f"{name}: f_scale not in bounded default schedule: {f_scale}")
         for suffix in ("", "_ood"):
             grid_path = data_root / "2D" / f"{name}{suffix}.csv"
             if not grid_path.exists():
@@ -142,8 +175,16 @@ def verify_strict_root(
             train = sr_dir / f"{name}_train.csv"
             test_id = sr_dir / f"{name}_test_id.csv"
             test_ood = sr_dir / f"{name}_test_ood.csv"
+            boundary = sr_dir / f"{name}_boundary.json"
             if not (train.exists() and test_id.exists() and test_ood.exists()):
                 raise AssertionError(f"{name}: missing preprocess SR files under {sr_dir}")
+            if not boundary.exists():
+                raise AssertionError(f"{name}: missing solver-trace boundary diagnostics {boundary}")
+            boundary_meta = _read_json(boundary)
+            if boundary_meta.get("derivative_source") != "solver_trace":
+                raise AssertionError(f"{name}: SR CSVs must be sourced from solver_trace, not post-hoc differencing")
+            if _meta_value(meta, "derivative_source") != "solver_trace":
+                raise AssertionError(f"{name}: metadata derivative_source must be solver_trace")
 
     rejection_reasons = summary.get("rejection_reasons") or summary.get("rejected_by_reason") or {}
     if accepted_count > 0 and not isinstance(rejection_reasons, dict):

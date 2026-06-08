@@ -6,6 +6,11 @@ an otherwise identical zero-forcing counterfactual ``U_0`` under the shared
 strict gates in :mod:`gen_data.strict_counterfactual`.  Existing corpora are not
 used as output roots; by default an existing strict root with summary/manifest
 artifacts is treated as a collision unless ``--overwrite`` is supplied.
+
+When ``--preprocess`` is requested, SR CSV targets are written from derivative
+terms captured during the numerical solve (``u_t`` for heat, ``u_tt`` for wave,
+plus ``u_xx`` and Robin traces), rather than by re-differentiating the saved
+``t,x,u`` grids after generation.
 """
 
 from __future__ import annotations
@@ -29,12 +34,11 @@ if str(PROJECT_ROOT) not in sys.path:
 from gen_data.generate_f_candidates import make_candidates  # noqa: E402
 from gen_data.generate_wave_benchmark import (  # noqa: E402
     apply_robin,
-    boundary_stats,
     random_ic_robin,
-    solve_wave,
     write_grid_csv,
 )
-from gen_data.strict_heat_adapter import solve_heat as solve_heat_adapter  # noqa: E402
+from gen_data.strict_heat_adapter import HeatSolveTrace  # noqa: E402
+from gen_data.strict_heat_adapter import solve_heat_trace as solve_heat_trace_adapter  # noqa: E402
 from gen_data.strict_counterfactual import (  # noqa: E402
     EffectThresholds,
     assess_effect_gates,
@@ -83,6 +87,25 @@ class RuntimeCase:
     ic_seed: int
     ic_amp: float
     ic_modes: int
+
+
+@dataclass(frozen=True)
+class SolveTrace:
+    """Solution plus solver-captured derivative traces for strict outputs.
+
+    ``time_derivative`` is ``u_tt`` for wave and ``u_t`` for heat.  These arrays
+    are populated while the solver advances the state, so downstream strict SR
+    CSV targets do not need to re-differentiate the saved ``t,x,u`` grid.
+    """
+
+    ts: np.ndarray
+    xs: np.ndarray
+    U: np.ndarray
+    time_derivative: np.ndarray
+    time_derivative_name: str
+    u_xx: np.ndarray
+    g_left: np.ndarray
+    g_right: np.ndarray
 
 
 CURATED_STRICT_EXPR = (
@@ -141,111 +164,39 @@ def _nan_diag(reason: str) -> NumericalDiagnostics:
     )
 
 
-def solve_heat(
-    *,
-    xs: np.ndarray,
-    snapshot_dt: float,
-    t_end: float,
-    dt_solve: float,
-    initial_u: np.ndarray,
-    f_values: np.ndarray,
-    alpha: float,
-    beta: float,
-    gamma: float,
-    s_left: float,
-    s_right: float,
-    lambda_left: float,
-    lambda_right: float,
-    g_left: float,
-    g_right: float,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Explicit finite-difference solver for ``u_t = alpha*u_xx + beta*u + gamma*f``."""
+def forcing_field_from_trace(trace: SolveTrace, args: argparse.Namespace) -> tuple[np.ndarray, np.ndarray]:
+    """Recover ``f(x)`` from solver-captured derivative terms, not saved-grid differencing."""
 
-    dx = float(xs[1] - xs[0])
-    n_snapshots = int(round(t_end / snapshot_dt)) + 1
-    nsub = max(1, int(round(snapshot_dt / dt_solve)))
-    dt = snapshot_dt / nsub
-    dx2 = dx * dx
-    source = gamma * np.asarray(f_values, dtype=float)
-
-    # Explicit heat stability guard for the diffusion term.  Reaction/source are
-    # still checked through finite/growth gates after solving.
-    if alpha > 0.0 and dt > 0.50 * dx2 / alpha:
-        raise ValueError(
-            f"unstable explicit heat step: dt={dt:.4g} exceeds 0.5*dx^2/alpha={0.50 * dx2 / alpha:.4g}"
-        )
-
-    u = np.array(initial_u, dtype=float).copy()
-    apply_robin(
-        u,
-        dx,
-        s_left=s_left,
-        s_right=s_right,
-        lambda_left=lambda_left,
-        lambda_right=lambda_right,
-        g_left=g_left,
-        g_right=g_right,
-    )
-    out = np.empty((n_snapshots, len(xs)), dtype=float)
-    out[0] = u
-
-    for snap in range(1, n_snapshots):
-        for _ in range(nsub):
-            u_new = u.copy()
-            uxx = (u[2:] - 2.0 * u[1:-1] + u[:-2]) / dx2
-            u_new[1:-1] = u[1:-1] + dt * (alpha * uxx + beta * u[1:-1] + source[1:-1])
-            apply_robin(
-                u_new,
-                dx,
-                s_left=s_left,
-                s_right=s_right,
-                lambda_left=lambda_left,
-                lambda_right=lambda_right,
-                g_left=g_left,
-                g_right=g_right,
-            )
-            u = u_new
-        out[snap] = u
-
-    ts = np.linspace(0.0, snapshot_dt * (n_snapshots - 1), n_snapshots)
-    return ts, out
-
-
-def recover_forcing_np(
-    U: np.ndarray,
-    ts: np.ndarray,
-    xs: np.ndarray,
-    *,
-    equation: str,
-    alpha: float,
-    beta: float,
-    gamma: float,
-) -> tuple[np.ndarray, np.ndarray]:
-    dt = float(ts[1] - ts[0])
-    dx = float(xs[1] - xs[0])
-    j = np.arange(1, U.shape[1] - 1)
-    u_xx = (U[:, j + 1] - 2.0 * U[:, j] + U[:, j - 1]) / (dx * dx)
-    if equation == "wave":
-        time_term = (U[2:, :] - 2.0 * U[1:-1, :] + U[:-2, :]) / (dt * dt)
-    else:
-        time_term = (U[2:, :] - U[:-2, :]) / (2.0 * dt)
-    f_field = (time_term[:, j] - alpha * u_xx[1:-1, :] - beta * U[1:-1, :][:, j]) / gamma
-    return xs[j], f_field.mean(axis=0)
+    if abs(float(args.gamma)) <= 1.0e-15:
+        raise ValueError("gamma must be non-zero to recover forcing")
+    interior = slice(1, -1)
+    field = (
+        trace.time_derivative[:, interior]
+        - float(args.alpha) * trace.u_xx[:, interior]
+        - float(args.beta) * trace.U[:, interior]
+    ) / float(args.gamma)
+    return trace.xs[interior], field
 
 
 def assess_numerics(
     *,
-    equation: str,
     f_values: np.ndarray,
-    ts: np.ndarray,
-    xs: np.ndarray,
-    U_ood: np.ndarray,
+    trace: SolveTrace,
     n_id: int,
     g: float,
     args: argparse.Namespace,
 ) -> NumericalDiagnostics:
+    xs = trace.xs
+    U_ood = trace.U
     if not np.all(np.isfinite(U_ood)):
         return _nan_diag("nonfinite_solution")
+    if not (
+        np.all(np.isfinite(trace.time_derivative))
+        and np.all(np.isfinite(trace.u_xx))
+        and np.all(np.isfinite(trace.g_left))
+        and np.all(np.isfinite(trace.g_right))
+    ):
+        return _nan_diag("nonfinite_solver_trace")
 
     U_id = U_ood[:n_id]
     f_rms = float(np.sqrt(np.mean(f_values[1:-1] ** 2)))
@@ -256,24 +207,9 @@ def assess_numerics(
     early = float(np.sqrt(np.mean(U_ood[:early_rows] ** 2)))
     growth_ratio = u_rms_ood / max(early, 1e-12)
 
-    x_int, f_rec_id = recover_forcing_np(
-        U_id,
-        ts[:n_id],
-        xs,
-        equation=equation,
-        alpha=args.alpha,
-        beta=args.beta,
-        gamma=args.gamma,
-    )
-    _, f_rec_ood = recover_forcing_np(
-        U_ood,
-        ts,
-        xs,
-        equation=equation,
-        alpha=args.alpha,
-        beta=args.beta,
-        gamma=args.gamma,
-    )
+    x_int, f_field = forcing_field_from_trace(trace, args)
+    f_rec_id = f_field[:n_id].mean(axis=0)
+    f_rec_ood = f_field.mean(axis=0)
     f_gt = np.interp(x_int, xs, f_values)
     rec_rms_id = float(np.sqrt(np.mean((f_rec_id - f_gt) ** 2)))
     rec_rms_ood = float(np.sqrt(np.mean((f_rec_ood - f_gt) ** 2)))
@@ -281,15 +217,10 @@ def assess_numerics(
     rec_rel_id = rec_rms_id / f_gt_rms
     rec_rel_ood = rec_rms_ood / f_gt_rms
 
-    g_mean, g_left, g_right, g_gap = boundary_stats(
-        U_id,
-        ts[:n_id],
-        xs,
-        s_left=args.s_left,
-        s_right=args.s_right,
-        lambda_left=args.lambda_left,
-        lambda_right=args.lambda_right,
-    )
+    g_left = float(np.mean(trace.g_left[:n_id]))
+    g_right = float(np.mean(trace.g_right[:n_id]))
+    g_mean = 0.5 * (g_left + g_right)
+    g_gap = abs(g_left - g_right)
     g_err = abs(g_mean - g)
 
     checks = [
@@ -464,6 +395,11 @@ def write_meta(
             "ic_seed": case.ic_seed,
             "ic_amp": case.ic_amp,
             "ic_modes": case.ic_modes,
+            "derivative_source": "solver_trace",
+            "sr_csv_source": (
+                "solver-captured u_t/u_tt, u_xx, and Robin boundary traces; "
+                "not post-hoc finite differences over saved t,x,u grids"
+            ),
             "counterfactual": "same IC/BC/PDE/grid/time settings except f(x)=0",
             "scale_policy": "whole-expression f_scale only; PDE coefficients and IC/BC unchanged",
         },
@@ -475,6 +411,8 @@ def write_meta(
 
 
 def preprocess_problem(data_root: Path, problem: str) -> None:
+    """Legacy fallback: post-hoc grid differencing, intentionally not used by ``main``."""
+
     import preprocess_pde
 
     meta_path = data_root / "json" / f"{problem}.json"
@@ -496,6 +434,137 @@ def preprocess_problem(data_root: Path, problem: str) -> None:
     }
     with (out_dir / f"{problem}_boundary.json").open("w", encoding="utf-8") as fp:
         json.dump(boundary, fp, ensure_ascii=False, indent=2)
+
+
+def _subsample_indices(length: int, n: int) -> np.ndarray:
+    """Return ``n`` monotonically non-decreasing indices into a time series."""
+
+    if length <= 0:
+        raise ValueError("cannot subsample an empty series")
+    if n <= 0:
+        return np.asarray([], dtype=int)
+    if length <= n:
+        return np.minimum(np.arange(n), length - 1)
+    return np.asarray([min(int(k * length / n), length - 1) for k in range(n)], dtype=int)
+
+
+def _write_sr_csv(path: Path, rows: list[dict[str, float]]) -> None:
+    fields = ["t", "x0", "x1", "x0_t", "x1_t"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as fp:
+        writer = csv.DictWriter(fp, fieldnames=fields)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({field: f"{row[field]:.10g}" for field in fields})
+
+
+def _solver_trace_sr_rows(
+    *,
+    trace: SolveTrace,
+    args: argparse.Namespace,
+    f_values: np.ndarray,
+    time_stop: int | None,
+    split_name: str,
+) -> tuple[list[dict[str, float]], dict[str, Any]]:
+    """Build SR rows from derivatives captured inside the numerical solver."""
+
+    stop = trace.U.shape[0] if time_stop is None else int(time_stop)
+    if stop < 1:
+        raise ValueError("solver trace split must contain at least one snapshot")
+    subtrace = SolveTrace(
+        ts=trace.ts[:stop],
+        xs=trace.xs,
+        U=trace.U[:stop],
+        time_derivative=trace.time_derivative[:stop],
+        time_derivative_name=trace.time_derivative_name,
+        u_xx=trace.u_xx[:stop],
+        g_left=trace.g_left[:stop],
+        g_right=trace.g_right[:stop],
+    )
+    x_int, f_field = forcing_field_from_trace(subtrace, args)
+    f_points = f_field.mean(axis=0)
+    g_series = 0.5 * (subtrace.g_left + subtrace.g_right)
+    g_indices = _subsample_indices(len(g_series), len(f_points))
+
+    rows = [
+        {
+            "t": float(subtrace.ts[g_idx]),
+            "x0": float(x0),
+            "x1": float(subtrace.ts[g_idx]),
+            "x0_t": float(f_target),
+            "x1_t": float(g_series[g_idx]),
+        }
+        for x0, f_target, g_idx in zip(x_int, f_points, g_indices)
+    ]
+
+    f_gt = np.asarray(f_values[1:-1], dtype=float)
+    f_err = f_points - f_gt
+    g_left_mean = float(np.mean(subtrace.g_left))
+    g_right_mean = float(np.mean(subtrace.g_right))
+    diag = {
+        "split": split_name,
+        "derivative_source": "solver_trace",
+        "equation_kind": args.equation,
+        "time_derivative": trace.time_derivative_name,
+        "n_snapshots": int(stop),
+        "n_rows": len(rows),
+        "f_recovery_rms_vs_gt": float(np.sqrt(np.mean(f_err**2))),
+        "f_recovery_max_abs_err": float(np.max(np.abs(f_err))),
+        "g_left_mean": g_left_mean,
+        "g_right_mean": g_right_mean,
+        "g_target_mean": float(np.mean(g_series)),
+        "g_gt_left": None,
+        "g_gt_right": None,
+    }
+    return rows, diag
+
+
+def write_solver_trace_sr(
+    *,
+    data_root: Path,
+    problem: str,
+    trace: SolveTrace,
+    args: argparse.Namespace,
+    f_values: np.ndarray,
+    n_id: int,
+    g: float,
+) -> None:
+    """Write strict SR CSVs from solver-captured derivatives and boundary traces."""
+
+    out_dir = data_root / "sr" / problem
+    id_rows, id_diag = _solver_trace_sr_rows(
+        trace=trace,
+        args=args,
+        f_values=f_values,
+        time_stop=n_id,
+        split_name="id",
+    )
+    ood_rows, ood_diag = _solver_trace_sr_rows(
+        trace=trace,
+        args=args,
+        f_values=f_values,
+        time_stop=None,
+        split_name="ood",
+    )
+    _write_sr_csv(out_dir / f"{problem}_train.csv", id_rows)
+    _write_sr_csv(out_dir / f"{problem}_test_id.csv", id_rows)
+    _write_sr_csv(out_dir / f"{problem}_test_ood.csv", ood_rows)
+    boundary = {
+        "problem": problem,
+        "note": (
+            "Generated by generate_strict_benchmarks.py from solver-captured "
+            f"{trace.time_derivative_name}, u_xx, and Robin traces; no post-hoc "
+            "time differentiation of saved t,x,u grids was used."
+        ),
+        "derivative_source": "solver_trace",
+        "time_derivative": trace.time_derivative_name,
+        "g_gt_left": g,
+        "g_gt_right": g,
+        "in_distribution": {**id_diag, "g_gt_left": g, "g_gt_right": g},
+        "out_of_distribution": {**ood_diag, "g_gt_left": g, "g_gt_right": g},
+    }
+    with (out_dir / f"{problem}_boundary.json").open("w", encoding="utf-8") as fp:
+        json.dump(json_safe(boundary), fp, ensure_ascii=False, indent=2, allow_nan=False)
 
 
 def make_runtime_case(
@@ -530,7 +599,197 @@ def make_runtime_case(
     )
 
 
-def solve_family(
+def _robin_measurements(
+    u: np.ndarray,
+    *,
+    dx: float,
+    s_left: float,
+    s_right: float,
+    lambda_left: float,
+    lambda_right: float,
+) -> tuple[float, float]:
+    """Return left/right Robin measurements from a solver state."""
+
+    ux_l = (-3.0 * u[0] + 4.0 * u[1] - u[2]) / (2.0 * dx)
+    ux_r = (3.0 * u[-1] - 4.0 * u[-2] + u[-3]) / (2.0 * dx)
+    return (
+        float(s_left) * ux_l + float(lambda_left) * u[0],
+        float(s_right) * ux_r + float(lambda_right) * u[-1],
+    )
+
+
+def _wave_solver_terms(
+    u: np.ndarray,
+    *,
+    dx: float,
+    source: np.ndarray,
+    alpha: float,
+    beta: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return ``(u_tt, u_xx)`` using the same stencil as the leapfrog update."""
+
+    dx2 = dx * dx
+    uxx = np.empty_like(u)
+    uxx[1:-1] = (u[2:] - 2.0 * u[1:-1] + u[:-2]) / dx2
+    uxx[0] = uxx[1]
+    uxx[-1] = uxx[-2]
+    u_tt = float(alpha) * uxx + float(beta) * u + source
+    return u_tt, uxx
+
+
+def solve_wave_trace(
+    *,
+    xs: np.ndarray,
+    snapshot_dt: float,
+    t_end: float,
+    dt_solve: float,
+    initial_u: np.ndarray,
+    initial_velocity: float,
+    f_values: np.ndarray,
+    alpha: float,
+    beta: float,
+    gamma: float,
+    s_left: float,
+    s_right: float,
+    lambda_left: float,
+    lambda_right: float,
+    g_left: float,
+    g_right: float,
+) -> SolveTrace:
+    """Explicit leapfrog wave solve with solver-time ``u_tt``/``u_xx`` traces."""
+
+    grid = np.asarray(xs, dtype=float)
+    ic = np.asarray(initial_u, dtype=float)
+    forcing = np.asarray(f_values, dtype=float)
+    if grid.ndim != 1 or ic.shape != grid.shape or forcing.shape != grid.shape:
+        raise ValueError("xs, initial_u, and f_values must be 1D arrays with the same shape")
+
+    dx = float(grid[1] - grid[0])
+    n_snapshots = int(round(t_end / snapshot_dt)) + 1
+    nsub = max(1, int(round(snapshot_dt / dt_solve)))
+    dt = snapshot_dt / nsub
+    source = float(gamma) * forcing
+
+    out = np.empty((n_snapshots, len(grid)), dtype=float)
+    u_tt_out = np.empty_like(out)
+    u_xx_out = np.empty_like(out)
+    g_left_out = np.empty(n_snapshots, dtype=float)
+    g_right_out = np.empty(n_snapshots, dtype=float)
+
+    u_curr = ic.copy()
+    apply_robin(
+        u_curr,
+        dx,
+        s_left=s_left,
+        s_right=s_right,
+        lambda_left=lambda_left,
+        lambda_right=lambda_right,
+        g_left=g_left,
+        g_right=g_right,
+    )
+    out[0] = u_curr
+    u_tt_out[0], u_xx_out[0] = _wave_solver_terms(
+        u_curr,
+        dx=dx,
+        source=source,
+        alpha=alpha,
+        beta=beta,
+    )
+    g_left_out[0], g_right_out[0] = _robin_measurements(
+        u_curr,
+        dx=dx,
+        s_left=s_left,
+        s_right=s_right,
+        lambda_left=lambda_left,
+        lambda_right=lambda_right,
+    )
+
+    u_next = u_curr.copy()
+    u_next[1:-1] = (
+        u_curr[1:-1]
+        + dt * float(initial_velocity)
+        + 0.5 * dt * dt * u_tt_out[0, 1:-1]
+    )
+    apply_robin(
+        u_next,
+        dx,
+        s_left=s_left,
+        s_right=s_right,
+        lambda_left=lambda_left,
+        lambda_right=lambda_right,
+        g_left=g_left,
+        g_right=g_right,
+    )
+    u_prev, u_curr = u_curr, u_next
+
+    for snap in range(1, n_snapshots):
+        for sub in range(nsub):
+            if snap == 1 and sub == 0:
+                continue
+            u_tt, _ = _wave_solver_terms(
+                u_curr,
+                dx=dx,
+                source=source,
+                alpha=alpha,
+                beta=beta,
+            )
+            u_next = u_curr.copy()
+            u_next[1:-1] = 2.0 * u_curr[1:-1] - u_prev[1:-1] + dt * dt * u_tt[1:-1]
+            apply_robin(
+                u_next,
+                dx,
+                s_left=s_left,
+                s_right=s_right,
+                lambda_left=lambda_left,
+                lambda_right=lambda_right,
+                g_left=g_left,
+                g_right=g_right,
+            )
+            u_prev, u_curr = u_curr, u_next
+        out[snap] = u_curr
+        u_tt_out[snap], u_xx_out[snap] = _wave_solver_terms(
+            u_curr,
+            dx=dx,
+            source=source,
+            alpha=alpha,
+            beta=beta,
+        )
+        g_left_out[snap], g_right_out[snap] = _robin_measurements(
+            u_curr,
+            dx=dx,
+            s_left=s_left,
+            s_right=s_right,
+            lambda_left=lambda_left,
+            lambda_right=lambda_right,
+        )
+
+    ts = np.linspace(0.0, snapshot_dt * (n_snapshots - 1), n_snapshots)
+    return SolveTrace(
+        ts=ts,
+        xs=grid,
+        U=out,
+        time_derivative=u_tt_out,
+        time_derivative_name="u_tt",
+        u_xx=u_xx_out,
+        g_left=g_left_out,
+        g_right=g_right_out,
+    )
+
+
+def _heat_trace_to_common(trace: HeatSolveTrace) -> SolveTrace:
+    return SolveTrace(
+        ts=trace.ts,
+        xs=trace.xs,
+        U=trace.U,
+        time_derivative=trace.u_t,
+        time_derivative_name="u_t",
+        u_xx=trace.u_xx,
+        g_left=trace.g_left,
+        g_right=trace.g_right,
+    )
+
+
+def solve_family_trace(
     equation: str,
     *,
     xs: np.ndarray,
@@ -560,8 +819,36 @@ def solve_family(
         g_right=g,
     )
     if equation == "wave":
-        return solve_wave(initial_velocity=0.0, **common)
-    return solve_heat_adapter(**common)
+        return solve_wave_trace(initial_velocity=0.0, **common)
+    return _heat_trace_to_common(solve_heat_trace_adapter(**common))
+
+
+def solve_family(
+    equation: str,
+    *,
+    xs: np.ndarray,
+    snapshot_dt: float,
+    t_end: float,
+    dt_solve: float,
+    initial_u: np.ndarray,
+    f_values: np.ndarray,
+    args: argparse.Namespace,
+    g: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compatibility wrapper returning only ``(ts, U)`` from solver traces."""
+
+    trace = solve_family_trace(
+        equation,
+        xs=xs,
+        snapshot_dt=snapshot_dt,
+        t_end=t_end,
+        dt_solve=dt_solve,
+        initial_u=initial_u,
+        f_values=f_values,
+        args=args,
+        g=g,
+    )
+    return trace.ts, trace.U
 
 
 def attempt_case(
@@ -572,7 +859,7 @@ def attempt_case(
     scales: list[float],
     thresholds: EffectThresholds,
     args: argparse.Namespace,
-) -> tuple[dict[str, Any] | None, list[dict[str, Any]], tuple[np.ndarray, np.ndarray] | None]:
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]], SolveTrace | None]:
     base_f_values = restricted_eval_forcing(case.candidate.original_f_expr, xs)
     if not np.all(np.isfinite(base_f_values)):
         return None, [
@@ -596,7 +883,7 @@ def attempt_case(
         s_right=args.s_right,
     )
     zero_values = np.zeros_like(base_f_values)
-    ts_zero, U_zero_ood = solve_family(
+    zero_trace = solve_family_trace(
         equation,
         xs=xs,
         snapshot_dt=args.snapshot_dt,
@@ -607,12 +894,13 @@ def attempt_case(
         args=args,
         g=case.g,
     )
+    U_zero_ood = zero_trace.U
     n_id = int(round(args.t_id_end / args.snapshot_dt)) + 1
 
     def assess_scale(scale: float) -> dict[str, Any]:
         f_values = scale_forcing_values(base_f_values, scale)
         try:
-            ts, U_ood = solve_family(
+            trace = solve_family_trace(
                 equation,
                 xs=xs,
                 snapshot_dt=args.snapshot_dt,
@@ -630,7 +918,7 @@ def attempt_case(
                 "reason": "solver_error",
                 "error": str(exc),
             }
-        if not np.allclose(ts, ts_zero):
+        if not np.allclose(trace.ts, zero_trace.ts):
             return {
                 "f_scale": scale,
                 "accepted": False,
@@ -638,17 +926,14 @@ def attempt_case(
             }
 
         diag = assess_numerics(
-            equation=equation,
             f_values=f_values,
-            ts=ts,
-            xs=xs,
-            U_ood=U_ood,
+            trace=trace,
             n_id=n_id,
             g=case.g,
             args=args,
         )
         diag_dict = asdict(diag)
-        effect_metrics = counterfactual_metrics(U_ood, U_zero_ood, n_id=n_id)
+        effect_metrics = counterfactual_metrics(trace.U, U_zero_ood, n_id=n_id)
         if not diag.accepted:
             return {
                 "f_scale": scale,
@@ -667,7 +952,7 @@ def attempt_case(
             "numerical_diagnostics": diag_dict,
             "effect_metrics": effect_metrics,
             "scaled_f_expr": scaled_expression(case.candidate.original_f_expr, scale),
-            "_solution": (ts, U_ood),
+            "_solution": trace,
         }
 
     accepted_attempt, attempts = choose_smallest_passing_scale(scales, assess_scale)
@@ -766,6 +1051,7 @@ def build_summary(
             and row["effect_rel_late_ood"] >= args.min_effect_rel_late_ood
             for row in accepted
         ),
+        "derivative_source": "solver_trace",
         "no_overwrite_root": str(Path(args.data_root)),
         "config": vars(args),
         "rejection_reasons": dict(sorted(reject_counts.items())),
@@ -905,7 +1191,7 @@ def main() -> None:
             print(f"[reject] {name} candidate={candidate.candidate_id} reason={final_reason}")
             continue
 
-        ts, U_ood = solution
+        trace = solution
         n_id = int(round(args.t_id_end / args.snapshot_dt)) + 1
         write_meta(
             data_root / "json" / f"{name}.json",
@@ -915,10 +1201,22 @@ def main() -> None:
             accepted_attempt=accepted_attempt,
             idx=len(accepted_records) + args.start_index,
         )
-        write_grid_csv(data_root / "2D" / f"{name}.csv", ts[:n_id], xs, U_ood[:n_id])
-        write_grid_csv(data_root / "2D" / f"{name}_ood.csv", ts, xs, U_ood)
+        write_grid_csv(data_root / "2D" / f"{name}.csv", trace.ts[:n_id], trace.xs, trace.U[:n_id])
+        write_grid_csv(data_root / "2D" / f"{name}_ood.csv", trace.ts, trace.xs, trace.U)
         if args.preprocess:
-            preprocess_problem(data_root, name)
+            accepted_f_values = scale_forcing_values(
+                restricted_eval_forcing(candidate.original_f_expr, trace.xs),
+                accepted_attempt["f_scale"],
+            )
+            write_solver_trace_sr(
+                data_root=data_root,
+                problem=name,
+                trace=trace,
+                args=args,
+                f_values=accepted_f_values,
+                n_id=n_id,
+                g=case.g,
+            )
 
         metrics = accepted_attempt["effect_metrics"]
         diag = accepted_attempt["numerical_diagnostics"]
