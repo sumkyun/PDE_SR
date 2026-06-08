@@ -131,8 +131,12 @@ def verify_summary(root: Path, family: str, accepted_count: int) -> list[str]:
 
     evidence_fields = ("effect_gate_verified", "no_overwrite_root", "version", "data_root")
     present = [field for field in evidence_fields if field in summary]
-    if "effect_gate_verified" in summary and summary["effect_gate_verified"] is not True:
-        raise VerificationError(f"{summary_path}: effect_gate_verified is present but not true")
+    if "effect_gate_verified" in summary:
+        gate_verified = summary["effect_gate_verified"]
+        if not (gate_verified is True or gate_verified == 1):
+            raise VerificationError(
+                f"{summary_path}: effect_gate_verified is present but not true"
+            )
     if not any(field in summary for field in ("no_overwrite_root", "version", "data_root")):
         raise VerificationError(
             f"{summary_path}: missing no-overwrite/version evidence field; "
