@@ -6,23 +6,23 @@
   "data_root": "data/benchmarks/strict_v1_smoke/heat",
   "prefix": "HBENCH_STRICT_SMOKE",
   "accepted_count": 2,
-  "rejected_count": 2,
+  "rejected_count": 5,
   "accepted": [
     {
       "name": "HBENCH_STRICT_SMOKE_002",
-      "candidate_id": "STRICT_FCAND_002",
+      "candidate_id": "STRICT_CURATED_002",
       "f_scale": 4.0,
-      "effect_rel_id": 0.44589573014091943,
-      "effect_rel_ood": 1.0536178081513639,
-      "effect_rel_late_ood": 1.0698116145949226
+      "effect_rel_id": 0.4874603322478185,
+      "effect_rel_ood": 0.8355828966367218,
+      "effect_rel_late_ood": 0.8381440713058402
     },
     {
-      "name": "HBENCH_STRICT_SMOKE_004",
-      "candidate_id": "STRICT_FCAND_004",
+      "name": "HBENCH_STRICT_SMOKE_007",
+      "candidate_id": "STRICT_FCAND_005",
       "f_scale": 8.0,
-      "effect_rel_id": 0.3007443890412343,
-      "effect_rel_ood": 0.847337667313282,
-      "effect_rel_late_ood": 0.8692685108832533
+      "effect_rel_id": 0.4034956952243561,
+      "effect_rel_ood": 1.1337763990766792,
+      "effect_rel_late_ood": 1.1421747548125516
     }
   ],
   "target_count": 2,
@@ -70,7 +70,7 @@
     "max_g_side_gap": 0.55
   },
   "rejection_reasons": {
-    "weak_effect_id": 2
+    "weak_effect_id": 5
   },
   "scale_distribution": {
     "4.0": 1,
@@ -78,25 +78,25 @@
   },
   "quantiles": {
     "effect_rel_id": {
-      "q00": 0.3007443890412343,
-      "q25": 0.3370322243161556,
-      "q50": 0.37332005959107684,
-      "q75": 0.40960789486599813,
-      "q100": 0.44589573014091943
+      "q00": 0.4034956952243561,
+      "q25": 0.42448685448022166,
+      "q50": 0.4454780137360873,
+      "q75": 0.4664691729919529,
+      "q100": 0.4874603322478185
     },
     "effect_rel_ood": {
-      "q00": 0.847337667313282,
-      "q25": 0.8989077025228025,
-      "q50": 0.9504777377323229,
-      "q75": 1.0020477729418433,
-      "q100": 1.0536178081513639
+      "q00": 0.8355828966367218,
+      "q25": 0.9101312722467112,
+      "q50": 0.9846796478567005,
+      "q75": 1.0592280234666898,
+      "q100": 1.1337763990766792
     },
     "effect_rel_late_ood": {
-      "q00": 0.8692685108832533,
-      "q25": 0.9194042868111706,
-      "q50": 0.969540062739088,
-      "q75": 1.0196758386670053,
-      "q100": 1.0698116145949226
+      "q00": 0.8381440713058402,
+      "q25": 0.914151742182518,
+      "q50": 0.990159413059196,
+      "q75": 1.0661670839358737,
+      "q100": 1.1421747548125516
     },
     "f_scale": {
       "q00": 4.0,

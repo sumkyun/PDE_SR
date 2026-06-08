@@ -5,11 +5,28 @@
   "candidate_json": "data/benchmarks/strict_v1_smoke/f_candidates.json",
   "data_root": "data/benchmarks/strict_v1_smoke/wave",
   "prefix": "WBENCH_STRICT_SMOKE",
-  "accepted_count": 0,
-  "rejected_count": 20,
-  "accepted": [],
+  "accepted_count": 2,
+  "rejected_count": 0,
+  "accepted": [
+    {
+      "name": "WBENCH_STRICT_SMOKE_001",
+      "candidate_id": "STRICT_CURATED_001",
+      "f_scale": 8.0,
+      "effect_rel_id": 0.409790445666937,
+      "effect_rel_ood": 1.322043079800378,
+      "effect_rel_late_ood": 1.3173396249606353
+    },
+    {
+      "name": "WBENCH_STRICT_SMOKE_002",
+      "candidate_id": "STRICT_CURATED_002",
+      "f_scale": 4.0,
+      "effect_rel_id": 0.35509330498774905,
+      "effect_rel_ood": 1.8543393951071787,
+      "effect_rel_late_ood": 1.8676168691616435
+    }
+  ],
   "target_count": 2,
-  "underfilled": 1,
+  "underfilled": 0,
   "effect_gate_verified": 1,
   "no_overwrite_root": "data/benchmarks/strict_v1_smoke/wave",
   "config": {
@@ -52,16 +69,39 @@
     "max_g_avg_abs_err": 0.25,
     "max_g_side_gap": 0.55
   },
-  "rejection_reasons": {
-    "growth_ratio_too_large": 3,
-    "solution_too_large": 6,
-    "weak_effect_id": 11
+  "rejection_reasons": {},
+  "scale_distribution": {
+    "4.0": 1,
+    "8.0": 1
   },
-  "scale_distribution": {},
   "quantiles": {
-    "effect_rel_id": {},
-    "effect_rel_ood": {},
-    "effect_rel_late_ood": {},
-    "f_scale": {}
+    "effect_rel_id": {
+      "q00": 0.35509330498774905,
+      "q25": 0.368767590157546,
+      "q50": 0.38244187532734303,
+      "q75": 0.39611616049714005,
+      "q100": 0.409790445666937
+    },
+    "effect_rel_ood": {
+      "q00": 1.322043079800378,
+      "q25": 1.4551171586270781,
+      "q50": 1.5881912374537783,
+      "q75": 1.7212653162804785,
+      "q100": 1.8543393951071787
+    },
+    "effect_rel_late_ood": {
+      "q00": 1.3173396249606353,
+      "q25": 1.4549089360108873,
+      "q50": 1.5924782470611394,
+      "q75": 1.7300475581113914,
+      "q100": 1.8676168691616435
+    },
+    "f_scale": {
+      "q00": 4.0,
+      "q25": 5.0,
+      "q50": 6.0,
+      "q75": 7.0,
+      "q100": 8.0
+    }
   }
 }

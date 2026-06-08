@@ -56,12 +56,12 @@ def json_safe(value: Any) -> Any:
         return [json_safe(v) for v in value]
     if isinstance(value, tuple):
         return [json_safe(v) for v in value]
+    if isinstance(value, (bool, str)) or value is None:
+        return value
     if isinstance(value, (float, np.floating)):
         return float(value) if math.isfinite(float(value)) else None
     if isinstance(value, (int, np.integer)):
         return int(value)
-    if isinstance(value, (bool, str)) or value is None:
-        return value
     return value
 
 

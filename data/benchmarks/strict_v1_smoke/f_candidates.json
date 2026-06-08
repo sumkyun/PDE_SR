@@ -1,5 +1,43 @@
 [
   {
+    "id": "STRICT_CURATED_001",
+    "family": "curated_fourier_robin",
+    "f": {
+      "python": "0.6 * sin(pi * x) + 1.4 * cos(pi * x) + 1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - 0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - 1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x)"
+    },
+    "metadata": {
+      "source": "strict generator bootstrap",
+      "note": "Curated to make tiny smoke runs exercise acceptance paths under strict wave gates."
+    },
+    "strict_runtime": {
+      "wave": {
+        "g": 2.2152805278618377,
+        "ic_seed": 1892783321,
+        "ic_amp": 0.44121017111185057,
+        "ic_modes": 12
+      }
+    }
+  },
+  {
+    "id": "STRICT_CURATED_002",
+    "family": "curated_fourier_robin",
+    "f": {
+      "python": "0.6 * sin(pi * x) + 1.4 * cos(pi * x) + 1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - 0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - 1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x)"
+    },
+    "metadata": {
+      "source": "strict generator bootstrap",
+      "note": "Curated to make tiny smoke runs exercise acceptance paths under strict wave gates."
+    },
+    "strict_runtime": {
+      "wave": {
+        "g": 2.2800085481448766,
+        "ic_seed": 566977184,
+        "ic_amp": 0.3865246075515764,
+        "ic_modes": 8
+      }
+    }
+  },
+  {
     "id": "STRICT_FCAND_001",
     "family": "single_gaussian",
     "difficulty": "easy_medium",
@@ -839,166 +877,6 @@
       "sharpness": [
         33.99667317102174,
         50.89569119437933
-      ]
-    },
-    "compatible_namespace": [
-      "x",
-      "pi",
-      "sin",
-      "cos",
-      "exp",
-      "sqrt",
-      "tan",
-      "np"
-    ]
-  },
-  {
-    "id": "STRICT_FCAND_019",
-    "family": "mixed_all",
-    "difficulty": "hard",
-    "f": {
-      "python": "(0.44582748)*((2.0452514*cos(1*pi*x) - 0.15489195*sin(2*pi*x) - 0.42742288*cos(3*pi*x)) + (0.88216404*(x - 0.5) + 1.2945908*(x - 0.5)**2) + (2.0570136*exp(-((x - 0.7095634)/0.15845396)**2) - 1.2952619*exp(-((x - 0.23832687)/0.16798546)**2) - 2.3549521*exp(-((x - 0.60009581)/0.052751531)**2)) + (0.5807748*sin(2*pi*x) + 0.98136027*sin(3*pi*x) - 1.0105067*cos(3*pi*x) + 0.8737469*sin(4*pi*x) - 0.84388879*cos(4*pi*x)) + (-0.40036779/(1 + 79.493346*(x - 0.8738616)**2)))"
-    },
-    "raw_unscaled_expr": "(2.0452514*cos(1*pi*x) - 0.15489195*sin(2*pi*x) - 0.42742288*cos(3*pi*x)) + (0.88216404*(x - 0.5) + 1.2945908*(x - 0.5)**2) + (2.0570136*exp(-((x - 0.7095634)/0.15845396)**2) - 1.2952619*exp(-((x - 0.23832687)/0.16798546)**2) - 2.3549521*exp(-((x - 0.60009581)/0.052751531)**2)) + (0.5807748*sin(2*pi*x) + 0.98136027*sin(3*pi*x) - 1.0105067*cos(3*pi*x) + 0.8737469*sin(4*pi*x) - 0.84388879*cos(4*pi*x)) + (-0.40036779/(1 + 79.493346*(x - 0.8738616)**2))",
-    "stats_on_unit_grid": {
-      "scale": 0.4458274820271883,
-      "rms": 0.7800761314334074,
-      "min": -1.4184920419928049,
-      "max": 1.4479582854700952,
-      "max_abs": 1.4479582854700952,
-      "mean": 0.08485550102066557
-    },
-    "metadata": {
-      "parts": [
-        {
-          "family": "fourier",
-          "kmin": 1,
-          "kmax": 4,
-          "coeffs": [
-            {
-              "basis": "cos1",
-              "coef": 2.045251447498554
-            },
-            {
-              "basis": "sin2",
-              "coef": -0.15489195329502894
-            },
-            {
-              "basis": "cos3",
-              "coef": -0.4274228773446649
-            }
-          ]
-        },
-        {
-          "family": "polynomial",
-          "degree": 2
-        },
-        {
-          "family": "gaussian",
-          "bumps": [
-            {
-              "A": 2.0570136375465378,
-              "center": 0.7095634039663573,
-              "sigma": 0.15845395932484346
-            },
-            {
-              "A": -1.2952619247486763,
-              "center": 0.23832687113874693,
-              "sigma": 0.1679854635750396
-            },
-            {
-              "A": -2.354952088938676,
-              "center": 0.6000958128803404,
-              "sigma": 0.052751531282488925
-            }
-          ]
-        },
-        {
-          "family": "fourier",
-          "kmin": 1,
-          "kmax": 4,
-          "coeffs": [
-            {
-              "basis": "sin2",
-              "coef": 0.5807747986790336
-            },
-            {
-              "basis": "sin3",
-              "coef": 0.9813602692386394
-            },
-            {
-              "basis": "cos3",
-              "coef": -1.0105067186146495
-            },
-            {
-              "basis": "sin4",
-              "coef": 0.8737468967788822
-            },
-            {
-              "basis": "cos4",
-              "coef": -0.8438887914939743
-            }
-          ]
-        },
-        {
-          "family": "rational",
-          "terms": [
-            {
-              "A": -0.40036779429668057,
-              "center": 0.8738615979470151,
-              "width": 79.4933463464418
-            }
-          ]
-        }
-      ]
-    },
-    "compatible_namespace": [
-      "x",
-      "pi",
-      "sin",
-      "cos",
-      "exp",
-      "sqrt",
-      "tan",
-      "np"
-    ]
-  },
-  {
-    "id": "STRICT_FCAND_020",
-    "family": "fourier_high",
-    "difficulty": "hard",
-    "f": {
-      "python": "(1.3458065)*(0.63887413*sin(5*pi*x) + 0.51196941*cos(5*pi*x) + 0.91389658*sin(7*pi*x) + 0.22137951*sin(9*pi*x))"
-    },
-    "raw_unscaled_expr": "0.63887413*sin(5*pi*x) + 0.51196941*cos(5*pi*x) + 0.91389658*sin(7*pi*x) + 0.22137951*sin(9*pi*x)",
-    "stats_on_unit_grid": {
-      "scale": 1.3458065149397314,
-      "rms": 1.1860898335211572,
-      "min": -2.1630389648856156,
-      "max": 2.5981796621243114,
-      "max_abs": 2.5981796621243114,
-      "mean": 0.24215409581280786
-    },
-    "metadata": {
-      "kmin": 5,
-      "kmax": 10,
-      "coeffs": [
-        {
-          "basis": "sin5",
-          "coef": 0.6388741275567635
-        },
-        {
-          "basis": "cos5",
-          "coef": 0.51196940814788
-        },
-        {
-          "basis": "sin7",
-          "coef": 0.9138965804943039
-        },
-        {
-          "basis": "sin9",
-          "coef": 0.22137951400896974
-        }
       ]
     },
     "compatible_namespace": [
