@@ -47,6 +47,24 @@ from gen_data.strict_counterfactual import (  # noqa: E402
 )
 
 
+def json_safe(value: Any) -> Any:
+    """Convert non-finite floats to ``None`` so JSON artifacts stay strict."""
+
+    if isinstance(value, dict):
+        return {str(k): json_safe(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [json_safe(v) for v in value]
+    if isinstance(value, tuple):
+        return [json_safe(v) for v in value]
+    if isinstance(value, (float, np.floating)):
+        return float(value) if math.isfinite(float(value)) else None
+    if isinstance(value, (int, np.integer)):
+        return int(value)
+    if isinstance(value, (bool, str)) or value is None:
+        return value
+    return value
+
+
 @dataclass
 class StrictCandidate:
     candidate_id: str
@@ -686,6 +704,17 @@ def build_summary(
         "prefix": args.prefix,
         "accepted_count": len(accepted),
         "rejected_count": len(rejected),
+        "accepted": [
+            {
+                "name": row["name"],
+                "candidate_id": row["candidate_id"],
+                "f_scale": row["f_scale"],
+                "effect_rel_id": row["effect_rel_id"],
+                "effect_rel_ood": row["effect_rel_ood"],
+                "effect_rel_late_ood": row["effect_rel_late_ood"],
+            }
+            for row in accepted
+        ],
         "target_count": args.target_count,
         "underfilled": len(accepted) < args.target_count,
         "effect_gate_verified": all(
@@ -863,14 +892,14 @@ def main() -> None:
 
     data_root.mkdir(parents=True, exist_ok=True)
     with (data_root / "accepted.json").open("w", encoding="utf-8") as fp:
-        json.dump(accepted_records, fp, ensure_ascii=False, indent=2, allow_nan=False)
+        json.dump(json_safe(accepted_records), fp, ensure_ascii=False, indent=2, allow_nan=False)
     with (data_root / "rejected.json").open("w", encoding="utf-8") as fp:
-        json.dump(rejected_records, fp, ensure_ascii=False, indent=2, allow_nan=False)
+        json.dump(json_safe(rejected_records), fp, ensure_ascii=False, indent=2, allow_nan=False)
     write_manifest_csv(data_root / "manifest.csv", manifest_rows)
     write_splits_csv(data_root / "splits.csv", accepted_records)
     summary = build_summary(args=args, candidate_json=candidate_json, accepted=accepted_records, rejected=rejected_records)
     with (data_root / "summary.json").open("w", encoding="utf-8") as fp:
-        json.dump(summary, fp, ensure_ascii=False, indent=2, allow_nan=False)
+        json.dump(json_safe(summary), fp, ensure_ascii=False, indent=2, allow_nan=False)
 
     print(
         f"[done] equation={args.equation} accepted={len(accepted_records)} rejected={len(rejected_records)} "
