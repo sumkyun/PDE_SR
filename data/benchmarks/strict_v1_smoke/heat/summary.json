@@ -1,0 +1,109 @@
+{
+  "generator": "gen_data/generate_strict_benchmarks.py",
+  "strict_version": "strict_v1",
+  "equation_kind": "heat",
+  "candidate_json": "data/benchmarks/strict_v1_smoke/f_candidates.json",
+  "data_root": "data/benchmarks/strict_v1_smoke/heat",
+  "prefix": "HBENCH_STRICT_SMOKE",
+  "accepted_count": 2,
+  "rejected_count": 2,
+  "accepted": [
+    {
+      "name": "HBENCH_STRICT_SMOKE_002",
+      "candidate_id": "STRICT_FCAND_002",
+      "f_scale": 4.0,
+      "effect_rel_id": 0.44589573014091943,
+      "effect_rel_ood": 1.0536178081513639,
+      "effect_rel_late_ood": 1.0698116145949226
+    },
+    {
+      "name": "HBENCH_STRICT_SMOKE_004",
+      "candidate_id": "STRICT_FCAND_004",
+      "f_scale": 8.0,
+      "effect_rel_id": 0.3007443890412343,
+      "effect_rel_ood": 0.847337667313282,
+      "effect_rel_late_ood": 0.8692685108832533
+    }
+  ],
+  "target_count": 2,
+  "underfilled": 0,
+  "effect_gate_verified": 1,
+  "no_overwrite_root": "data/benchmarks/strict_v1_smoke/heat",
+  "config": {
+    "equation": "heat",
+    "candidate_json": null,
+    "data_root": "data/benchmarks/strict_v1_smoke/heat",
+    "prefix": "HBENCH_STRICT_SMOKE",
+    "strict_version": "strict_v1",
+    "start_index": 1,
+    "candidate_count": 20,
+    "target_count": 2,
+    "seed": 20260604,
+    "overwrite": 0,
+    "preprocess": 1,
+    "nx": 101,
+    "length": 1.0,
+    "snapshot_dt": 0.01,
+    "dt_solve": 0.001,
+    "t_id_end": 1.0,
+    "t_ood_end": 10.0,
+    "alpha": 0.01,
+    "beta": 0.03,
+    "gamma": 0.02,
+    "s_left": 1.0,
+    "s_right": 1.0,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "pde_id_base": 400000,
+    "f_scale_schedule": "1,2,4,8",
+    "min_effect_rel_id": 0.3,
+    "min_effect_rel_ood": 0.3,
+    "min_effect_rel_late_ood": 0.25,
+    "min_f_rms": 0.2,
+    "min_u_rms": 0.02,
+    "max_abs_u": 25.0,
+    "max_growth_ratio": 12.0,
+    "max_recovery_rms_id": 0.5,
+    "max_recovery_rel_id": 0.35,
+    "max_recovery_rms_ood": 0.75,
+    "max_g_avg_abs_err": 0.25,
+    "max_g_side_gap": 0.55
+  },
+  "rejection_reasons": {
+    "weak_effect_id": 2
+  },
+  "scale_distribution": {
+    "4.0": 1,
+    "8.0": 1
+  },
+  "quantiles": {
+    "effect_rel_id": {
+      "q00": 0.3007443890412343,
+      "q25": 0.3370322243161556,
+      "q50": 0.37332005959107684,
+      "q75": 0.40960789486599813,
+      "q100": 0.44589573014091943
+    },
+    "effect_rel_ood": {
+      "q00": 0.847337667313282,
+      "q25": 0.8989077025228025,
+      "q50": 0.9504777377323229,
+      "q75": 1.0020477729418433,
+      "q100": 1.0536178081513639
+    },
+    "effect_rel_late_ood": {
+      "q00": 0.8692685108832533,
+      "q25": 0.9194042868111706,
+      "q50": 0.969540062739088,
+      "q75": 1.0196758386670053,
+      "q100": 1.0698116145949226
+    },
+    "f_scale": {
+      "q00": 4.0,
+      "q25": 5.0,
+      "q50": 6.0,
+      "q75": 7.0,
+      "q100": 8.0
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "ode_id": 400002,
+  "pde_id": 400002,
+  "name": "HBENCH_STRICT_SMOKE_004",
+  "dimension": 1,
+  "category": "Diffusion / Heat Equation",
+  "description": "Strict meaningful-forcing benchmark accepted by comparing the forced solution against a same-configuration zero-forcing counterfactual.",
+  "equation": {
+    "python": [
+      "u_t = 0.01 * u_xx + 0.03 * u + 0.02 * f"
+    ]
+  },
+  "parameters": {
+    "alpha": 0.01,
+    "beta": 0.03,
+    "gamma": 0.02,
+    "s_left": 1.0,
+    "s_right": 1.0,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "g_left": -0.8358814970076878,
+    "g_right": -0.8358814970076878
+  },
+  "f": {
+    "python": "(8)*((1.1097335)*((-0.54956511*sin(2*pi*x)) + (-0.62630502*1 - 0.24672843*(x - 0.5) - 0.52132281*(x - 0.5)**2 + 1.2161045*(x - 0.5)**3 + 0.58089582*(x - 0.5)**4) + (-0.61611814*exp(-((x - 0.29744733)/0.090981582)**2)) + (-0.6722198*sin(1*pi*x) - 0.78165833*cos(2*pi*x) + 0.097371686*cos(3*pi*x)) + (-2.1162551/(1 + 54.414191*(x - 0.25152818)**2) + 1.4142262/(1 + 24.946798*(x - 0.42780115)**2))))"
+  },
+  "forcing_term": {
+    "python": "(8)*((1.1097335)*((-0.54956511*sin(2*pi*x)) + (-0.62630502*1 - 0.24672843*(x - 0.5) - 0.52132281*(x - 0.5)**2 + 1.2161045*(x - 0.5)**3 + 0.58089582*(x - 0.5)**4) + (-0.61611814*exp(-((x - 0.29744733)/0.090981582)**2)) + (-0.6722198*sin(1*pi*x) - 0.78165833*cos(2*pi*x) + 0.097371686*cos(3*pi*x)) + (-2.1162551/(1 + 54.414191*(x - 0.25152818)**2) + 1.4142262/(1 + 24.946798*(x - 0.42780115)**2))))"
+  },
+  "time_domain": {
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "t_ood_end": 10.0,
+    "dt": 0.001,
+    "snapshot_dt": 0.01,
+    "L": 1.0
+  },
+  "generation": {
+    "script": "gen_data/generate_strict_benchmarks.py",
+    "strict_version": "strict_v1",
+    "equation_kind": "heat",
+    "candidate_id": "STRICT_FCAND_004",
+    "candidate_family": "mixed_all",
+    "original_f_expr": "(1.1097335)*((-0.54956511*sin(2*pi*x)) + (-0.62630502*1 - 0.24672843*(x - 0.5) - 0.52132281*(x - 0.5)**2 + 1.2161045*(x - 0.5)**3 + 0.58089582*(x - 0.5)**4) + (-0.61611814*exp(-((x - 0.29744733)/0.090981582)**2)) + (-0.6722198*sin(1*pi*x) - 0.78165833*cos(2*pi*x) + 0.097371686*cos(3*pi*x)) + (-2.1162551/(1 + 54.414191*(x - 0.25152818)**2) + 1.4142262/(1 + 24.946798*(x - 0.42780115)**2)))",
+    "scaled_f_expr": "(8)*((1.1097335)*((-0.54956511*sin(2*pi*x)) + (-0.62630502*1 - 0.24672843*(x - 0.5) - 0.52132281*(x - 0.5)**2 + 1.2161045*(x - 0.5)**3 + 0.58089582*(x - 0.5)**4) + (-0.61611814*exp(-((x - 0.29744733)/0.090981582)**2)) + (-0.6722198*sin(1*pi*x) - 0.78165833*cos(2*pi*x) + 0.097371686*cos(3*pi*x)) + (-2.1162551/(1 + 54.414191*(x - 0.25152818)**2) + 1.4142262/(1 + 24.946798*(x - 0.42780115)**2))))",
+    "f_scale": 8.0,
+    "effect_metrics": {
+      "effect_rel_id": 0.3007443890412343,
+      "effect_rel_ood": 0.847337667313282,
+      "effect_rel_late_ood": 0.8692685108832533,
+      "effect_final_rel_id": 0.4481611946959596,
+      "effect_final_rel_ood": 0.8910300483243359,
+      "effect_corr_id": 0.9012264489922998,
+      "effect_corr_ood": -0.1207290325137206
+    },
+    "numerical_diagnostics": {
+      "accepted": true,
+      "reason": "accepted",
+      "f_rms": 15.434119239778438,
+      "u_rms_id": 0.5597193797678854,
+      "u_rms_ood": 2.0403377296053935,
+      "u_max_abs": 5.748129629487629,
+      "growth_ratio": 3.978533791733186,
+      "recovery_rms_id": 0.010382815248859393,
+      "recovery_rel_id": 0.0006727183513069997,
+      "recovery_rms_ood": 0.0012157148894041093,
+      "recovery_rel_ood": 7.876801199454522e-05,
+      "g_mean_id": -0.8358814970076891,
+      "g_left_id": -0.8358814970076888,
+      "g_right_id": -0.8358814970076895,
+      "g_avg_abs_err_id": 1.3322676295501878e-15,
+      "g_side_gap_id": 7.771561172376096e-16
+    },
+    "attempt_seed": 93538457,
+    "ic_seed": 1800007548,
+    "ic_amp": 0.38851723460828824,
+    "ic_modes": 8,
+    "counterfactual": "same IC/BC/PDE/grid/time settings except f(x)=0",
+    "scale_policy": "whole-expression f_scale only; PDE coefficients and IC/BC unchanged"
+  }
+}

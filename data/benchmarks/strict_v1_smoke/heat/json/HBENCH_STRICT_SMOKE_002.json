@@ -1,0 +1,81 @@
+{
+  "ode_id": 400001,
+  "pde_id": 400001,
+  "name": "HBENCH_STRICT_SMOKE_002",
+  "dimension": 1,
+  "category": "Diffusion / Heat Equation",
+  "description": "Strict meaningful-forcing benchmark accepted by comparing the forced solution against a same-configuration zero-forcing counterfactual.",
+  "equation": {
+    "python": [
+      "u_t = 0.01 * u_xx + 0.03 * u + 0.02 * f"
+    ]
+  },
+  "parameters": {
+    "alpha": 0.01,
+    "beta": 0.03,
+    "gamma": 0.02,
+    "s_left": 1.0,
+    "s_right": 1.0,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "g_left": -1.0783682573423143,
+    "g_right": -1.0783682573423143
+  },
+  "f": {
+    "python": "(4)*((1.1406812)*(-0.75965177*sin(1*pi*x) - 1.1752461*cos(1*pi*x) - 1.2877914*sin(3*pi*x) - 0.42204229*cos(3*pi*x) + 0.16724808*cos(4*pi*x)))"
+  },
+  "forcing_term": {
+    "python": "(4)*((1.1406812)*(-0.75965177*sin(1*pi*x) - 1.1752461*cos(1*pi*x) - 1.2877914*sin(3*pi*x) - 0.42204229*cos(3*pi*x) + 0.16724808*cos(4*pi*x)))"
+  },
+  "time_domain": {
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "t_ood_end": 10.0,
+    "dt": 0.001,
+    "snapshot_dt": 0.01,
+    "L": 1.0
+  },
+  "generation": {
+    "script": "gen_data/generate_strict_benchmarks.py",
+    "strict_version": "strict_v1",
+    "equation_kind": "heat",
+    "candidate_id": "STRICT_FCAND_002",
+    "candidate_family": "fourier_low",
+    "original_f_expr": "(1.1406812)*(-0.75965177*sin(1*pi*x) - 1.1752461*cos(1*pi*x) - 1.2877914*sin(3*pi*x) - 0.42204229*cos(3*pi*x) + 0.16724808*cos(4*pi*x))",
+    "scaled_f_expr": "(4)*((1.1406812)*(-0.75965177*sin(1*pi*x) - 1.1752461*cos(1*pi*x) - 1.2877914*sin(3*pi*x) - 0.42204229*cos(3*pi*x) + 0.16724808*cos(4*pi*x)))",
+    "f_scale": 4.0,
+    "effect_metrics": {
+      "effect_rel_id": 0.44589573014091943,
+      "effect_rel_ood": 1.0536178081513639,
+      "effect_rel_late_ood": 1.0698116145949226,
+      "effect_final_rel_id": 0.6519238239087893,
+      "effect_final_rel_ood": 1.07919071557893,
+      "effect_corr_id": 0.8564236597844159,
+      "effect_corr_ood": -0.6703957382191273
+    },
+    "numerical_diagnostics": {
+      "accepted": true,
+      "reason": "accepted",
+      "f_rms": 6.507810994522462,
+      "u_rms_id": 0.15306150364967339,
+      "u_rms_ood": 0.6278975563957702,
+      "u_max_abs": 1.8797664696743044,
+      "growth_ratio": 4.262988638692863,
+      "recovery_rms_id": 0.014397609811677578,
+      "recovery_rel_id": 0.0022123583219911974,
+      "recovery_rms_ood": 0.0014674023384647515,
+      "recovery_rel_ood": 0.00022548324462708653,
+      "g_mean_id": -1.0783682573423135,
+      "g_left_id": -1.0783682573423157,
+      "g_right_id": -1.0783682573423112,
+      "g_avg_abs_err_id": 8.881784197001252e-16,
+      "g_side_gap_id": 4.440892098500626e-15
+    },
+    "attempt_seed": 309017699,
+    "ic_seed": 1260724846,
+    "ic_amp": 0.3963466700880133,
+    "ic_modes": 11,
+    "counterfactual": "same IC/BC/PDE/grid/time settings except f(x)=0",
+    "scale_policy": "whole-expression f_scale only; PDE coefficients and IC/BC unchanged"
+  }
+}

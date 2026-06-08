@@ -1,0 +1,1 @@
+name,equation_kind,candidate_id,candidate_family,f_scale,effect_rel_id,effect_rel_ood,effect_rel_late_ood,effect_final_rel_id,effect_final_rel_ood,effect_corr_id,effect_corr_ood,f_rms,u_rms_id,u_rms_ood,u_max_abs,growth_ratio,recovery_rms_id,recovery_rel_id,recovery_rms_ood,recovery_rel_ood,g_avg_abs_err_id,g_side_gap_id
