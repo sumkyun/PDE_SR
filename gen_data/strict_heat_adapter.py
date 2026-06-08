@@ -69,6 +69,11 @@ class HeatSolveConfig:
         """Return the number of snapshots in the in-distribution window."""
         return _snapshot_count(self.t_id_end, self.snapshot_dt)
 
+    def validate_time_windows(self) -> None:
+        """Ensure the ID window is contained in the OOD solve horizon."""
+        if self.t_id_end > self.t_ood_end + 1.0e-12:
+            raise ValueError("t_id_end must be less than or equal to t_ood_end")
+
 
 @dataclass(frozen=True)
 class HeatCounterfactual:
@@ -142,7 +147,10 @@ def apply_robin_heat(
     ) / (lambda_right + 3.0 * s_right / (2.0 * dx))
 
 
-def make_heat_initial_condition(config: HeatSolveConfig, xs: np.ndarray | None = None) -> np.ndarray:
+def make_heat_initial_condition(
+    config: HeatSolveConfig,
+    xs: np.ndarray | None = None,
+) -> np.ndarray:
     """Generate a Robin-compatible initial condition for a heat solve."""
     grid = config.xs() if xs is None else np.asarray(xs, dtype=float)
     return random_ic_robin(
@@ -252,6 +260,7 @@ def solve_heat_counterfactual(
     cfg = HeatSolveConfig() if config is None else config
     if not np.isfinite(f_scale) or f_scale <= 0.0:
         raise ValueError("f_scale must be a finite positive number")
+    cfg.validate_time_windows()
 
     xs = cfg.xs()
     forcing = np.asarray(f_values, dtype=float) * float(f_scale)
@@ -260,7 +269,11 @@ def solve_heat_counterfactual(
     if not np.all(np.isfinite(forcing)):
         raise ValueError("f_values must be finite")
 
-    ic = make_heat_initial_condition(cfg, xs) if initial_u is None else np.asarray(initial_u, dtype=float)
+    ic = (
+        make_heat_initial_condition(cfg, xs)
+        if initial_u is None
+        else np.asarray(initial_u, dtype=float)
+    )
     if ic.shape != xs.shape:
         raise ValueError(f"initial_u shape {ic.shape} does not match heat grid {xs.shape}")
 
@@ -294,4 +307,3 @@ def solve_heat_counterfactual(
         config=replace(cfg),
         initial_u=ic.copy(),
     )
-
