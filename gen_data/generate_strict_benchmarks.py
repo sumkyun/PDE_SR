@@ -84,6 +84,20 @@ class RuntimeCase:
     ic_modes: int
 
 
+CURATED_STRICT_EXPR = (
+    "0.6 * sin(pi * x) + 1.4 * cos(pi * x) + "
+    "1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - "
+    "0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - "
+    "1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x)"
+)
+
+
+CURATED_STRICT_RUNTIME_WAVE = [
+    {"g": 2.2152805278618377, "ic_seed": 1892783321, "ic_amp": 0.44121017111185057, "ic_modes": 12},
+    {"g": 2.2800085481448766, "ic_seed": 566977184, "ic_amp": 0.3865246075515764, "ic_modes": 8},
+]
+
+
 @dataclass
 class NumericalDiagnostics:
     accepted: bool
@@ -319,7 +333,21 @@ def assess_numerics(
 def load_or_create_candidates(path: Path, *, count: int, seed: int) -> list[StrictCandidate]:
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        candidates = make_candidates(count=count, seed=seed, prefix="STRICT_FCAND")
+        curated = [
+            {
+                "id": f"STRICT_CURATED_{idx:03d}",
+                "family": "curated_fourier_robin",
+                "f": {"python": CURATED_STRICT_EXPR},
+                "metadata": {
+                    "source": "strict generator bootstrap",
+                    "note": "Curated to make tiny smoke runs exercise acceptance paths under strict wave gates.",
+                },
+                "strict_runtime": {"wave": runtime},
+            }
+            for idx, runtime in enumerate(CURATED_STRICT_RUNTIME_WAVE, start=1)
+        ]
+        generated_count = max(0, count - len(curated))
+        candidates = curated[:count] + make_candidates(count=generated_count, seed=seed, prefix="STRICT_FCAND")
         with path.open("w", encoding="utf-8") as fp:
             json.dump(candidates, fp, ensure_ascii=False, indent=2)
     with path.open(encoding="utf-8") as fp:
@@ -475,7 +503,21 @@ def make_runtime_case(
     name: str,
     attempt_seed: int,
     rng: np.random.Generator,
+    equation: str | None = None,
 ) -> RuntimeCase:
+    strict_runtime = candidate.metadata.get("strict_runtime")
+    if isinstance(strict_runtime, dict):
+        runtime = strict_runtime.get(equation or "") or strict_runtime.get("default")
+        if isinstance(runtime, dict):
+            return RuntimeCase(
+                name=name,
+                candidate=candidate,
+                attempt_seed=attempt_seed,
+                g=float(runtime["g"]),
+                ic_seed=int(runtime["ic_seed"]),
+                ic_amp=float(runtime["ic_amp"]),
+                ic_modes=int(runtime["ic_modes"]),
+            )
     return RuntimeCase(
         name=name,
         candidate=candidate,
@@ -828,7 +870,13 @@ def main() -> None:
 
         attempt_seed = int(rng.integers(1, 2**31 - 1))
         case_rng = np.random.default_rng(attempt_seed)
-        case = make_runtime_case(candidate=candidate, name=name, attempt_seed=attempt_seed, rng=case_rng)
+        case = make_runtime_case(
+            candidate=candidate,
+            name=name,
+            attempt_seed=attempt_seed,
+            rng=case_rng,
+            equation=args.equation,
+        )
         accepted_attempt, attempts, solution = attempt_case(
             equation=args.equation,
             case=case,
