@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""Heat-equation adapter for strict counterfactual benchmark generation.
+
+This module intentionally has no plotting, ``py-pde``, or LLM dependencies.
+It provides a side-effect-free explicit finite-difference solve for the
+ID_01-style heat PDE
+
+    u_t = alpha*u_xx + beta*u + gamma*f(x)
+
+with the same Robin boundary form used by the existing benchmark metadata.  The
+strict generator can call :func:`solve_heat_counterfactual` to obtain both the
+forced trajectory and the identical zero-forcing counterfactual needed for
+effect-size gates.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from pathlib import Path
+import sys
+
+import numpy as np
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from gen_data.generate_wave_benchmark import random_ic_robin
+
+
+@dataclass(frozen=True)
+class HeatSolveConfig:
+    """Numerical and PDE settings for strict heat benchmark solves.
+
+    Defaults mirror the repo's ID_01 heat data: coefficients
+    ``alpha=0.01``, ``beta=0.03``, ``gamma=0.02``, unit Robin coefficients,
+    ``t_id_end=1.0``, ``t_ood_end=10.0``, and ``dt_solve=1e-4``.
+    """
+
+    nx: int = 101
+    length: float = 1.0
+    t_id_end: float = 1.0
+    t_ood_end: float = 10.0
+    snapshot_dt: float = 0.01
+    dt_solve: float = 1.0e-4
+    alpha: float = 0.01
+    beta: float = 0.03
+    gamma: float = 0.02
+    s_left: float = 1.0
+    s_right: float = 1.0
+    lambda_left: float = 1.0
+    lambda_right: float = 1.0
+    g_left: float = 1.43526
+    g_right: float = 1.43526
+    ic_seed: int | None = None
+    ic_modes: int = 15
+    ic_amp: float = 0.3
+    ic_mean: float = 0.0
+
+    def xs(self) -> np.ndarray:
+        """Return the configured spatial grid."""
+        if self.nx < 3:
+            raise ValueError("nx must be at least 3 for second-order boundaries")
+        if self.length <= 0.0:
+            raise ValueError("length must be positive")
+        return np.linspace(0.0, self.length, self.nx)
+
+    def n_id(self) -> int:
+        """Return the number of snapshots in the in-distribution window."""
+        return _snapshot_count(self.t_id_end, self.snapshot_dt)
+
+
+@dataclass(frozen=True)
+class HeatCounterfactual:
+    """Forced and zero-forcing heat trajectories sharing one configuration."""
+
+    ts: np.ndarray
+    xs: np.ndarray
+    u_forced_ood: np.ndarray
+    u_zero_ood: np.ndarray
+    n_id: int
+    config: HeatSolveConfig
+    initial_u: np.ndarray
+
+    @property
+    def u_forced_id(self) -> np.ndarray:
+        """Forced solution restricted to the ID window."""
+        return self.u_forced_ood[: self.n_id]
+
+    @property
+    def u_zero_id(self) -> np.ndarray:
+        """Zero-forcing counterfactual restricted to the ID window."""
+        return self.u_zero_ood[: self.n_id]
+
+
+def _snapshot_count(t_end: float, snapshot_dt: float) -> int:
+    if snapshot_dt <= 0.0:
+        raise ValueError("snapshot_dt must be positive")
+    if t_end < 0.0:
+        raise ValueError("t_end must be non-negative")
+    return int(round(t_end / snapshot_dt)) + 1
+
+
+def _substep_dt(snapshot_dt: float, dt_solve: float) -> tuple[int, float]:
+    if dt_solve <= 0.0:
+        raise ValueError("dt_solve must be positive")
+    nsub = max(1, int(round(snapshot_dt / dt_solve)))
+    return nsub, snapshot_dt / nsub
+
+
+def _check_explicit_stability(alpha: float, dt: float, dx: float) -> None:
+    """Reject heat-solver settings outside the usual explicit diffusion bound."""
+    if alpha < 0.0:
+        raise ValueError("alpha must be non-negative for the heat adapter")
+    courant = alpha * dt / (dx * dx)
+    if courant > 0.5 + 1.0e-12:
+        raise ValueError(
+            "explicit heat solve would be unstable: "
+            f"alpha*dt/dx^2={courant:.6g} > 0.5"
+        )
+
+
+def apply_robin_heat(
+    u: np.ndarray,
+    dx: float,
+    *,
+    s_left: float,
+    s_right: float,
+    lambda_left: float,
+    lambda_right: float,
+    g_left: float,
+    g_right: float,
+) -> None:
+    """Set boundary nodes using second-order one-sided Robin derivatives."""
+    if u.shape[0] < 3:
+        raise ValueError("u must have at least 3 spatial nodes")
+    u[0] = (
+        g_left - s_left * (4.0 * u[1] - u[2]) / (2.0 * dx)
+    ) / (lambda_left - 3.0 * s_left / (2.0 * dx))
+    u[-1] = (
+        g_right - s_right * (-4.0 * u[-2] + u[-3]) / (2.0 * dx)
+    ) / (lambda_right + 3.0 * s_right / (2.0 * dx))
+
+
+def make_heat_initial_condition(config: HeatSolveConfig, xs: np.ndarray | None = None) -> np.ndarray:
+    """Generate a Robin-compatible initial condition for a heat solve."""
+    grid = config.xs() if xs is None else np.asarray(xs, dtype=float)
+    return random_ic_robin(
+        grid,
+        lambda_left=config.lambda_left,
+        lambda_right=config.lambda_right,
+        g_left=config.g_left,
+        g_right=config.g_right,
+        mean=config.ic_mean,
+        n_modes=config.ic_modes,
+        amp=config.ic_amp,
+        seed=config.ic_seed,
+        s_left=config.s_left,
+        s_right=config.s_right,
+    )
+
+
+def solve_heat(
+    *,
+    xs: np.ndarray,
+    snapshot_dt: float,
+    t_end: float,
+    dt_solve: float,
+    initial_u: np.ndarray,
+    f_values: np.ndarray,
+    alpha: float,
+    beta: float,
+    gamma: float,
+    s_left: float,
+    s_right: float,
+    lambda_left: float,
+    lambda_right: float,
+    g_left: float,
+    g_right: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Explicit finite-difference heat solve; returns ``(times, U[t, x])``.
+
+    ``f_values`` are the physical forcing values ``f(x)``.  The solver applies
+    ``gamma`` internally so callers can pass zeros for the counterfactual without
+    modifying PDE coefficients or boundary/initial data.
+    """
+    grid = np.asarray(xs, dtype=float)
+    ic = np.asarray(initial_u, dtype=float)
+    forcing = np.asarray(f_values, dtype=float)
+    if grid.ndim != 1 or ic.shape != grid.shape or forcing.shape != grid.shape:
+        raise ValueError("xs, initial_u, and f_values must be 1D arrays with the same shape")
+
+    dx = float(grid[1] - grid[0])
+    n_snapshots = _snapshot_count(t_end, snapshot_dt)
+    nsub, dt = _substep_dt(snapshot_dt, dt_solve)
+    _check_explicit_stability(float(alpha), dt, dx)
+
+    source = float(gamma) * forcing
+    dx2 = dx * dx
+    u = ic.copy()
+    out = np.empty((n_snapshots, grid.shape[0]), dtype=float)
+
+    apply_robin_heat(
+        u,
+        dx,
+        s_left=s_left,
+        s_right=s_right,
+        lambda_left=lambda_left,
+        lambda_right=lambda_right,
+        g_left=g_left,
+        g_right=g_right,
+    )
+    out[0] = u
+
+    for snap in range(1, n_snapshots):
+        for _ in range(nsub):
+            u_new = u.copy()
+            uxx = (u[2:] - 2.0 * u[1:-1] + u[:-2]) / dx2
+            u_new[1:-1] = u[1:-1] + dt * (
+                float(alpha) * uxx + float(beta) * u[1:-1] + source[1:-1]
+            )
+            apply_robin_heat(
+                u_new,
+                dx,
+                s_left=s_left,
+                s_right=s_right,
+                lambda_left=lambda_left,
+                lambda_right=lambda_right,
+                g_left=g_left,
+                g_right=g_right,
+            )
+            u = u_new
+        out[snap] = u
+
+    ts = np.linspace(0.0, snapshot_dt * (n_snapshots - 1), n_snapshots)
+    return ts, out
+
+
+def solve_heat_counterfactual(
+    f_values: np.ndarray,
+    config: HeatSolveConfig | None = None,
+    *,
+    initial_u: np.ndarray | None = None,
+    f_scale: float = 1.0,
+) -> HeatCounterfactual:
+    """Solve forced and zero-forcing heat trajectories for strict gates.
+
+    The two solves share IC, BC, PDE coefficients, grid, time horizon, and
+    snapshot cadence.  Only the forcing values differ: ``f_scale * f_values``
+    for the forced solve and all zeros for the counterfactual.
+    """
+    cfg = HeatSolveConfig() if config is None else config
+    if not np.isfinite(f_scale) or f_scale <= 0.0:
+        raise ValueError("f_scale must be a finite positive number")
+
+    xs = cfg.xs()
+    forcing = np.asarray(f_values, dtype=float) * float(f_scale)
+    if forcing.shape != xs.shape:
+        raise ValueError(f"f_values shape {forcing.shape} does not match heat grid {xs.shape}")
+    if not np.all(np.isfinite(forcing)):
+        raise ValueError("f_values must be finite")
+
+    ic = make_heat_initial_condition(cfg, xs) if initial_u is None else np.asarray(initial_u, dtype=float)
+    if ic.shape != xs.shape:
+        raise ValueError(f"initial_u shape {ic.shape} does not match heat grid {xs.shape}")
+
+    solve_kwargs = {
+        "xs": xs,
+        "snapshot_dt": cfg.snapshot_dt,
+        "t_end": cfg.t_ood_end,
+        "dt_solve": cfg.dt_solve,
+        "initial_u": ic,
+        "alpha": cfg.alpha,
+        "beta": cfg.beta,
+        "gamma": cfg.gamma,
+        "s_left": cfg.s_left,
+        "s_right": cfg.s_right,
+        "lambda_left": cfg.lambda_left,
+        "lambda_right": cfg.lambda_right,
+        "g_left": cfg.g_left,
+        "g_right": cfg.g_right,
+    }
+    ts_forced, u_forced = solve_heat(f_values=forcing, **solve_kwargs)
+    ts_zero, u_zero = solve_heat(f_values=np.zeros_like(forcing), **solve_kwargs)
+    if not np.allclose(ts_forced, ts_zero):
+        raise RuntimeError("forced and zero heat solves produced different time grids")
+
+    return HeatCounterfactual(
+        ts=ts_forced,
+        xs=xs,
+        u_forced_ood=u_forced,
+        u_zero_ood=u_zero,
+        n_id=cfg.n_id(),
+        config=replace(cfg),
+        initial_u=ic.copy(),
+    )
+
