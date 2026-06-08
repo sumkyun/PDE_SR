@@ -13,10 +13,10 @@
     "attempted_scales": [
       {
         "f_scale": 1.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 1.8812717406954904,
           "u_rms_id": 0.887205047931468,
@@ -46,10 +46,10 @@
       },
       {
         "f_scale": 2.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 3.762543481390981,
           "u_rms_id": 0.886403534811693,
@@ -79,10 +79,10 @@
       },
       {
         "f_scale": 4.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 7.525086962781962,
           "u_rms_id": 0.8861905096762237,
@@ -112,10 +112,10 @@
       },
       {
         "f_scale": 8.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 15.050173925563923,
           "u_rms_id": 0.891313940937065,
@@ -144,7 +144,7 @@
         "scaled_f_expr": "(8)*(0.6 * sin(pi * x) + 1.4 * cos(pi * x) + 1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - 0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - 1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x))"
       }
     ],
-    "accepted": 0,
+    "accepted": false,
     "reason": "weak_effect_id"
   },
   {
@@ -161,10 +161,10 @@
     "attempted_scales": [
       {
         "f_scale": 1.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 1.7249166449679154,
           "u_rms_id": 0.7170683042493129,
@@ -194,10 +194,10 @@
       },
       {
         "f_scale": 2.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 3.449833289935831,
           "u_rms_id": 0.7237524973950799,
@@ -227,10 +227,10 @@
       },
       {
         "f_scale": 4.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 6.899666579871662,
           "u_rms_id": 0.7381266052742055,
@@ -260,10 +260,10 @@
       },
       {
         "f_scale": 8.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 13.799333159743323,
           "u_rms_id": 0.7706259382921292,
@@ -292,7 +292,7 @@
         "scaled_f_expr": "(8)*((2.1497492)*(-2.013217*exp(-((x - 0.39064196)/0.12547428)**2)))"
       }
     ],
-    "accepted": 0,
+    "accepted": false,
     "reason": "weak_effect_id"
   },
   {
@@ -309,10 +309,10 @@
     "attempted_scales": [
       {
         "f_scale": 1.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 1.6269527486306155,
           "u_rms_id": 0.4736145327191165,
@@ -342,10 +342,10 @@
       },
       {
         "f_scale": 2.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 3.253905497261231,
           "u_rms_id": 0.47841963751805816,
@@ -375,10 +375,10 @@
       },
       {
         "f_scale": 4.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 6.507810994522462,
           "u_rms_id": 0.4896747326939418,
@@ -408,10 +408,10 @@
       },
       {
         "f_scale": 8.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 13.015621989044924,
           "u_rms_id": 0.5182280557953394,
@@ -440,7 +440,7 @@
         "scaled_f_expr": "(8)*((1.1406812)*(-0.75965177*sin(1*pi*x) - 1.1752461*cos(1*pi*x) - 1.2877914*sin(3*pi*x) - 0.42204229*cos(3*pi*x) + 0.16724808*cos(4*pi*x)))"
       }
     ],
-    "accepted": 0,
+    "accepted": false,
     "reason": "weak_effect_id"
   },
   {
@@ -457,10 +457,10 @@
     "attempted_scales": [
       {
         "f_scale": 1.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 0.6213639598749968,
           "u_rms_id": 1.2439216182343735,
@@ -490,10 +490,10 @@
       },
       {
         "f_scale": 2.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 1.2427279197499936,
           "u_rms_id": 1.2401203192323396,
@@ -523,10 +523,10 @@
       },
       {
         "f_scale": 4.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 2.4854558394999873,
           "u_rms_id": 1.2325923483335561,
@@ -556,10 +556,10 @@
       },
       {
         "f_scale": 8.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 4.9709116789999745,
           "u_rms_id": 1.2178413411683482,
@@ -588,7 +588,7 @@
         "scaled_f_expr": "(8)*((1.2901751)*(0.71956388*((1/(1 + exp(-49.873597*(x - 0.18332459)))) - (1/(1 + exp(-32.311976*(x - 0.67782116)))))))"
       }
     ],
-    "accepted": 0,
+    "accepted": false,
     "reason": "weak_effect_id"
   },
   {
@@ -605,10 +605,10 @@
     "attempted_scales": [
       {
         "f_scale": 1.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 1.9292649049723047,
           "u_rms_id": 0.8464297782102299,
@@ -638,10 +638,10 @@
       },
       {
         "f_scale": 2.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 3.8585298099446095,
           "u_rms_id": 0.8449666054701613,
@@ -671,10 +671,10 @@
       },
       {
         "f_scale": 4.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 7.717059619889219,
           "u_rms_id": 0.8436085805283394,
@@ -704,10 +704,10 @@
       },
       {
         "f_scale": 8.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 15.434119239778438,
           "u_rms_id": 0.8471806858508305,
@@ -736,7 +736,7 @@
         "scaled_f_expr": "(8)*((1.1097335)*((-0.54956511*sin(2*pi*x)) + (-0.62630502*1 - 0.24672843*(x - 0.5) - 0.52132281*(x - 0.5)**2 + 1.2161045*(x - 0.5)**3 + 0.58089582*(x - 0.5)**4) + (-0.61611814*exp(-((x - 0.29744733)/0.090981582)**2)) + (-0.6722198*sin(1*pi*x) - 0.78165833*cos(2*pi*x) + 0.097371686*cos(3*pi*x)) + (-2.1162551/(1 + 54.414191*(x - 0.25152818)**2) + 1.4142262/(1 + 24.946798*(x - 0.42780115)**2))))"
       }
     ],
-    "accepted": 0,
+    "accepted": false,
     "reason": "weak_effect_id"
   }
 ]

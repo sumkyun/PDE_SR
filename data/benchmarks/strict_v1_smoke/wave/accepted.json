@@ -13,10 +13,10 @@
     "attempted_scales": [
       {
         "f_scale": 1.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 1.8812717406954904,
           "u_rms_id": 0.3198948785259649,
@@ -46,10 +46,10 @@
       },
       {
         "f_scale": 2.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 3.762543481390981,
           "u_rms_id": 0.3147312697724262,
@@ -79,10 +79,10 @@
       },
       {
         "f_scale": 4.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 7.525086962781962,
           "u_rms_id": 0.30687662499302876,
@@ -112,10 +112,10 @@
       },
       {
         "f_scale": 8.0,
-        "accepted": 1,
+        "accepted": true,
         "reason": "accepted",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 15.050173925563923,
           "u_rms_id": 0.30181765490288165,
@@ -144,7 +144,7 @@
         "scaled_f_expr": "(8)*(0.6 * sin(pi * x) + 1.4 * cos(pi * x) + 1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - 0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - 1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x))"
       }
     ],
-    "accepted": 1,
+    "accepted": true,
     "reason": "accepted",
     "f_scale": 8.0,
     "scaled_f_expr": "(8)*(0.6 * sin(pi * x) + 1.4 * cos(pi * x) + 1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - 0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - 1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x))",
@@ -184,10 +184,10 @@
     "attempted_scales": [
       {
         "f_scale": 1.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 1.8812717406954904,
           "u_rms_id": 0.1850125341920969,
@@ -217,10 +217,10 @@
       },
       {
         "f_scale": 2.0,
-        "accepted": 0,
+        "accepted": false,
         "reason": "weak_effect_id",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 3.762543481390981,
           "u_rms_id": 0.18348894442936994,
@@ -250,10 +250,10 @@
       },
       {
         "f_scale": 4.0,
-        "accepted": 1,
+        "accepted": true,
         "reason": "accepted",
         "numerical_diagnostics": {
-          "accepted": 1,
+          "accepted": true,
           "reason": "accepted",
           "f_rms": 7.525086962781962,
           "u_rms_id": 0.1849776084577745,
@@ -282,7 +282,7 @@
         "scaled_f_expr": "(4)*(0.6 * sin(pi * x) + 1.4 * cos(pi * x) + 1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - 0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - 1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x))"
       }
     ],
-    "accepted": 1,
+    "accepted": true,
     "reason": "accepted",
     "f_scale": 4.0,
     "scaled_f_expr": "(4)*(0.6 * sin(pi * x) + 1.4 * cos(pi * x) + 1.4 * sin(2 * pi * x) - 0.2 * cos(2 * pi * x) - 0.9 * sin(3 * pi * x) + 2.5 * cos(3 * pi * x) - 1.2 * sin(4 * pi * x) - 0.7 * cos(4 * pi * x))",

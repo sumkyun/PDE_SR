@@ -26,8 +26,8 @@
     }
   ],
   "target_count": 2,
-  "underfilled": 0,
-  "effect_gate_verified": 1,
+  "underfilled": false,
+  "effect_gate_verified": true,
   "no_overwrite_root": "data/benchmarks/strict_v1_smoke/wave",
   "config": {
     "equation": "wave",
@@ -39,8 +39,8 @@
     "candidate_count": 20,
     "target_count": 2,
     "seed": 20260604,
-    "overwrite": 0,
-    "preprocess": 1,
+    "overwrite": false,
+    "preprocess": true,
     "nx": 101,
     "length": 1.0,
     "snapshot_dt": 0.01,
