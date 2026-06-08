@@ -125,7 +125,8 @@ def verify_summary(root: Path, family: str, accepted_count: int) -> list[str]:
     reported_count = summary.get("accepted_count")
     if reported_count is not None and int(reported_count) != accepted_count:
         raise VerificationError(
-            f"{summary_path}: accepted_count={reported_count} does not match records={accepted_count}"
+            f"{summary_path}: accepted_count={reported_count} "
+            f"does not match records={accepted_count}"
         )
 
     evidence_fields = ("effect_gate_verified", "no_overwrite_root", "version", "data_root")
@@ -147,7 +148,11 @@ def verify_records(root: Path, family: str, thresholds: dict[str, float]) -> lis
     scale_values: list[float] = []
     for idx, record in enumerate(records):
         label = str(record.get("id") or record.get("problem_id") or record.get("name") or idx)
-        record_family = record.get("family") or record.get("equation_kind") or record.get("equation")
+        record_family = (
+            record.get("family")
+            or record.get("equation_kind")
+            or record.get("equation")
+        )
         if record_family is not None and str(record_family).lower() != family:
             failures.append(f"{label}: expected family {family!r}, found {record_family!r}")
         scale_values.append(parse_float(record, "f_scale"))
@@ -158,7 +163,10 @@ def verify_records(root: Path, family: str, thresholds: dict[str, float]) -> lis
         if "original_f_expr" not in record and "f_expr" not in record:
             failures.append(f"{label}: missing original_f_expr/f_expr")
     if failures:
-        raise VerificationError(f"{accepted_path}: record verification failed:\n  " + "\n  ".join(failures))
+        failure_text = "\n  ".join(failures)
+        raise VerificationError(
+            f"{accepted_path}: record verification failed:\n  {failure_text}"
+        )
 
     notes = verify_summary(root, family, len(records))
     notes.extend(
@@ -174,7 +182,13 @@ def verify_records(root: Path, family: str, thresholds: dict[str, float]) -> lis
 
 def git_status(paths: Iterable[str]) -> list[str]:
     cmd = ["git", "status", "--short", "--", *paths]
-    result = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    result = subprocess.run(
+        cmd,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
     if result.returncode != 0:
         raise VerificationError(f"git status failed: {result.stderr.strip()}")
     return [line.rstrip() for line in result.stdout.splitlines() if line.strip()]
@@ -184,7 +198,9 @@ def read_status_file(path: Path) -> list[str]:
     return [line.rstrip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def verify_git_unchanged(paths: Iterable[str], *, before_status: Path | None, label: str) -> list[str]:
+def verify_git_unchanged(
+    paths: Iterable[str], *, before_status: Path | None, label: str
+) -> list[str]:
     current = git_status(paths)
     if before_status is not None:
         before = read_status_file(before_status)
@@ -219,7 +235,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--family",
         choices=("heat", "wave"),
         action="append",
-        help="Family to verify. Can be repeated. Defaults to every existing heat/wave root under --root.",
+        help=(
+            "Family to verify. Can be repeated. Defaults to every existing "
+            "heat/wave root under --root."
+        ),
     )
     parser.add_argument(
         "--min-effect-rel-id",
@@ -239,7 +258,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--before-status",
         type=Path,
-        help="Optional file captured by git status --short for protected legacy corpus paths before generation.",
+        help=(
+            "Optional file captured by git status --short for protected "
+            "legacy corpus paths before generation."
+        ),
     )
     parser.add_argument(
         "--skip-git-checks",
