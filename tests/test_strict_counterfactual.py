@@ -36,9 +36,11 @@ else:
         _IMPORT_ERROR = None
 
 
-@unittest.skipIf(_IMPORT_ERROR is not None, f"strict counterfactual helper unavailable: {_IMPORT_ERROR}")
+_STRICT_HELPER_AVAILABLE = _IMPORT_ERROR is None
+_SKIP_REASON = f"strict counterfactual helper unavailable: {_IMPORT_ERROR}"
 
 
+@unittest.skipUnless(_STRICT_HELPER_AVAILABLE, _SKIP_REASON)
 class EffectMetricTests(unittest.TestCase):
     def test_effect_rel_identity_is_zero(self) -> None:
         u = np.array([[1.0, 2.0], [3.0, 4.0]])
@@ -78,6 +80,7 @@ class EffectMetricTests(unittest.TestCase):
         self.assertAlmostEqual(corr, 1.0)
 
 
+@unittest.skipUnless(_STRICT_HELPER_AVAILABLE, _SKIP_REASON)
 class ScaleScheduleTests(unittest.TestCase):
     def test_parse_default_schedule(self) -> None:
         self.assertEqual(parse_f_scale_schedule("1,2,4,8"), [1.0, 2.0, 4.0, 8.0])
@@ -129,6 +132,7 @@ class ScaleScheduleTests(unittest.TestCase):
         self.assertEqual(meta["scaled_f_expr"], "(4.0) * (sin(pi*x))")
 
 
+@unittest.skipUnless(_STRICT_HELPER_AVAILABLE, _SKIP_REASON)
 class GateOrderingTests(unittest.TestCase):
     def test_nonfinite_solution_rejected_before_metrics(self) -> None:
         result = evaluate_effect_gates(
@@ -181,6 +185,7 @@ class GateOrderingTests(unittest.TestCase):
         self.assertEqual(accepted[0][0], 4.0)
 
 
+@unittest.skipUnless(_STRICT_HELPER_AVAILABLE, _SKIP_REASON)
 class MetadataSchemaTests(unittest.TestCase):
     REQUIRED_ACCEPTED = {
         "candidate_id",
