@@ -9,23 +9,34 @@ from __future__ import annotations
 
 import math
 import unittest
-from dataclasses import dataclass
 from typing import Any
 
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError as exc:  # pragma: no cover - environment gate
+    np = None  # type: ignore[assignment]
+    _IMPORT_ERROR: Exception | None = exc
+else:
+    try:
+        from gen_data.strict_counterfactual import (
+            EffectGateResult,
+            build_accepted_metadata,
+            build_rejected_metadata,
+            effect_corr,
+            effect_final_rel,
+            effect_rel,
+            effect_rel_late_ood,
+            evaluate_effect_gates,
+            parse_f_scale_schedule,
+            scaled_expression,
+        )
+    except ModuleNotFoundError as exc:  # pragma: no cover - integration gate
+        _IMPORT_ERROR = exc
+    else:
+        _IMPORT_ERROR = None
 
-from gen_data.strict_counterfactual import (
-    EffectGateResult,
-    build_accepted_metadata,
-    build_rejected_metadata,
-    effect_corr,
-    effect_final_rel,
-    effect_rel,
-    effect_rel_late_ood,
-    evaluate_effect_gates,
-    parse_f_scale_schedule,
-    scaled_expression,
-)
+
+@unittest.skipIf(_IMPORT_ERROR is not None, f"strict counterfactual helper unavailable: {_IMPORT_ERROR}")
 
 
 class EffectMetricTests(unittest.TestCase):

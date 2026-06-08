@@ -21,6 +21,8 @@ class StrictSmokeOutputTests(unittest.TestCase):
             (root / "2D" / f"{problem}.csv").write_text("t/x,0.0\n0.0,1.0\n", encoding="utf-8")
             (root / "2D" / f"{problem}_ood.csv").write_text("t/x,0.0\n0.0,1.0\n", encoding="utf-8")
             (root / "sr" / problem / f"{problem}_train.csv").write_text("t,x0,x1,x0_t,x1_t\n", encoding="utf-8")
+            (root / "sr" / problem / f"{problem}_test_id.csv").write_text("t,x0,x1,x0_t,x1_t\n", encoding="utf-8")
+            (root / "sr" / problem / f"{problem}_test_ood.csv").write_text("t,x0,x1,x0_t,x1_t\n", encoding="utf-8")
             meta = {
                 "name": problem,
                 "family": "wave",
