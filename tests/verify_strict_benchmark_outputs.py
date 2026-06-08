@@ -77,7 +77,8 @@ def as_records(value: Any) -> list[dict[str, Any]]:
 
 def parse_float(record: dict[str, Any], key: str) -> float:
     if key not in record:
-        raise VerificationError(f"missing required field {key!r} in record {record.get('id') or record.get('problem_id') or '<unknown>'}")
+        label = record.get("id") or record.get("problem_id") or "<unknown>"
+        raise VerificationError(f"missing required field {key!r} in record {label}")
     try:
         value = float(record[key])
     except (TypeError, ValueError) as exc:
@@ -98,7 +99,8 @@ def find_first(root: Path, names: Iterable[str]) -> Path | None:
 def load_accepted_records(root: Path) -> tuple[Path, list[dict[str, Any]]]:
     path = find_first(root, ACCEPTED_NAMES)
     if path is None:
-        raise VerificationError(f"{root}: missing accepted/manifest file ({', '.join(ACCEPTED_NAMES)})")
+        expected = ", ".join(ACCEPTED_NAMES)
+        raise VerificationError(f"{root}: missing accepted/manifest file ({expected})")
     if path.suffix == ".csv":
         records = read_csv_records(path)
     else:
@@ -132,9 +134,11 @@ def verify_summary(root: Path, family: str, accepted_count: int) -> list[str]:
         raise VerificationError(f"{summary_path}: effect_gate_verified is present but not true")
     if not any(field in summary for field in ("no_overwrite_root", "version", "data_root")):
         raise VerificationError(
-            f"{summary_path}: missing no-overwrite/version evidence field; expected one of no_overwrite_root/version/data_root"
+            f"{summary_path}: missing no-overwrite/version evidence field; "
+            "expected one of no_overwrite_root/version/data_root"
         )
-    return [f"summary={summary_path}", f"summary_evidence_fields={','.join(present) or '<none>'}"]
+    present_fields = ",".join(present) or "<none>"
+    return [f"summary={summary_path}", f"summary_evidence_fields={present_fields}"]
 
 
 def verify_records(root: Path, family: str, thresholds: dict[str, float]) -> list[str]:
@@ -217,9 +221,21 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         help="Family to verify. Can be repeated. Defaults to every existing heat/wave root under --root.",
     )
-    parser.add_argument("--min-effect-rel-id", type=float, default=DEFAULT_EFFECT_THRESHOLDS["effect_rel_id"])
-    parser.add_argument("--min-effect-rel-ood", type=float, default=DEFAULT_EFFECT_THRESHOLDS["effect_rel_ood"])
-    parser.add_argument("--min-effect-rel-late-ood", type=float, default=DEFAULT_EFFECT_THRESHOLDS["effect_rel_late_ood"])
+    parser.add_argument(
+        "--min-effect-rel-id",
+        type=float,
+        default=DEFAULT_EFFECT_THRESHOLDS["effect_rel_id"],
+    )
+    parser.add_argument(
+        "--min-effect-rel-ood",
+        type=float,
+        default=DEFAULT_EFFECT_THRESHOLDS["effect_rel_ood"],
+    )
+    parser.add_argument(
+        "--min-effect-rel-late-ood",
+        type=float,
+        default=DEFAULT_EFFECT_THRESHOLDS["effect_rel_late_ood"],
+    )
     parser.add_argument(
         "--before-status",
         type=Path,
@@ -272,7 +288,13 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
         if not args.allow_llm_touch:
-            notes.extend(verify_git_unchanged(LLM_TOUCH_PATHS, before_status=None, label="llm_touch_paths"))
+            notes.extend(
+                verify_git_unchanged(
+                    LLM_TOUCH_PATHS,
+                    before_status=None,
+                    label="llm_touch_paths",
+                )
+            )
 
     print("STRICT_BENCHMARK_VERIFICATION_PASS")
     for note in notes:
