@@ -9,9 +9,9 @@
 
 ## 0. 결론부터
 
-현재 신뢰할 수 있는 **clean / non-leaky LLM 성능 근거는 8문제 pilot**이다. 전체 200문제에 대해 돌린 LLM run은 `shape_v2` prompt가 benchmark generator prior를 포함했으므로 clean blind discovery 성능으로 쓰면 안 된다.
+**벤치마크 데이터 자체는 heat 100개 + wave 100개 = 총 200개가 맞다.** 여기서 8개라고 부르는 것은 데이터셋 크기가 아니라, 그 200개 중 clean/non-leaky Gemini LLM 실험을 먼저 돌린 pilot subset 크기다. 전체 200문제에 대해 돌린 LLM run도 있기는 하지만, 그 run은 `shape_v2` prompt가 benchmark generator prior를 포함했으므로 clean blind discovery 성능으로 쓰면 안 된다.
 
-Clean 8문제 pilot에서:
+200개 benchmark 중 clean 8문제 pilot subset에서:
 
 | method | rows | mean shape corr | median shape corr | corr>=0.85 | corr>=0.70 | mean f_nmse | median f_nmse | f_nmse<=0.20 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -27,7 +27,21 @@ Clean 8문제 pilot에서:
 - weak-form/zero baseline은 원함수 `f(x)` 개형 복원 기준에서는 약했다.
 - 따라서 현재 clean 결론은 “가능성은 있지만 localized forcing에는 취약하다”이다. “전체 200개에서 LLM이 잘 찾았다”는 결론은 아직 없다.
 
-## 1. clean 실험 구성
+## 1. 데이터셋과 실험 범위 구분
+
+데이터셋:
+
+- `data/benchmarks/strict_v2/heat`: accepted 100개
+- `data/benchmarks/strict_v2/wave`: accepted 100개
+- 총 accepted benchmark: 200개
+
+실험 범위:
+
+- clean/non-leaky Gemini LLM run: 8문제 pilot subset만 완료
+- all-200 LLM run: 완료됐지만 `shape_v2` leaky/oracle-guided ablation이라 clean 성능으로 계산하면 안 됨
+- all-200 non-LLM baselines: zero/weak baselines 비교는 존재
+
+## 2. clean 실험 구성
 
 Run:
 
@@ -63,7 +77,7 @@ LLM call accounting:
 | weak_form | 8 | 8 | 0 | 0 | 0 | 0 | 0 |
 | iterative_sr | 8 | 8 | 0 | 0 | 0 | 0 | 0 |
 
-## 2. f 원함수 개형 기준 결과
+## 3. f 원함수 개형 기준 결과
 
 기준 metric:
 
@@ -84,7 +98,7 @@ Clean iterative SR 결과 요약:
 
 잘 맞은 쪽은 heat 다수와 일부 wave이고, 못 맞은 쪽은 `WBENCH_STRICT_V2_027`, `WBENCH_STRICT_V2_100`처럼 localized oscillation이 강한 wave forcing이다. 자세한 실패 특성은 `FORCING_FAILURE_CHARACTERISTICS.md`에 정리했다.
 
-## 3. failure 특성 요약
+## 4. failure 특성 요약
 
 Clean base prompt가 못 찾은 forcing term의 공통 패턴:
 
@@ -96,7 +110,7 @@ Clean base prompt가 못 찾은 forcing term의 공통 패턴:
 
 한 줄 요약: clean base prompt는 **왼쪽 boundary 근처에 국소화된 Gaussian envelope와 고주파 sin/cos carrier가 곱해진 localized oscillation**에 약했다.
 
-## 4. `shape_v2`는 왜 clean 결과가 아닌가
+## 5. `shape_v2`는 왜 clean 결과가 아닌가
 
 `shape_v2`는 사용자 지적대로 clean benchmark 성능으로 보면 안 된다. 문제별 정답 계수나 정확한 식을 직접 주지는 않았지만, prompt에 strict_v2 생성기가 쓰는 localized family와 center prior 예시가 들어갔다.
 
@@ -105,7 +119,7 @@ Clean base prompt가 못 찾은 forcing term의 공통 패턴:
 - 유효: “LLM+optimizer가 generator family prior를 알 때 solver-trace 데이터에서 f 개형을 얼마나 fit할 수 있는가?”
 - 무효: “LLM이 정답 family를 모르는 상태에서 f를 발견했다.”
 
-## 5. leaky/oracle-guided ablation 결과
+## 6. leaky/oracle-guided ablation 결과
 
 아래 결과는 clean 성능이 아니라 upper-bound 성격의 ablation이다.
 
@@ -143,7 +157,7 @@ outputs/strict_v2_compare_eight_shape_v2_20260608T064234Z/comparison/
 
 이 차이는 prompt prior의 효과를 보여주는 ablation으로만 둔다.
 
-## 6. 다음에 해야 할 clean 실험
+## 7. 다음에 해야 할 clean 실험
 
 1. all-200 clean LLM run을 따로 실행한다.
    - prompt에서 strict_v2 generator family, center list, localized prior 예시를 제거한다.
@@ -155,7 +169,7 @@ outputs/strict_v2_compare_eight_shape_v2_20260608T064234Z/comparison/
    - `shape_corr`, `f_nmse`, sign agreement, argmax/argmin 위치 error.
 4. clean all-200이 끝나기 전까지는 `shape_v2` 수치를 주 논문/보고서 성능으로 쓰지 않는다.
 
-## 7. 재현 명령
+## 8. 재현 명령
 
 Clean 8문제 pilot은 이미 실행되어 있다. 기존 clean comparison 재생성:
 
@@ -183,7 +197,7 @@ Leaky all-200 ablation 재현, 단 clean 성능으로 표기 금지:
   --timeout 300
 ```
 
-## 8. 검증 상태
+## 9. 검증 상태
 
 완료된 검증:
 

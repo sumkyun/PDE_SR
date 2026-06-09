@@ -5,11 +5,13 @@ This experiment package evaluates forcing-shape recovery on the versioned
 
 ## Current answer
 
-The clean/non-leaky evidence is still limited to the 8-problem Gemini pilot.
-On that pilot, iterative SR recovered the forcing shape reasonably on 6/8
-problems but failed on two localized wave forcings. The leaky `shape_v2` runs
-are useful only as generator-prior/oracle-guided ablations; do **not** cite them
-as clean blind benchmark performance.
+The benchmark corpus contains 200 accepted problems: 100 heat and 100 wave.
+Only the clean/non-leaky Gemini LLM evaluation is limited so far: it was an
+8-problem pilot subset sampled from that 200-problem corpus. On that pilot,
+iterative SR recovered the forcing shape reasonably on 6/8 problems but failed
+on two localized wave forcings. The all-200 `shape_v2` LLM run exists, but it is
+a generator-prior/oracle-guided ablation; do **not** cite it as clean blind
+benchmark performance.
 
 Primary documents:
 
