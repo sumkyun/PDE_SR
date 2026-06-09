@@ -18,6 +18,7 @@ Primary documents:
 - `RESULT_REPORT.md` — clean-first experiment summary and run registry
 - `ALL_200_RESULTS.md` — heat 100 + wave 100 전체 run의 f NMSE와 수식 심볼 일치 결과
 - `SYMBOLIC_RECOVERY_HYPOTHESIS_RESULTS.md` — 심볼 복원 가설 sweep 결과와 다음 실험 우선순위
+- `SYMBOLIC_RECOVERY_MATCHED_44_SIMPLIFIED.md` — coarse symbol-set match 44개의 계산된 계수 형태와 benchmark 단순성 진단
 - `FORCING_FAILURE_CHARACTERISTICS.md` — characteristics of forcing terms that
   the clean run failed to recover
 - top-level symlink: `../strict_v2_llm_method_validation_report.md`

@@ -4,6 +4,7 @@
 - 데이터: `strict_v2` heat 100개 + wave 100개 = 전체 200개
 - 실행 스크립트: `symbolic_recovery_hypothesis_sweep.py`
 - 실행 산출물: `outputs/strict_v2_symbolic_hypothesis_sweep_20260609/symbolic_hypothesis_sweep/`
+- 44개 coarse match 계산식: `SYMBOLIC_RECOVERY_MATCHED_44_SIMPLIFIED.md`
 - 선택 데이터: SR CSV의 `x0`, `x0_t` forcing 샘플과 held-out ID CSV만 사용
 - 평가 데이터: hidden true formula는 **평가/진단에만** 사용
 - 주의: `oracle_family_gate`는 generator `candidate_family`를 쓰므로 leaky upper-bound다.
