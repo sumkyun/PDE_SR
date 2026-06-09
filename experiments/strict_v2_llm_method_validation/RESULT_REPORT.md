@@ -47,7 +47,7 @@
 experiments/strict_v2_llm_method_validation/ALL_200_RESULTS.md
 ```
 
-핵심만 쓰면 `shape_v2` all-200 run 기준으로 heat 100개 mean corr `0.8072`, wave 100개 mean corr `0.8027`, 전체 200개 mean corr `0.8049`다. 단, 이 run은 generator prior가 들어간 ablation이라 clean 성능은 아니다.
+핵심만 쓰면 `shape_v2` all-200 run 기준으로 전체 mean f NMSE는 `0.2901`이지만, exact formula match는 `0/200`, exact symbol-set match는 `1/200`, mean symbol Jaccard는 `0.2469`다. 즉 값 fitting은 됐지만 원래 forcing term의 수식 심볼 구조는 거의 못 맞췄다. 단, 이 run은 generator prior가 들어간 ablation이라 clean 성능은 아니다.
 
 ## 2. clean 실험 구성
 
