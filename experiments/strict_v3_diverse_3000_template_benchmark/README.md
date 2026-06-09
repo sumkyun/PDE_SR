@@ -142,6 +142,33 @@ Results over all 300 heat cases:
 
 Detailed audit: `experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit/HEAT_RECOVERY_AUDIT.md`
 
+## Heat symbol/structure diagnostic
+
+Diagnostic script: `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py`
+
+This compares each true heat forcing formula against the blind dictionary proposal from the heat recovery audit. It is still not an LLM formula-match score; it checks primitive-symbol and broad-structure similarity row by row.
+
+Results over all 300 heat cases:
+
+- Strong symbolic/structural match: 192/300
+- Structure OK with partial symbols: 7/300
+- Partial structure: 72/300
+- Numeric shape OK but structure missed: 29/300
+- Full required-structure recall: 203/300
+- Required-structure recall >= 0.5: 271/300
+- Full symbol recall: 194/300
+- Symbol recall >= 0.8: 250/300
+- Symbol recall >= 0.5: 296/300
+
+Main misses are expected blind-dictionary gaps rather than PDE data invisibility: `sqrt`, nested/multiscale composition labels, and some rational/boundary cases are numerically approximated well but not symbolically recovered.
+
+Detailed diagnostic: `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/HEAT_SYMBOL_STRUCTURE_DIAGNOSTIC.md`
+
+Row-level files:
+
+- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.csv`
+- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json`
+
 ## Verification commands run
 
 ```bash
@@ -155,10 +182,15 @@ uv run --with numpy --with pandas python \
   --sample-count 300 --top-k 12 \
   --output-dir /tmp/pdesr_heat_recovery_audit
 
+uv run --with numpy --with pandas python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py \
+  --top-k 12
+
 uv run python -m py_compile \
   gen_data/generate_strict_v3_diverse_candidates.py \
   gen_data/generate_strict_benchmarks.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py \
   experiments/strict_v3_diverse_3000_template_benchmark/make_wave_disjoint_candidates.py \
   experiments/strict_v3_diverse_3000_template_benchmark/replay_wave_quota_rejects.py \
   experiments/strict_v3_diverse_3000_template_benchmark/merge_wave_quota_supplement.py \
