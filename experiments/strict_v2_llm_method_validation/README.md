@@ -17,6 +17,7 @@ Primary documents:
 
 - `RESULT_REPORT.md` — clean-first experiment summary and run registry
 - `ALL_200_RESULTS.md` — heat 100 + wave 100 전체 run의 f NMSE와 수식 심볼 일치 결과
+- `SYMBOLIC_RECOVERY_HYPOTHESIS_RESULTS.md` — 심볼 복원 가설 sweep 결과와 다음 실험 우선순위
 - `FORCING_FAILURE_CHARACTERISTICS.md` — characteristics of forcing terms that
   the clean run failed to recover
 - top-level symlink: `../strict_v2_llm_method_validation_report.md`
@@ -40,6 +41,7 @@ Primary documents:
 | leaky ablation | `outputs/strict_v2_shape_v2_hard_20260608T063448Z/` | no | re-run two hard wave failures with generator-prior prompt |
 | leaky ablation | `outputs/strict_v2_shape_v2_all_screen3_20260608T064356Z/` | no | all-200 low-budget generator-prior screening |
 | leaky comparison | `outputs/strict_v2_compare_all_shape_v2_screen3_fixed_20260608T073835Z/comparison/` | no | all-200 comparison of leaky `shape_v2` against zero/weak baselines |
+| clean symbolic sweep | `outputs/strict_v2_symbolic_hypothesis_sweep_20260609/symbolic_hypothesis_sweep/` | yes | all-200 sparse/MDL/pruning hypotheses for symbol recovery; hidden formulas used only for evaluation |
 
 ## Repro commands
 
@@ -57,6 +59,19 @@ benchmark generator family names, center lists, or other strict_v2 priors.
   --evolution-num 3 \
   --num-equations 3 \
   --max-params 12
+```
+
+
+Symbolic-recovery hypothesis sweep:
+
+```bash
+/home/sum/miniconda3/bin/conda run -n pdesr env PYTHONPATH=. python experiments/strict_v2_llm_method_validation/symbolic_recovery_hypothesis_sweep.py \
+  --run-id strict_v2_symbolic_hypothesis_sweep_YYYYMMDD \
+  --problem-scope all \
+  --expanded-max-terms 8 \
+  --legacy-max-terms 5 \
+  --prune-thresholds 0.2 \
+  --mdl-lambdas 0.35 0.75
 ```
 
 To reproduce the existing leaky all-200 ablation, use the command recorded in

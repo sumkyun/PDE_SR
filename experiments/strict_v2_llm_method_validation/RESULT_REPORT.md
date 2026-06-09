@@ -49,6 +49,14 @@ experiments/strict_v2_llm_method_validation/ALL_200_RESULTS.md
 
 핵심만 쓰면 `shape_v2` all-200 run 기준으로 전체 mean f NMSE는 `0.2901`이지만, exact formula match는 `0/200`, exact symbol-set match는 `1/200`, mean symbol Jaccard는 `0.2469`다. 즉 값 fitting은 됐지만 원래 forcing term의 수식 심볼 구조는 거의 못 맞췄다. 단, 이 run은 generator prior가 들어간 ablation이라 clean 성능은 아니다.
 
+심볼 복원 가설 sweep은 아래 문서에 따로 정리했다:
+
+```text
+experiments/strict_v2_llm_method_validation/SYMBOLIC_RECOVERY_HYPOTHESIS_RESULTS.md
+```
+
+핵심은 `f NMSE`를 거의 0으로 낮추는 큰 dictionary OMP도 exact symbol-set은 `0/200`이었다는 점이다. 반대로 clean `blind_family_mdl_lam0.75`는 mean f NMSE `0.0371`, exact symbol-set `44/200`, mean symbol Jaccard `0.3500`으로 심볼 기준에서는 가장 유의미했다. 따라서 다음 방향은 bigger dictionary가 아니라 symbolic complexity penalty / MDL / pruning이다.
+
 ## 2. clean 실험 구성
 
 Run:
