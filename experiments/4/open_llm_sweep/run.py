@@ -145,6 +145,56 @@ def _raw_model_content(raw_msg) -> str:
     return str(content or "")
 
 
+def _normalize_sampler_data(data):
+    """Normalize loose JSON into the strict sampler schema."""
+    if not isinstance(data, dict):
+        raise ValueError(f"sampler JSON must be an object, got {type(data).__name__}")
+    pairs = data.get("ode_pairs")
+    if pairs is None and "f" in data:
+        pairs = [data]
+    if not isinstance(pairs, list):
+        raise ValueError("sampler JSON must contain ode_pairs list")
+
+    normalized = []
+    for idx, pair in enumerate(pairs):
+        if not isinstance(pair, dict):
+            continue
+        terms = pair.get("f") or pair.get("terms") or pair.get("candidate") or []
+        if isinstance(terms, str):
+            terms = [terms]
+        norm_terms = []
+        for item in terms:
+            if isinstance(item, dict):
+                term = item.get("term") or item.get("expression") or item.get("expr")
+                reasoning = item.get("reasoning") or item.get("reason") or "Fourier candidate term."
+            else:
+                term = str(item)
+                reasoning = "Fourier candidate term."
+            if term:
+                norm_terms.append({"term": str(term), "reasoning": str(reasoning)})
+        normalized.append({
+            "f": norm_terms,
+            "pair_reasoning": str(pair.get("pair_reasoning") or f"Candidate {idx + 1}."),
+        })
+    return {"ode_pairs": normalized}
+
+
+def _parse_sampler_payloads(payloads, FunctionOutput):
+    last_error = None
+    for payload in payloads:
+        try:
+            if isinstance(payload, str):
+                payload = _extract_json_object(payload) or payload
+                data = json.loads(payload)
+            else:
+                data = payload
+            data = _normalize_sampler_data(data)
+            return FunctionOutput.model_validate(data).model_dump()
+        except Exception as exc:  # keep trying other raw payload forms
+            last_error = exc
+    raise ValueError(f"sampler JSON parse failed; error={last_error!r}")
+
+
 def _coerce_sampler_response(response, FunctionOutput):
     """Handle OpenRouter models that return tool args/text but no parsed object."""
     parsed = response.get("parsed")
@@ -175,14 +225,10 @@ def _coerce_sampler_response(response, FunctionOutput):
     if json_obj:
         candidates.append(json_obj)
 
-    last_error = None
-    for payload in candidates:
-        try:
-            data = json.loads(payload)
-            return FunctionOutput.model_validate(data).model_dump()
-        except Exception as exc:  # keep trying other raw payload forms
-            last_error = exc
-    raise ValueError(f"structured output parse failed; raw={raw_content[:500]!r}; error={last_error!r}")
+    try:
+        return _parse_sampler_payloads(candidates, FunctionOutput)
+    except Exception as exc:
+        raise ValueError(f"structured output parse failed; raw={raw_content[:500]!r}; error={exc!r}") from exc
 
 
 _FOURIER_PROMPT = """You are discovering the UNKNOWN forcing term f(x0) of a KNOWN PDE.
@@ -201,11 +247,13 @@ _FOURIER_PROMPT = """You are discovering the UNKNOWN forcing term f(x0) of a KNO
 - Propose BETWEEN 2 AND 8 terms; do not return an empty f list.
 - A strong candidate covers sin/cos for k=1..4.
 - Use variable x0 only. Use `import numpy as np` and np.pi.
-- Give a one-line reasoning per term and differ from previous attempts.
+- Use very short reasoning strings only: "basis". No long explanations.
+- Differ from previous attempts by changing selected Fourier modes.
 
 # Required structured shape
-Return ode_pairs. Each candidate MUST contain key f as a non-empty list of objects:
-{{"ode_pairs":[{{"f":[{{"term":"np.sin(np.pi*x0)","reasoning":"..."}},{{"term":"np.cos(np.pi*x0)","reasoning":"..."}}],"pair_reasoning":"..."}}]}}
+Return ONLY compact valid JSON. Do not use markdown fences. Do not add commentary outside JSON.
+Return exactly 3 ode_pairs. Each candidate MUST contain key f as a non-empty list of objects:
+{{"ode_pairs":[{{"f":[{{"term":"np.sin(np.pi*x0)","reasoning":"basis"}},{{"term":"np.cos(np.pi*x0)","reasoning":"basis"}}],"pair_reasoning":"..."}}]}}
 
 # Example
 {example_section}
@@ -255,7 +303,7 @@ def install_fourier_patches(problem: str):
     from with_structured_output import create_function_output_class
 
     def robust_sampler(self, state):
-        """Sampler with raw JSON/tool-call fallback for weaker OpenRouter models."""
+        """Sampler using raw JSON first, avoiding fragile provider structured parsing."""
         message = HumanMessage(content=[{"type": "text", "text": state["sampler_prompt"]}])
         FunctionOutput = create_function_output_class(
             dim=self.dim,
@@ -263,10 +311,22 @@ def install_fourier_patches(problem: str):
             max_params=self.max_params,
             field_names=self.llm_field_names,
         )
-        llm = self.llm.with_structured_output(FunctionOutput, include_raw=True)
-        response = llm.invoke([message])
-        result = _coerce_sampler_response(response, FunctionOutput)
-        raw_msg = response["raw"]
+        raw_msg = self.llm.invoke([message])
+        payloads = []
+        tool_calls = getattr(raw_msg, "tool_calls", None) or []
+        additional = getattr(raw_msg, "additional_kwargs", None) or {}
+        tool_calls.extend(additional.get("tool_calls") or [])
+        for call in tool_calls:
+            if isinstance(call, dict):
+                args = call.get("args")
+                if args is None:
+                    args = (call.get("function") or {}).get("arguments")
+            else:
+                args = getattr(call, "args", None)
+            if args is not None:
+                payloads.append(args)
+        payloads.append(_raw_model_content(raw_msg))
+        result = _parse_sampler_payloads(payloads, FunctionOutput)
 
         token_usage_update = {}
         if hasattr(raw_msg, "usage_metadata"):

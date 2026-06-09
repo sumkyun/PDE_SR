@@ -19,6 +19,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LEGACY_PATHS = [
+    Path("data/benchmarks/strict_v1"),
     Path("data/benchmarks/wave"),
     Path("data/json"),
     Path("data/2D"),
@@ -105,9 +106,11 @@ def verify_strict_root(
     *,
     equation: str,
     min_accepted: int,
+    strict_version: str = "strict_v1",
     min_effect_rel_id: float = 0.30,
     min_effect_rel_ood: float = 0.30,
-    min_effect_rel_late_ood: float = 0.25,
+    min_effect_rel_late_ood: float | None = None,
+    min_effect_final_rel_ood: float | None = None,
     require_preprocess: bool = True,
 ) -> dict[str, Any]:
     """Validate one generated strict corpus root and return a compact report."""
@@ -118,6 +121,9 @@ def verify_strict_root(
     summary = _read_json(summary_path)
     if summary.get("equation_kind") not in {equation, None}:
         raise AssertionError(f"summary equation_kind mismatch: {summary.get('equation_kind')!r} != {equation!r}")
+    reported_version = summary.get("strict_version")
+    if reported_version is not None and str(reported_version) != strict_version:
+        raise AssertionError(f"summary strict_version mismatch: {reported_version!r} != {strict_version!r}")
 
     accepted_count = int(summary.get("accepted_count", 0))
     records = _records_from_summary(summary)
@@ -135,11 +141,21 @@ def verify_strict_root(
         name = _record_name(meta, len(metadata_by_name) + 1)
         metadata_by_name[name] = meta
 
+    late_threshold = (
+        0.30
+        if min_effect_rel_late_ood is None and strict_version == "strict_v2" and equation == "heat"
+        else (0.25 if min_effect_rel_late_ood is None else float(min_effect_rel_late_ood))
+    )
+    final_threshold = min_effect_final_rel_ood
+    if final_threshold is None and strict_version == "strict_v2" and equation == "heat":
+        final_threshold = 0.30
     thresholds = {
         "effect_rel_id": min_effect_rel_id,
         "effect_rel_ood": min_effect_rel_ood,
-        "effect_rel_late_ood": min_effect_rel_late_ood,
+        "effect_rel_late_ood": late_threshold,
     }
+    if final_threshold is not None:
+        thresholds["effect_final_rel_ood"] = float(final_threshold)
     for idx, meta in enumerate(metadata_by_name.values(), start=1):
         name = _record_name(meta, idx)
         generation = _generation_meta(meta)
@@ -206,6 +222,8 @@ def _run_generation(args: argparse.Namespace, equation: str, data_root: Path, pr
         "gen_data/generate_strict_benchmarks.py",
         "--equation",
         equation,
+        "--strict-version",
+        args.strict_version,
         "--data-root",
         str(data_root),
         "--prefix",
@@ -220,9 +238,11 @@ def _run_generation(args: argparse.Namespace, equation: str, data_root: Path, pr
         str(args.min_effect_rel_id),
         "--min-effect-rel-ood",
         str(args.min_effect_rel_ood),
-        "--min-effect-rel-late-ood",
-        str(args.min_effect_rel_late_ood),
     ]
+    if args.min_effect_rel_late_ood is not None:
+        cmd += ["--min-effect-rel-late-ood", str(args.min_effect_rel_late_ood)]
+    if args.min_effect_final_rel_ood is not None:
+        cmd += ["--min-effect-final-rel-ood", str(args.min_effect_final_rel_ood)]
     if args.candidate_json:
         cmd += ["--candidate-json", str(args.candidate_json)]
     if args.preprocess:
@@ -237,13 +257,15 @@ def _run_generation(args: argparse.Namespace, equation: str, data_root: Path, pr
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Run/verify strict heat+wave smoke generation without LLMs")
     ap.add_argument("--smoke-root", type=Path, default=Path("data/benchmarks/strict_v1_smoke"))
+    ap.add_argument("--strict-version", default="strict_v1")
     ap.add_argument("--candidate-json", type=Path, default=None)
     ap.add_argument("--target-count", type=int, default=2)
     ap.add_argument("--candidate-count", type=int, default=20)
     ap.add_argument("--f-scale-schedule", default="1,2,4,8")
     ap.add_argument("--min-effect-rel-id", type=float, default=0.30)
     ap.add_argument("--min-effect-rel-ood", type=float, default=0.30)
-    ap.add_argument("--min-effect-rel-late-ood", type=float, default=0.25)
+    ap.add_argument("--min-effect-rel-late-ood", type=float, default=None)
+    ap.add_argument("--min-effect-final-rel-ood", type=float, default=None)
     ap.add_argument("--preprocess", action="store_true", default=True)
     ap.add_argument("--no-preprocess", action="store_false", dest="preprocess")
     ap.add_argument("--verify-only", action="store_true")
@@ -276,9 +298,11 @@ def main() -> None:
                 root,
                 equation=equation,
                 min_accepted=args.target_count,
+                strict_version=args.strict_version,
                 min_effect_rel_id=args.min_effect_rel_id,
                 min_effect_rel_ood=args.min_effect_rel_ood,
                 min_effect_rel_late_ood=args.min_effect_rel_late_ood,
+                min_effect_final_rel_ood=args.min_effect_final_rel_ood,
                 require_preprocess=args.preprocess,
             )
         )

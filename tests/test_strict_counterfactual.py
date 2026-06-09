@@ -10,9 +10,11 @@ from gen_data.strict_counterfactual import (
     counterfactual_metrics,
     effect_rel,
     effect_rel_late_ood,
+    evaluate_effect_gates,
     parse_scale_schedule,
     scale_forcing_values,
     scaled_expression,
+    strict_gate_policy,
 )
 
 
@@ -73,6 +75,55 @@ class StrictCounterfactualTests(unittest.TestCase):
         accepted, attempts = choose_smallest_passing_scale([1.0, 2.0, 4.0, 8.0], assess)
         self.assertEqual(accepted["f_scale"], 4.0)
         self.assertEqual([a["f_scale"] for a in attempts], [1.0, 2.0, 4.0])
+
+    def test_heat_strict_v2_policy_gates_late_and_final_ood(self):
+        policy = strict_gate_policy(equation_kind="heat", strict_version="strict_v2")
+        self.assertEqual(policy.thresholds.min_effect_rel_late_ood, 0.30)
+        self.assertEqual(policy.thresholds.min_effect_final_rel_ood, 0.30)
+        ok, reason = assess_effect_gates(
+            {
+                "effect_rel_id": 0.50,
+                "effect_rel_ood": 0.50,
+                "effect_rel_late_ood": 0.50,
+                "effect_final_rel_ood": 0.10,
+            },
+            policy.thresholds,
+        )
+        self.assertFalse(ok)
+        self.assertEqual(reason, "weak_effect_final_ood")
+
+    def test_wave_strict_v2_policy_does_not_require_final_ood_by_default(self):
+        policy = strict_gate_policy(equation_kind="wave", strict_version="strict_v2")
+        self.assertEqual(policy.thresholds.min_effect_rel_late_ood, 0.25)
+        self.assertIsNone(policy.thresholds.min_effect_final_rel_ood)
+        ok, reason = assess_effect_gates(
+            {
+                "effect_rel_id": 0.50,
+                "effect_rel_ood": 0.50,
+                "effect_rel_late_ood": 0.50,
+                "effect_final_rel_ood": 0.0,
+            },
+            policy.thresholds,
+        )
+        self.assertTrue(ok)
+        self.assertEqual(reason, "accepted")
+
+    def test_evaluate_effect_gates_optional_final_gate(self):
+        forced_id = np.ones((2, 2))
+        zero_id = np.zeros((2, 2))
+        forced_ood = np.vstack([np.ones((2, 2)), np.zeros((1, 2))])
+        zero_ood = np.zeros_like(forced_ood)
+        loose = evaluate_effect_gates(forced_id, zero_id, forced_ood, zero_ood)
+        self.assertTrue(loose.accepted)
+        strict = evaluate_effect_gates(
+            forced_id,
+            zero_id,
+            forced_ood,
+            zero_ood,
+            min_effect_final_rel_ood=0.30,
+        )
+        self.assertFalse(strict.accepted)
+        self.assertEqual(strict.reason, "effect_final_rel_ood_too_small")
 
 
 if __name__ == "__main__":

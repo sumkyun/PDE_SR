@@ -24,6 +24,56 @@ class EffectThresholds:
     min_effect_rel_id: float = 0.30
     min_effect_rel_ood: float = 0.30
     min_effect_rel_late_ood: float = 0.25
+    min_effect_final_rel_ood: float | None = None
+
+    def gate_items(self) -> tuple[tuple[str, float, str], ...]:
+        """Return enabled metric gates in deterministic evaluation order."""
+
+        items: list[tuple[str, float, str]] = [
+            ("effect_rel_id", self.min_effect_rel_id, "weak_effect_id"),
+            ("effect_rel_ood", self.min_effect_rel_ood, "weak_effect_ood"),
+            ("effect_rel_late_ood", self.min_effect_rel_late_ood, "weak_effect_late_ood"),
+        ]
+        if self.min_effect_final_rel_ood is not None:
+            items.append(
+                (
+                    "effect_final_rel_ood",
+                    float(self.min_effect_final_rel_ood),
+                    "weak_effect_final_ood",
+                )
+            )
+        return tuple(items)
+
+    def to_dict(self) -> dict[str, float | None]:
+        return {
+            "effect_rel_id": float(self.min_effect_rel_id),
+            "effect_rel_ood": float(self.min_effect_rel_ood),
+            "effect_rel_late_ood": float(self.min_effect_rel_late_ood),
+            "effect_final_rel_ood": (
+                None
+                if self.min_effect_final_rel_ood is None
+                else float(self.min_effect_final_rel_ood)
+            ),
+        }
+
+
+@dataclass(frozen=True)
+class StrictGatePolicy:
+    """Family/version-scoped strict effect gate policy."""
+
+    name: str
+    strict_version: str
+    equation_kind: str
+    thresholds: EffectThresholds
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "name": self.name,
+            "strict_version": self.strict_version,
+            "equation_kind": self.equation_kind,
+            "thresholds": self.thresholds.to_dict(),
+            "enabled_effect_gates": [key for key, _, _ in self.thresholds.gate_items()],
+        }
 
 
 @dataclass(frozen=True)
@@ -165,12 +215,7 @@ def assess_effect_gates(
 ) -> tuple[bool, str]:
     """Apply strict effect gates in deterministic order."""
 
-    required = (
-        ("effect_rel_id", thresholds.min_effect_rel_id, "weak_effect_id"),
-        ("effect_rel_ood", thresholds.min_effect_rel_ood, "weak_effect_ood"),
-        ("effect_rel_late_ood", thresholds.min_effect_rel_late_ood, "weak_effect_late_ood"),
-    )
-    for key, threshold, reason in required:
+    for key, threshold, reason in thresholds.gate_items():
         value = metrics.get(key)
         if not _finite_number(value):
             return False, f"nonfinite_{key}"
@@ -188,6 +233,7 @@ def evaluate_effect_gates(
     min_effect_rel_id: float = 0.30,
     min_effect_rel_ood: float = 0.30,
     min_effect_rel_late_ood: float = 0.25,
+    min_effect_final_rel_ood: float | None = None,
 ) -> EffectGateResult:
     """Evaluate strict counterfactual gates for already-split ID/OOD arrays.
 
@@ -209,11 +255,13 @@ def evaluate_effect_gates(
         "effect_corr_id": effect_corr(forced_id, zero_id),
         "effect_corr_ood": effect_corr(forced_ood, zero_ood),
     }
-    checks = (
+    checks: list[tuple[str, float]] = [
         ("effect_rel_id", min_effect_rel_id),
         ("effect_rel_ood", min_effect_rel_ood),
         ("effect_rel_late_ood", min_effect_rel_late_ood),
-    )
+    ]
+    if min_effect_final_rel_ood is not None:
+        checks.append(("effect_final_rel_ood", float(min_effect_final_rel_ood)))
     for key, threshold in checks:
         value = metrics[key]
         if not _finite_number(value):
@@ -221,6 +269,53 @@ def evaluate_effect_gates(
         if float(value) < float(threshold):
             return EffectGateResult(False, f"{key}_too_small", metrics)
     return EffectGateResult(True, "accepted", metrics)
+
+
+def strict_gate_policy(
+    *,
+    equation_kind: str,
+    strict_version: str,
+    min_effect_rel_id: float = 0.30,
+    min_effect_rel_ood: float = 0.30,
+    min_effect_rel_late_ood: float | None = None,
+    min_effect_final_rel_ood: float | None = None,
+) -> StrictGatePolicy:
+    """Resolve the immutable gate policy for one strict corpus family/version.
+
+    ``strict_v2`` intentionally tightens heat late-time behavior by requiring
+    both late-OOD and final-OOD counterfactual separation.  Wave keeps the v1
+    late-OOD default unless a caller explicitly supplies a different threshold.
+    """
+
+    equation = equation_kind.lower()
+    version = strict_version.lower()
+    if equation not in {"heat", "wave"}:
+        raise ValueError(f"unsupported equation_kind for strict gates: {equation_kind!r}")
+
+    late = 0.25 if min_effect_rel_late_ood is None else float(min_effect_rel_late_ood)
+    final = min_effect_final_rel_ood
+    name = f"{version}_{equation}_effect"
+    if version == "strict_v2" and equation == "heat":
+        if min_effect_rel_late_ood is None:
+            late = 0.30
+        if final is None:
+            final = 0.30
+        name = "strict_v2_heat_late_final_effect"
+    elif version == "strict_v2" and equation == "wave":
+        name = "strict_v2_wave_late_effect"
+
+    thresholds = EffectThresholds(
+        min_effect_rel_id=float(min_effect_rel_id),
+        min_effect_rel_ood=float(min_effect_rel_ood),
+        min_effect_rel_late_ood=float(late),
+        min_effect_final_rel_ood=None if final is None else float(final),
+    )
+    return StrictGatePolicy(
+        name=name,
+        strict_version=version,
+        equation_kind=equation,
+        thresholds=thresholds,
+    )
 
 
 def parse_scale_schedule(text: str | Iterable[float]) -> list[float]:

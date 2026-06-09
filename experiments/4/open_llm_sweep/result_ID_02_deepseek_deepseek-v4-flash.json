@@ -1,7 +1,7 @@
 {
   "problem": "ID_02",
   "model": "deepseek/deepseek-v4-flash",
-  "report_path": "/home/sum/Document/PDESR/logs/ID_02/deepseek_deepseek-v4-flash/desc_de_20260604_133230/report/final_report.json",
+  "report_path": "/home/sum/Document/PDESR/logs/ID_02/deepseek_deepseek-v4-flash/desc_de_20260604_134758/report/final_report.json",
   "ran_ok": true,
   "f_code": "def x0_t(x0, x1, params):\n    import numpy as np\n    return (params[0]*(np.sin(np.pi*x0))) + (params[1]*(np.cos(np.pi*x0))) + (params[2]*(np.sin(2*np.pi*x0))) + (params[3]*(np.cos(2*np.pi*x0))) + (params[4]*(np.sin(3*np.pi*x0))) + (params[5]*(np.cos(3*np.pi*x0))) + (params[6]*(np.sin(4*np.pi*x0))) + (params[7]*(np.cos(4*np.pi*x0)))",
   "f_params": [
@@ -47,5 +47,5 @@
       "nmse_final_t": 0.030228841133210078
     }
   },
-  "elapsed_sec": 84.40192461013794
+  "elapsed_sec": 1352.8759212493896
 }

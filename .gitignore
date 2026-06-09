@@ -8,6 +8,15 @@ __pycache__/
 
 # Experiment outputs
 logs/
+experiments/strict_v2_llm_method_validation/outputs/
+
+# Generated benchmark corpora and legacy export mirrors
+# Keep these locally for reproducibility, but do not add large generated datasets
+# to normal source-control diffs unless a dataset-release commit is intentional.
+data/benchmarks/
+data/2D/WBENCH_*.csv
+data/json/WBENCH_*.json
+data/sr/WBENCH_*/
 
 # Backups
 *.bak

@@ -32,6 +32,7 @@ DEFAULT_EFFECT_THRESHOLDS = {
 }
 
 PROTECTED_CORPUS_PATHS = (
+    "data/benchmarks/strict_v1",
     "data/benchmarks/wave",
     "data/json",
     "data/2D",
@@ -110,7 +111,23 @@ def load_accepted_records(root: Path) -> tuple[Path, list[dict[str, Any]]]:
     return path, records
 
 
-def verify_summary(root: Path, family: str, accepted_count: int) -> list[str]:
+def _close_enough(a: object, b: float) -> bool:
+    try:
+        return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-12)
+    except (TypeError, ValueError):
+        return False
+
+
+def verify_summary(
+    root: Path,
+    family: str,
+    accepted_count: int,
+    *,
+    strict_version: str,
+    thresholds: dict[str, float],
+    expected_target_count: int | None,
+    min_candidate_budget: int | None,
+) -> list[str]:
     summary_path = find_first(root, SUMMARY_NAMES)
     if summary_path is None:
         raise VerificationError(f"{root}: missing summary.json")
@@ -137,6 +154,50 @@ def verify_summary(root: Path, family: str, accepted_count: int) -> list[str]:
             raise VerificationError(
                 f"{summary_path}: effect_gate_verified is present but not true"
             )
+    reported_version = summary.get("strict_version") or summary.get("version")
+    if reported_version is not None and str(reported_version) != strict_version:
+        raise VerificationError(
+            f"{summary_path}: strict_version={reported_version!r} does not match {strict_version!r}"
+        )
+    if expected_target_count is not None:
+        target_count = summary.get("target_count")
+        if target_count is None or int(target_count) != int(expected_target_count):
+            raise VerificationError(
+                f"{summary_path}: target_count={target_count!r} does not match expected "
+                f"{expected_target_count}"
+            )
+    if min_candidate_budget is not None:
+        candidate_budget = summary.get("candidate_budget")
+        if candidate_budget is None:
+            config = summary.get("config") if isinstance(summary.get("config"), dict) else {}
+            candidate_budget = config.get("candidate_count")
+        if candidate_budget is None or int(candidate_budget) < int(min_candidate_budget):
+            raise VerificationError(
+                f"{summary_path}: candidate_budget={candidate_budget!r} below {min_candidate_budget}"
+            )
+    if strict_version == "strict_v2":
+        policy = summary.get("strict_gate_policy")
+        if not isinstance(policy, dict):
+            raise VerificationError(f"{summary_path}: strict_v2 summary missing strict_gate_policy")
+        policy_family = str(policy.get("equation_kind") or "").lower()
+        if policy_family and policy_family != family:
+            raise VerificationError(
+                f"{summary_path}: strict_gate_policy family {policy_family!r} != {family!r}"
+            )
+        policy_thresholds = policy.get("thresholds")
+        if not isinstance(policy_thresholds, dict):
+            raise VerificationError(f"{summary_path}: strict_gate_policy missing thresholds object")
+        for key, threshold in thresholds.items():
+            if not _close_enough(policy_thresholds.get(key), threshold):
+                raise VerificationError(
+                    f"{summary_path}: policy threshold {key}={policy_thresholds.get(key)!r} "
+                    f"does not match {threshold}"
+                )
+        candidate_meta = summary.get("candidate_metadata")
+        if not isinstance(candidate_meta, dict):
+            raise VerificationError(f"{summary_path}: strict_v2 summary missing candidate_metadata")
+        if candidate_meta.get("llm_reruns") not in {False, 0}:
+            raise VerificationError(f"{summary_path}: strict_v2 candidate metadata must record llm_reruns=false")
     if not any(field in summary for field in ("no_overwrite_root", "version", "data_root")):
         raise VerificationError(
             f"{summary_path}: missing no-overwrite/version evidence field; "
@@ -146,7 +207,15 @@ def verify_summary(root: Path, family: str, accepted_count: int) -> list[str]:
     return [f"summary={summary_path}", f"summary_evidence_fields={present_fields}"]
 
 
-def verify_records(root: Path, family: str, thresholds: dict[str, float]) -> list[str]:
+def verify_records(
+    root: Path,
+    family: str,
+    thresholds: dict[str, float],
+    *,
+    strict_version: str,
+    expected_target_count: int | None,
+    min_candidate_budget: int | None,
+) -> list[str]:
     accepted_path, records = load_accepted_records(root)
     failures: list[str] = []
     scale_values: list[float] = []
@@ -172,7 +241,15 @@ def verify_records(root: Path, family: str, thresholds: dict[str, float]) -> lis
             f"{accepted_path}: record verification failed:\n  {failure_text}"
         )
 
-    notes = verify_summary(root, family, len(records))
+    notes = verify_summary(
+        root,
+        family,
+        len(records),
+        strict_version=strict_version,
+        thresholds=thresholds,
+        expected_target_count=expected_target_count,
+        min_candidate_budget=min_candidate_budget,
+    )
     notes.extend(
         [
             f"accepted_file={accepted_path}",
@@ -219,12 +296,21 @@ def verify_git_unchanged(
     return [f"{label}=clean"]
 
 
-def parse_thresholds(args: argparse.Namespace) -> dict[str, float]:
-    return {
+def parse_thresholds(args: argparse.Namespace, family: str) -> dict[str, float]:
+    late = args.min_effect_rel_late_ood
+    if late is None:
+        late = 0.30 if args.strict_version == "strict_v2" and family == "heat" else 0.25
+    final = args.min_effect_final_rel_ood
+    if final is None and args.strict_version == "strict_v2" and family == "heat":
+        final = 0.30
+    thresholds = {
         "effect_rel_id": args.min_effect_rel_id,
         "effect_rel_ood": args.min_effect_rel_ood,
-        "effect_rel_late_ood": args.min_effect_rel_late_ood,
+        "effect_rel_late_ood": late,
     }
+    if final is not None:
+        thresholds["effect_final_rel_ood"] = float(final)
+    return thresholds
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -235,6 +321,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path("data/benchmarks/strict_v1"),
         help="Strict benchmark root containing heat/ and/or wave/ subdirectories.",
     )
+    parser.add_argument("--strict-version", default="strict_v1")
     parser.add_argument(
         "--family",
         choices=("heat", "wave"),
@@ -257,7 +344,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--min-effect-rel-late-ood",
         type=float,
-        default=DEFAULT_EFFECT_THRESHOLDS["effect_rel_late_ood"],
+        default=None,
+    )
+    parser.add_argument("--min-effect-final-rel-ood", type=float, default=None)
+    parser.add_argument(
+        "--expected-target-count",
+        type=int,
+        default=None,
+        help="Require summary target_count to equal this value; accepted underfill is still allowed.",
+    )
+    parser.add_argument(
+        "--min-candidate-budget",
+        type=int,
+        default=None,
+        help="Require summary candidate_budget/config candidate_count to be at least this value.",
     )
     parser.add_argument(
         "--before-status",
@@ -291,7 +391,6 @@ def existing_families(root: Path, requested: list[str] | None) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    thresholds = parse_thresholds(args)
     notes: list[str] = []
 
     if not args.root.exists():
@@ -301,7 +400,15 @@ def main(argv: list[str] | None = None) -> int:
         family_root = args.root / family
         if not family_root.exists():
             raise VerificationError(f"missing strict family root: {family_root}")
-        family_notes = verify_records(family_root, family, thresholds)
+        thresholds = parse_thresholds(args, family)
+        family_notes = verify_records(
+            family_root,
+            family,
+            thresholds,
+            strict_version=args.strict_version,
+            expected_target_count=args.expected_target_count,
+            min_candidate_budget=args.min_candidate_budget,
+        )
         notes.append(f"PASS family={family}")
         notes.extend(f"  {note}" for note in family_notes)
 

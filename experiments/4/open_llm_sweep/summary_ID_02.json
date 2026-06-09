@@ -1,140 +1,38 @@
 {
   "problem": "ID_02",
   "models": [
-    "openai/gpt-4o-mini",
-    "deepseek/deepseek-v4-flash",
-    "z-ai/glm-4.7-flash",
-    "qwen/qwen3-8b",
-    "meta-llama/llama-3.1-8b-instruct"
+    "z-ai/glm-4.7-flash"
   ],
-  "evolution_num": 4,
+  "evolution_num": 50,
   "num_equations": 3,
   "results": [
     {
       "problem": "ID_02",
-      "model": "openai/gpt-4o-mini",
-      "report_path": "/home/sum/Document/PDESR/logs/ID_02/openai_gpt-4o-mini/desc_de_20260604_133149/report/final_report.json",
-      "ran_ok": true,
-      "f_code": "def x0_t(x0, x1, params):\n    import numpy as np\n    return (params[0]*(np.sin(np.pi*x0))) + (params[1]*(np.sin(2*np.pi*x0))) + (params[2]*(np.cos(np.pi*x0))) + (params[3]*(np.cos(2*np.pi*x0)))",
-      "f_params": [
-        0.30974132315806646,
-        -1.8481454168098563,
-        3.7757070336483456,
-        -0.9239841317164517
-      ],
-      "g": 1.3879465446795352,
-      "gt_g": 1.43526,
-      "recovered_coeffs": [
-        0.30974132315806835,
-        3.7757070336483465,
-        -1.848145416809861,
-        -0.9239841317164532,
-        1.8480710031643707e-15,
-        -1.7628532026258604e-15,
-        1.5649007147986939e-15,
-        -9.992007221626409e-16
-      ],
-      "gt_coeffs": [
-        0.6000000000000022,
-        1.4000000000000041,
-        1.399999999999996,
-        -0.19999999999999662,
-        -0.9000000000000019,
-        2.4999999999999996,
-        -1.2000000000000017,
-        -0.6999999999999974
-      ],
-      "coeff_rmse": 1.7955791433729802,
-      "dataset_nmse": {
-        "in_dist": {
-          "nmse_ood": 3.220719779218076e-05,
-          "nmse_final_t": 8.81645239220145e-05
-        },
-        "ood": {
-          "nmse_ood": 0.00308070009565126,
-          "nmse_final_t": 0.08148914026281559
-        }
-      },
-      "elapsed_sec": 41.27053952217102
-    },
-    {
-      "problem": "ID_02",
-      "model": "deepseek/deepseek-v4-flash",
-      "report_path": "/home/sum/Document/PDESR/logs/ID_02/deepseek_deepseek-v4-flash/desc_de_20260604_133230/report/final_report.json",
-      "ran_ok": true,
-      "f_code": "def x0_t(x0, x1, params):\n    import numpy as np\n    return (params[0]*(np.sin(np.pi*x0))) + (params[1]*(np.cos(np.pi*x0))) + (params[2]*(np.sin(2*np.pi*x0))) + (params[3]*(np.cos(2*np.pi*x0))) + (params[4]*(np.sin(3*np.pi*x0))) + (params[5]*(np.cos(3*np.pi*x0))) + (params[6]*(np.sin(4*np.pi*x0))) + (params[7]*(np.cos(4*np.pi*x0)))",
-      "f_params": [
-        0.4940337457498349,
-        1.427553282641415,
-        1.395097629277037,
-        -0.36843806488180464,
-        -0.6263904113007724,
-        2.4544591292351936,
-        -1.1854241509727514,
-        -0.6065230110036199
-      ],
-      "g": 1.3879465446795352,
-      "gt_g": 1.43526,
-      "recovered_coeffs": [
-        0.49403374574983805,
-        1.4275532826414121,
-        1.3950976292770403,
-        -0.368438064881804,
-        -0.6263904113007739,
-        2.4544591292351967,
-        -1.185424150972753,
-        -0.606523011003623
-      ],
-      "gt_coeffs": [
-        0.6000000000000022,
-        1.4000000000000041,
-        1.399999999999996,
-        -0.19999999999999662,
-        -0.9000000000000019,
-        2.4999999999999996,
-        -1.2000000000000017,
-        -0.6999999999999974
-      ],
-      "coeff_rmse": 0.12563340825036926,
-      "dataset_nmse": {
-        "in_dist": {
-          "nmse_ood": 2.7657157922696516e-05,
-          "nmse_final_t": 8.136252078389108e-05
-        },
-        "ood": {
-          "nmse_ood": 0.0015140245856847063,
-          "nmse_final_t": 0.030228841133210078
-        }
-      },
-      "elapsed_sec": 84.40192461013794
-    },
-    {
-      "problem": "ID_02",
       "model": "z-ai/glm-4.7-flash",
-      "report_path": "/home/sum/Document/PDESR/logs/ID_02/z-ai_glm-4.7-flash/desc_de_20260604_133354/report/final_report.json",
+      "report_path": "/home/sum/Document/PDESR/logs/ID_02/z-ai_glm-4.7-flash/desc_de_20260604_142340/report/final_report.json",
       "ran_ok": true,
-      "f_code": "def x0_t(x0, x1, params):\n    import numpy as np\n    return (params[0]*(np.sin(np.pi*x0))) + (params[1]*(np.cos(np.pi*x0))) + (params[2]*(np.sin(2*np.pi*x0))) + (params[3]*(np.cos(2*np.pi*x0))) + (params[4]*(np.sin(3*np.pi*x0))) + (params[5]*(np.cos(3*np.pi*x0))) + (params[6]*(np.sin(4*np.pi*x0))) + (params[7]*(np.cos(4*np.pi*x0)))",
+      "f_code": "def x0_t(x0, x1, params):\n    import numpy as np\n    return (params[0]*(np.sin(2*np.pi*x0))) + (params[1]*(np.cos(2*np.pi*x0))) + (params[2]*(np.sin(3*np.pi*x0))) + (params[3]*(np.cos(3*np.pi*x0))) + (params[4]*(np.sin(4*np.pi*x0))) + (params[5]*(np.cos(4*np.pi*x0))) + (params[6]*(np.sin(5*np.pi*x0))) + (params[7]*(np.cos(5*np.pi*x0)))",
       "f_params": [
-        0.4940337457498349,
-        1.427553282641415,
-        1.395097629277037,
-        -0.36843806488180464,
-        -0.6263904113007724,
-        2.4544591292351936,
-        -1.1854241509727514,
-        -0.6065230110036199
+        3.392856866552339,
+        -1.7623713789545419,
+        1.085915859844593,
+        4.047336649190462,
+        -1.977372158148655,
+        0.5800544980346292,
+        -0.4213336003968225,
+        -0.20800291897192186
       ],
       "g": 1.3879465446795352,
       "gt_g": 1.43526,
       "recovered_coeffs": [
-        0.49403374574983805,
-        1.4275532826414121,
-        1.3950976292770403,
-        -0.368438064881804,
-        -0.6263904113007739,
-        2.4544591292351967,
-        -1.185424150972753,
-        -0.606523011003623
+        0.43279032341368473,
+        1.3703968579468633,
+        1.4657162313829972,
+        -0.5199501777179589,
+        -0.4708318400797475,
+        2.4978633726153174,
+        -1.19760298099048,
+        -0.5335188104419845
       ],
       "gt_coeffs": [
         0.6000000000000022,
@@ -146,115 +44,18 @@
         -1.2000000000000017,
         -0.6999999999999974
       ],
-      "coeff_rmse": 0.12563340825036926,
+      "coeff_rmse": 0.20839678743180048,
       "dataset_nmse": {
         "in_dist": {
-          "nmse_ood": 2.7657157922696516e-05,
-          "nmse_final_t": 8.136252078389108e-05
+          "nmse_ood": 2.7591445039708628e-05,
+          "nmse_final_t": 8.336285581818497e-05
         },
         "ood": {
-          "nmse_ood": 0.0015140245856847063,
-          "nmse_final_t": 0.030228841133210078
+          "nmse_ood": 0.0010974054031430494,
+          "nmse_final_t": 0.01702220290456157
         }
       },
-      "elapsed_sec": 177.62949752807617
-    },
-    {
-      "problem": "ID_02",
-      "model": "qwen/qwen3-8b",
-      "report_path": "/home/sum/Document/PDESR/logs/ID_02/qwen_qwen3-8b/desc_de_20260604_133652/report/final_report.json",
-      "ran_ok": true,
-      "f_code": "def x0_t(x0, x1, params):\n    import numpy as np\n    return (params[0]*(np.sin(np.pi*x0))) + (params[1]*(np.cos(np.pi*x0))) + (params[2]*(np.sin(2*np.pi*x0))) + (params[3]*(np.cos(2*np.pi*x0)))",
-      "f_params": [
-        0.30974132038112884,
-        3.7757070226178215,
-        -1.8481454065053562,
-        -0.9239841341544649
-      ],
-      "g": 1.3879465446795352,
-      "gt_g": 1.43526,
-      "recovered_coeffs": [
-        0.30974132038113034,
-        3.7757070226178175,
-        -1.8481454065053535,
-        -0.9239841341544675,
-        2.958294027657181e-15,
-        3.2609059785733095e-15,
-        1.0773299589398848e-16,
-        -1.3322676295501878e-15
-      ],
-      "gt_coeffs": [
-        0.6000000000000022,
-        1.4000000000000041,
-        1.399999999999996,
-        -0.19999999999999662,
-        -0.9000000000000019,
-        2.4999999999999996,
-        -1.2000000000000017,
-        -0.6999999999999974
-      ],
-      "coeff_rmse": 1.7955791393976095,
-      "dataset_nmse": {
-        "in_dist": {
-          "nmse_ood": 3.220719767602249e-05,
-          "nmse_final_t": 8.816452354153882e-05
-        },
-        "ood": {
-          "nmse_ood": 0.003080699780825141,
-          "nmse_final_t": 0.08148913042001275
-        }
-      },
-      "elapsed_sec": 77.55077743530273
-    },
-    {
-      "problem": "ID_02",
-      "model": "meta-llama/llama-3.1-8b-instruct",
-      "report_path": "/home/sum/Document/PDESR/logs/ID_02/meta-llama_llama-3.1-8b-instruct/desc_de_20260604_133810/report/final_report.json",
-      "ran_ok": true,
-      "f_code": "def x0_t(x0, x1, params):\n    import numpy as np\n    return (params[0]*(np.sin(2*np.pi*x0))) + (params[1]*(np.cos(3*np.pi*x0))) + (params[2]*(np.sin(4*np.pi*x0))) + (params[3]*(np.cos(2*np.pi*x0))) + (params[4]*(np.sin(3*np.pi*x0))) + (params[5]*(np.cos(np.pi*x0))) + (params[6]*(np.sin(np.pi*x0)))",
-      "f_params": [
-        1.3950982011576376,
-        2.4544595144723704,
-        -1.1854242792751595,
-        -1.3786470620281839,
-        0.47618955722817763,
-        1.4275528407467484,
-        0.11672875833687875
-      ],
-      "g": 1.3879465446795352,
-      "gt_g": 1.43526,
-      "recovered_coeffs": [
-        0.11672875833688022,
-        1.4275528407467428,
-        1.3950982011576403,
-        -1.3786470620281863,
-        0.4761895572281805,
-        2.4544595144723726,
-        -1.18542427927516,
-        -9.992007221626409e-16
-      ],
-      "gt_coeffs": [
-        0.6000000000000022,
-        1.4000000000000041,
-        1.399999999999996,
-        -0.19999999999999662,
-        -0.9000000000000019,
-        2.4999999999999996,
-        -1.2000000000000017,
-        -0.6999999999999974
-      ],
-      "coeff_rmse": 0.7079660356782698,
-      "dataset_nmse": {
-        "in_dist": {
-          "nmse_ood": 2.88269058531401e-05,
-          "nmse_final_t": 9.247443270358989e-05
-        },
-        "ood": {
-          "nmse_ood": 0.0011319003748986544,
-          "nmse_final_t": 0.01786769104215108
-        }
-      },
-      "elapsed_sec": 44.864885568618774
+      "elapsed_sec": 2987.853616952896
     }
   ]
 }

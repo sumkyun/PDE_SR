@@ -1,0 +1,60 @@
+# strict_v2 LLM method-validation
+
+This experiment package evaluates forcing-shape recovery on the versioned
+`data/benchmarks/strict_v2/{heat,wave}` corpus only.
+
+## Current answer
+
+The clean/non-leaky evidence is still limited to the 8-problem Gemini pilot.
+On that pilot, iterative SR recovered the forcing shape reasonably on 6/8
+problems but failed on two localized wave forcings. The leaky `shape_v2` runs
+are useful only as generator-prior/oracle-guided ablations; do **not** cite them
+as clean blind benchmark performance.
+
+Primary documents:
+
+- `RESULT_REPORT.md` — clean-first experiment summary and run registry
+- `FORCING_FAILURE_CHARACTERISTICS.md` — characteristics of forcing terms that
+  the clean run failed to recover
+- top-level symlink: `../strict_v2_llm_method_validation_report.md`
+
+## Constraints encoded in the runners
+
+- model must be exactly `google/gemini-2.5-flash-lite`
+- data root must be `data/benchmarks/strict_v2`
+- no legacy `data/json`, `data/2D`, or `data/sr` reads are used by the adapter
+- outputs go under fresh no-overwrite run dirs in `outputs/`
+- fallback/parse/credential/validation failures are not counted as LLM success
+- comparison metrics evaluate recovered `f_hat(x)` against true `f(x)` on a dense grid
+
+## Run registry
+
+| class | run | clean? | purpose |
+|---|---|---:|---|
+| clean pilot | `outputs/pilot_strict_v2_llm_eight_20260608T055558Z/` | yes | 8-problem Gemini weak-form + iterative SR pilot |
+| clean comparison | `outputs/strict_v2_compare_eight_shape_v2_20260608T064234Z/comparison/` | partially | compare clean `base_iter8` with weak/zero baselines; also contains leaky `shape_v2_eight` row |
+| leaky ablation | `outputs/strict_v2_shape_v2_eight_20260608T063824Z/` | no | 8-problem high-budget generator-prior prompt ablation |
+| leaky ablation | `outputs/strict_v2_shape_v2_hard_20260608T063448Z/` | no | re-run two hard wave failures with generator-prior prompt |
+| leaky ablation | `outputs/strict_v2_shape_v2_all_screen3_20260608T064356Z/` | no | all-200 low-budget generator-prior screening |
+| leaky comparison | `outputs/strict_v2_compare_all_shape_v2_screen3_fixed_20260608T073835Z/comparison/` | no | all-200 comparison of leaky `shape_v2` against zero/weak baselines |
+
+## Repro commands
+
+Clean 8-problem pilot summary already exists under the output directory above.
+To run a future clean all-200 experiment, keep the prompt generic: do not include
+benchmark generator family names, center lists, or other strict_v2 priors.
+
+```bash
+/home/sum/miniconda3/bin/conda run -n pdesr python experiments/strict_v2_llm_method_validation/iterative_sr_pilot.py \
+  --run-id strict_v2_clean_all_YYYYMMDDTHHMMSSZ \
+  --root data/benchmarks/strict_v2 \
+  --model google/gemini-2.5-flash-lite \
+  --phase all \
+  --prompt-variant base \
+  --evolution-num 3 \
+  --num-equations 3 \
+  --max-params 12
+```
+
+To reproduce the existing leaky all-200 ablation, use the command recorded in
+`RESULT_REPORT.md`, but label it as leaky/oracle-guided.

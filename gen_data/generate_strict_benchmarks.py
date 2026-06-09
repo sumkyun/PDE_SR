@@ -23,7 +23,7 @@ import sys
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 import numpy as np
 
@@ -40,7 +40,7 @@ from gen_data.generate_wave_benchmark import (  # noqa: E402
 from gen_data.strict_heat_adapter import HeatSolveTrace  # noqa: E402
 from gen_data.strict_heat_adapter import solve_heat_trace as solve_heat_trace_adapter  # noqa: E402
 from gen_data.strict_counterfactual import (  # noqa: E402
-    EffectThresholds,
+    StrictGatePolicy,
     assess_effect_gates,
     choose_smallest_passing_scale,
     counterfactual_metrics,
@@ -49,6 +49,7 @@ from gen_data.strict_counterfactual import (  # noqa: E402
     restricted_eval_forcing,
     scale_forcing_values,
     scaled_expression,
+    strict_gate_policy,
 )
 
 
@@ -120,6 +121,9 @@ CURATED_STRICT_RUNTIME_WAVE = [
     {"g": 2.2152805278618377, "ic_seed": 1892783321, "ic_amp": 0.44121017111185057, "ic_modes": 12},
     {"g": 2.2800085481448766, "ic_seed": 566977184, "ic_amp": 0.3865246075515764, "ic_modes": 8},
 ]
+
+
+CANDIDATE_CACHE_GENERATOR = "gen_data/generate_strict_benchmarks.py:strict_candidate_cache_v2"
 
 
 @dataclass
@@ -262,7 +266,61 @@ def assess_numerics(
     )
 
 
-def load_or_create_candidates(path: Path, *, count: int, seed: int) -> list[StrictCandidate]:
+def _candidate_cache_metadata(*, count: int, seed: int, strict_version: str) -> dict[str, Any]:
+    return {
+        "generator": CANDIDATE_CACHE_GENERATOR,
+        "strict_version": str(strict_version),
+        "candidate_budget": int(count),
+        "seed": int(seed),
+        "curated_count": min(count, len(CURATED_STRICT_RUNTIME_WAVE)),
+        "generated_count": max(0, int(count) - len(CURATED_STRICT_RUNTIME_WAVE)),
+        "candidate_prefix": "STRICT_FCAND",
+        "llm_reruns": False,
+    }
+
+
+def _validate_candidate_cache_metadata(
+    path: Path,
+    *,
+    metadata: Mapping[str, Any],
+    raw_count: int,
+    count: int,
+    seed: int,
+    strict_version: str,
+) -> None:
+    """Reject stale strict_v2 candidate caches before any PDE solve starts."""
+
+    version = str(strict_version)
+    if raw_count < count:
+        raise ValueError(f"{path}: candidate cache has {raw_count} candidates, requested {count}")
+    if version != "strict_v2":
+        return
+    required = {
+        "generator": CANDIDATE_CACHE_GENERATOR,
+        "strict_version": version,
+        "candidate_budget": int(count),
+        "seed": int(seed),
+        "llm_reruns": False,
+    }
+    mismatches = {
+        key: {"expected": expected, "found": metadata.get(key)}
+        for key, expected in required.items()
+        if metadata.get(key) != expected
+    }
+    if mismatches:
+        raise ValueError(
+            f"{path}: stale or unversioned strict_v2 candidate cache metadata: {mismatches}. "
+            "Use a new candidate-json path or the same seed+candidate-count."
+        )
+
+
+def load_or_create_candidates(
+    path: Path,
+    *,
+    count: int,
+    seed: int,
+    strict_version: str,
+) -> tuple[list[StrictCandidate], dict[str, Any]]:
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         curated = [
@@ -281,13 +339,41 @@ def load_or_create_candidates(path: Path, *, count: int, seed: int) -> list[Stri
         generated_count = max(0, count - len(curated))
         candidates = curated[:count] + make_candidates(count=generated_count, seed=seed, prefix="STRICT_FCAND")
         with path.open("w", encoding="utf-8") as fp:
-            json.dump(candidates, fp, ensure_ascii=False, indent=2)
+            json.dump(
+                {
+                    "metadata": _candidate_cache_metadata(
+                        count=count,
+                        seed=seed,
+                        strict_version=strict_version,
+                    ),
+                    "candidates": candidates,
+                },
+                fp,
+                ensure_ascii=False,
+                indent=2,
+            )
     with path.open(encoding="utf-8") as fp:
         raw = json.load(fp)
     if isinstance(raw, dict):
         raw_candidates = raw.get("candidates") or raw.get("accepted") or []
+        metadata = raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {}
     else:
         raw_candidates = raw
+        metadata = {
+            "format": "legacy_list",
+            "candidate_budget": len(raw_candidates) if isinstance(raw_candidates, list) else 0,
+            "strict_version": "unknown",
+        }
+    if not isinstance(raw_candidates, list):
+        raise ValueError(f"candidate cache payload must be a list at {path}")
+    _validate_candidate_cache_metadata(
+        path,
+        metadata=metadata,
+        raw_count=len(raw_candidates),
+        count=count,
+        seed=seed,
+        strict_version=strict_version,
+    )
     parsed: list[StrictCandidate] = []
     for i, item in enumerate(raw_candidates, start=1):
         if not isinstance(item, dict):
@@ -310,7 +396,13 @@ def load_or_create_candidates(path: Path, *, count: int, seed: int) -> list[Stri
         )
     if not parsed:
         raise ValueError(f"no usable forcing candidates found in {path}")
-    return parsed[:count]
+    cache_summary = {
+        **dict(metadata),
+        "path": str(path),
+        "usable_count": len(parsed),
+        "requested_count": int(count),
+    }
+    return parsed[:count], cache_summary
 
 
 def default_candidate_json(data_root: Path) -> Path:
@@ -342,6 +434,7 @@ def write_meta(
     equation: str,
     case: RuntimeCase,
     args: argparse.Namespace,
+    policy: StrictGatePolicy,
     accepted_attempt: dict[str, Any],
     idx: int,
 ) -> None:
@@ -384,6 +477,8 @@ def write_meta(
             "script": "gen_data/generate_strict_benchmarks.py",
             "strict_version": args.strict_version,
             "equation_kind": equation,
+            "strict_gate_policy": policy.to_dict(),
+            "candidate_budget": args.candidate_count,
             "candidate_id": case.candidate.candidate_id,
             "candidate_family": case.candidate.family,
             "original_f_expr": case.candidate.original_f_expr,
@@ -857,7 +952,7 @@ def attempt_case(
     case: RuntimeCase,
     xs: np.ndarray,
     scales: list[float],
-    thresholds: EffectThresholds,
+    policy: StrictGatePolicy,
     args: argparse.Namespace,
 ) -> tuple[dict[str, Any] | None, list[dict[str, Any]], SolveTrace | None]:
     base_f_values = restricted_eval_forcing(case.candidate.original_f_expr, xs)
@@ -943,12 +1038,13 @@ def attempt_case(
                 "effect_metrics": effect_metrics,
                 "scaled_f_expr": scaled_expression(case.candidate.original_f_expr, scale),
             }
-        effects_ok, effect_reason = assess_effect_gates(effect_metrics, thresholds)
+        effects_ok, effect_reason = assess_effect_gates(effect_metrics, policy.thresholds)
         accepted = bool(effects_ok)
         return {
             "f_scale": scale,
             "accepted": accepted,
             "reason": "accepted" if accepted else effect_reason,
+            "strict_gate_policy": policy.to_dict(),
             "numerical_diagnostics": diag_dict,
             "effect_metrics": effect_metrics,
             "scaled_f_expr": scaled_expression(case.candidate.original_f_expr, scale),
@@ -1014,20 +1110,32 @@ def build_summary(
     *,
     args: argparse.Namespace,
     candidate_json: Path,
+    candidate_metadata: Mapping[str, Any],
+    policy: StrictGatePolicy,
     accepted: list[dict[str, Any]],
     rejected: list[dict[str, Any]],
 ) -> dict[str, Any]:
     scale_values = [float(row["f_scale"]) for row in accepted]
     metrics = {
         key: quantiles(float(row[key]) for row in accepted if row.get(key) is not None)
-        for key in ("effect_rel_id", "effect_rel_ood", "effect_rel_late_ood", "f_scale")
+        for key in (
+            "effect_rel_id",
+            "effect_rel_ood",
+            "effect_rel_late_ood",
+            "effect_final_rel_ood",
+            "f_scale",
+        )
     }
     reject_counts = Counter(str(row.get("reason", "unknown")) for row in rejected)
+    gate_items = policy.thresholds.gate_items()
     return {
         "generator": "gen_data/generate_strict_benchmarks.py",
         "strict_version": args.strict_version,
         "equation_kind": args.equation,
+        "strict_gate_policy": policy.to_dict(),
         "candidate_json": str(candidate_json),
+        "candidate_metadata": dict(candidate_metadata),
+        "candidate_budget": args.candidate_count,
         "data_root": str(Path(args.data_root)),
         "prefix": args.prefix,
         "accepted_count": len(accepted),
@@ -1040,15 +1148,14 @@ def build_summary(
                 "effect_rel_id": row["effect_rel_id"],
                 "effect_rel_ood": row["effect_rel_ood"],
                 "effect_rel_late_ood": row["effect_rel_late_ood"],
+                "effect_final_rel_ood": row.get("effect_final_rel_ood"),
             }
             for row in accepted
         ],
         "target_count": args.target_count,
         "underfilled": len(accepted) < args.target_count,
         "effect_gate_verified": all(
-            row["effect_rel_id"] >= args.min_effect_rel_id
-            and row["effect_rel_ood"] >= args.min_effect_rel_ood
-            and row["effect_rel_late_ood"] >= args.min_effect_rel_late_ood
+            all(float(row[key]) >= float(threshold) for key, threshold, _ in gate_items)
             for row in accepted
         ),
         "derivative_source": "solver_trace",
@@ -1094,7 +1201,8 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--f-scale-schedule", default="1,2,4,8")
     ap.add_argument("--min-effect-rel-id", type=float, default=0.30)
     ap.add_argument("--min-effect-rel-ood", type=float, default=0.30)
-    ap.add_argument("--min-effect-rel-late-ood", type=float, default=0.25)
+    ap.add_argument("--min-effect-rel-late-ood", type=float, default=None)
+    ap.add_argument("--min-effect-final-rel-ood", type=float, default=None)
 
     ap.add_argument("--min-f-rms", type=float, default=0.20)
     ap.add_argument("--min-u-rms", type=float, default=0.02)
@@ -1110,7 +1218,12 @@ def parse_args() -> argparse.Namespace:
     if args.data_root is None:
         args.data_root = f"data/benchmarks/{args.strict_version}/{args.equation}"
     if args.prefix is None:
-        args.prefix = "WBENCH_STRICT_V1" if args.equation == "wave" else "HBENCH_STRICT_V1"
+        version_suffix = str(args.strict_version).upper()
+        args.prefix = (
+            f"WBENCH_{version_suffix}"
+            if args.equation == "wave"
+            else f"HBENCH_{version_suffix}"
+        )
     if args.alpha is None:
         args.alpha = 0.02 if args.equation == "wave" else 0.01
     if args.beta is None:
@@ -1119,21 +1232,41 @@ def parse_args() -> argparse.Namespace:
         args.gamma = 0.04 if args.equation == "wave" else 0.02
     if args.pde_id_base is None:
         args.pde_id_base = 300000 if args.equation == "wave" else 400000
+    if args.min_effect_rel_late_ood is None:
+        args.min_effect_rel_late_ood = (
+            0.30
+            if str(args.strict_version).lower() == "strict_v2" and args.equation == "heat"
+            else 0.25
+        )
+    if (
+        args.min_effect_final_rel_ood is None
+        and str(args.strict_version).lower() == "strict_v2"
+        and args.equation == "heat"
+    ):
+        args.min_effect_final_rel_ood = 0.30
     return args
 
 
 def main() -> None:
     args = parse_args()
     scales = parse_scale_schedule(args.f_scale_schedule)
-    thresholds = EffectThresholds(
+    policy = strict_gate_policy(
+        equation_kind=args.equation,
+        strict_version=args.strict_version,
         min_effect_rel_id=args.min_effect_rel_id,
         min_effect_rel_ood=args.min_effect_rel_ood,
         min_effect_rel_late_ood=args.min_effect_rel_late_ood,
+        min_effect_final_rel_ood=args.min_effect_final_rel_ood,
     )
     data_root = Path(args.data_root)
     candidate_json = Path(args.candidate_json) if args.candidate_json else default_candidate_json(data_root)
     ensure_output_root(data_root, overwrite=args.overwrite)
-    candidates = load_or_create_candidates(candidate_json, count=args.candidate_count, seed=args.seed)
+    candidates, candidate_metadata = load_or_create_candidates(
+        candidate_json,
+        count=args.candidate_count,
+        seed=args.seed,
+        strict_version=args.strict_version,
+    )
 
     xs = np.linspace(0.0, args.length, args.nx)
     rng = np.random.default_rng(args.seed)
@@ -1169,12 +1302,14 @@ def main() -> None:
             case=case,
             xs=xs,
             scales=scales,
-            thresholds=thresholds,
+            policy=policy,
             args=args,
         )
         base_record = {
             "name": name,
             "equation_kind": args.equation,
+            "strict_version": args.strict_version,
+            "strict_gate_policy": policy.to_dict(),
             "candidate_id": candidate.candidate_id,
             "candidate_family": candidate.family,
             "original_f_expr": candidate.original_f_expr,
@@ -1198,6 +1333,7 @@ def main() -> None:
             equation=args.equation,
             case=case,
             args=args,
+            policy=policy,
             accepted_attempt=accepted_attempt,
             idx=len(accepted_records) + args.start_index,
         )
@@ -1234,7 +1370,8 @@ def main() -> None:
         print(
             f"[accept] {name} family={candidate.family} scale={accepted_attempt['f_scale']:.4g} "
             f"effect_id={metrics['effect_rel_id']:.3f} effect_ood={metrics['effect_rel_ood']:.3f} "
-            f"late_ood={metrics['effect_rel_late_ood']:.3f}"
+            f"late_ood={metrics['effect_rel_late_ood']:.3f} "
+            f"final_ood={metrics.get('effect_final_rel_ood', float('nan')):.3f}"
         )
 
     data_root.mkdir(parents=True, exist_ok=True)
@@ -1244,7 +1381,14 @@ def main() -> None:
         json.dump(json_safe(rejected_records), fp, ensure_ascii=False, indent=2, allow_nan=False)
     write_manifest_csv(data_root / "manifest.csv", manifest_rows)
     write_splits_csv(data_root / "splits.csv", accepted_records)
-    summary = build_summary(args=args, candidate_json=candidate_json, accepted=accepted_records, rejected=rejected_records)
+    summary = build_summary(
+        args=args,
+        candidate_json=candidate_json,
+        candidate_metadata=candidate_metadata,
+        policy=policy,
+        accepted=accepted_records,
+        rejected=rejected_records,
+    )
     with (data_root / "summary.json").open("w", encoding="utf-8") as fp:
         json.dump(json_safe(summary), fp, ensure_ascii=False, indent=2, allow_nan=False)
 
