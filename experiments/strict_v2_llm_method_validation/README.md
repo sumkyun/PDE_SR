@@ -16,6 +16,7 @@ benchmark performance.
 Primary documents:
 
 - `RESULT_REPORT.md` — clean-first experiment summary and run registry
+- `ALL_200_RESULTS.md` — heat 100 + wave 100 전체 `shape_v2` run 결과 정리
 - `FORCING_FAILURE_CHARACTERISTICS.md` — characteristics of forcing terms that
   the clean run failed to recover
 - top-level symlink: `../strict_v2_llm_method_validation_report.md`

@@ -41,6 +41,14 @@
 - all-200 LLM run: 완료됐지만 `shape_v2` leaky/oracle-guided ablation이라 clean 성능으로 계산하면 안 됨
 - all-200 non-LLM baselines: zero/weak baselines 비교는 존재
 
+100개씩 전체 결과는 별도 문서에 정리했다:
+
+```text
+experiments/strict_v2_llm_method_validation/ALL_200_RESULTS.md
+```
+
+핵심만 쓰면 `shape_v2` all-200 run 기준으로 heat 100개 mean corr `0.8072`, wave 100개 mean corr `0.8027`, 전체 200개 mean corr `0.8049`다. 단, 이 run은 generator prior가 들어간 ablation이라 clean 성능은 아니다.
+
 ## 2. clean 실험 구성
 
 Run:
