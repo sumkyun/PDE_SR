@@ -32,6 +32,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from gen_data.generate_f_candidates import make_candidates  # noqa: E402
+from gen_data.generate_strict_v3_diverse_candidates import make_diverse_candidates  # noqa: E402
 from gen_data.generate_wave_benchmark import (  # noqa: E402
     apply_robin,
     random_ic_robin,
@@ -124,6 +125,9 @@ CURATED_STRICT_RUNTIME_WAVE = [
 
 
 CANDIDATE_CACHE_GENERATOR = "gen_data/generate_strict_benchmarks.py:strict_candidate_cache_v2"
+STRICT_V3_DIVERSE_VERSION = "strict_v3_diverse"
+STRICT_V3_DIVERSE_CACHE_GENERATOR = "gen_data/generate_strict_v3_diverse_candidates.py:v1"
+STRICT_V3_DIVERSE_TEMPLATE_SEMANTICS = "distinct_symbolic_skeletons_with_limited_numeric_resampling"
 
 
 @dataclass
@@ -267,6 +271,18 @@ def assess_numerics(
 
 
 def _candidate_cache_metadata(*, count: int, seed: int, strict_version: str) -> dict[str, Any]:
+    if str(strict_version).lower() == STRICT_V3_DIVERSE_VERSION:
+        return {
+            "generator": STRICT_V3_DIVERSE_CACHE_GENERATOR,
+            "strict_version": STRICT_V3_DIVERSE_VERSION,
+            "candidate_budget": int(count),
+            "seed": int(seed),
+            "candidate_prefix": "STRICTV3D_SKEL",
+            "template_semantics": STRICT_V3_DIVERSE_TEMPLATE_SEMANTICS,
+            "resamples_per_skeleton": 8,
+            "at_most_one_candidate_per_skeleton": True,
+            "llm_reruns": False,
+        }
     return {
         "generator": CANDIDATE_CACHE_GENERATOR,
         "strict_version": str(strict_version),
@@ -279,20 +295,204 @@ def _candidate_cache_metadata(*, count: int, seed: int, strict_version: str) -> 
     }
 
 
+def _strict_v3_metadata_from_candidates(
+    candidates: list[Mapping[str, Any]],
+    *,
+    count: int,
+    seed: int,
+) -> dict[str, Any]:
+    metadata = _candidate_cache_metadata(
+        count=count,
+        seed=seed,
+        strict_version=STRICT_V3_DIVERSE_VERSION,
+    )
+    signatures = [str((cand.get("skeleton") or {}).get("signature")) for cand in candidates]
+    family_counts = Counter(str(cand.get("family", "unknown")) for cand in candidates)
+    grammar_counts = Counter(
+        str((cand.get("diversity") or {}).get("grammar_bucket", "unknown"))
+        for cand in candidates
+    )
+    shape_counts = Counter(
+        str((cand.get("diversity") or {}).get("shape_bucket", "unknown"))
+        for cand in candidates
+    )
+    if candidates:
+        first_id = str(candidates[0].get("id", "STRICTV3D_SKEL"))
+        metadata["candidate_prefix"] = first_id.rsplit("_", 1)[0]
+    metadata.update(
+        {
+            "unique_skeleton_count": len(set(signatures)),
+            "family_counts": dict(sorted(family_counts.items())),
+            "grammar_bucket_counts": dict(sorted(grammar_counts.items())),
+            "shape_bucket_counts": dict(sorted(shape_counts.items())),
+        }
+    )
+    return metadata
+
+
+def _validate_strict_v3_candidate_cache(
+    path: Path,
+    *,
+    metadata: Mapping[str, Any],
+    raw_candidates: list[Any],
+    raw_count: int,
+    count: int,
+    seed: int,
+) -> None:
+    """Reject malformed strict_v3 caches before expensive PDE solves start."""
+
+    problems: list[str] = []
+
+    required = {
+        "generator": STRICT_V3_DIVERSE_CACHE_GENERATOR,
+        "strict_version": STRICT_V3_DIVERSE_VERSION,
+        "seed": int(seed),
+        "template_semantics": STRICT_V3_DIVERSE_TEMPLATE_SEMANTICS,
+        "at_most_one_candidate_per_skeleton": True,
+        "llm_reruns": False,
+    }
+    for key, expected in required.items():
+        if metadata.get(key) != expected:
+            problems.append(f"metadata[{key!r}] expected {expected!r}, found {metadata.get(key)!r}")
+
+    try:
+        resamples_per_skeleton = int(metadata.get("resamples_per_skeleton"))
+    except (TypeError, ValueError):
+        resamples_per_skeleton = 0
+    if resamples_per_skeleton <= 0:
+        problems.append("metadata['resamples_per_skeleton'] must be a positive integer")
+
+    candidate_budget = metadata.get("candidate_budget")
+    try:
+        candidate_budget_int = int(candidate_budget)
+    except (TypeError, ValueError):
+        candidate_budget_int = -1
+        problems.append("metadata['candidate_budget'] must be an integer")
+
+    disjoint_filter = metadata.get("disjoint_filter")
+    if isinstance(disjoint_filter, Mapping):
+        try:
+            remaining = int(disjoint_filter.get("remaining_candidate_count"))
+        except (TypeError, ValueError):
+            remaining = -1
+        if remaining != raw_count:
+            problems.append(
+                "metadata['disjoint_filter']['remaining_candidate_count'] "
+                f"expected {raw_count}, found {disjoint_filter.get('remaining_candidate_count')!r}"
+            )
+        if candidate_budget_int < raw_count:
+            problems.append(
+                f"metadata['candidate_budget']={candidate_budget!r} is smaller than raw_count={raw_count}"
+            )
+    elif candidate_budget_int != raw_count:
+        problems.append(f"metadata['candidate_budget'] expected {raw_count}, found {candidate_budget!r}")
+
+    ids: list[str] = []
+    signatures: list[str] = []
+    for idx, item in enumerate(raw_candidates, start=1):
+        if not isinstance(item, Mapping):
+            problems.append(f"candidate #{idx} is not an object")
+            continue
+        candidate_id = item.get("id") or item.get("candidate_id")
+        if not candidate_id:
+            problems.append(f"candidate #{idx} missing id")
+        else:
+            ids.append(str(candidate_id))
+
+        f_obj = item.get("f") if isinstance(item.get("f"), Mapping) else {}
+        expr = item.get("expr") or item.get("expression") or f_obj.get("python")
+        if not expr:
+            problems.append(f"candidate {candidate_id or idx} missing f.python/expression")
+
+        skeleton = item.get("skeleton")
+        if not isinstance(skeleton, Mapping):
+            problems.append(f"candidate {candidate_id or idx} missing skeleton metadata")
+        else:
+            signature = skeleton.get("signature")
+            if not signature:
+                problems.append(f"candidate {candidate_id or idx} missing skeleton.signature")
+            else:
+                signatures.append(str(signature))
+            for key in ("family", "grammar_bucket", "accepted_resample_attempt"):
+                if key not in skeleton:
+                    problems.append(f"candidate {candidate_id or idx} missing skeleton.{key}")
+            try:
+                accepted_attempt = int(skeleton.get("accepted_resample_attempt"))
+            except (TypeError, ValueError):
+                accepted_attempt = 0
+            if accepted_attempt <= 0:
+                problems.append(f"candidate {candidate_id or idx} has invalid accepted_resample_attempt")
+            elif resamples_per_skeleton > 0 and accepted_attempt > resamples_per_skeleton:
+                problems.append(
+                    f"candidate {candidate_id or idx} accepted_resample_attempt={accepted_attempt} "
+                    f"exceeds metadata resamples_per_skeleton={resamples_per_skeleton}"
+                )
+
+        diversity = item.get("diversity")
+        if not isinstance(diversity, Mapping):
+            problems.append(f"candidate {candidate_id or idx} missing diversity metadata")
+        else:
+            for key in ("grammar_bucket", "shape_bucket", "case_bucket", "case_token"):
+                if not diversity.get(key):
+                    problems.append(f"candidate {candidate_id or idx} missing diversity.{key}")
+
+    duplicate_ids = [value for value, n in Counter(ids).items() if n > 1]
+    duplicate_signatures = [value for value, n in Counter(signatures).items() if n > 1]
+    if duplicate_ids:
+        problems.append(f"duplicate candidate ids: {duplicate_ids[:5]}")
+    if duplicate_signatures:
+        problems.append(f"duplicate skeleton signatures: {duplicate_signatures[:3]}")
+
+    unique_skeleton_count = len(set(signatures))
+    if unique_skeleton_count < count:
+        problems.append(f"unique skeleton signatures {unique_skeleton_count} < requested {count}")
+    metadata_unique = metadata.get("unique_skeleton_count")
+    try:
+        metadata_unique_int = int(metadata_unique)
+    except (TypeError, ValueError):
+        metadata_unique_int = -1
+        problems.append("metadata['unique_skeleton_count'] must be an integer")
+    if isinstance(disjoint_filter, Mapping):
+        if metadata_unique_int < unique_skeleton_count:
+            problems.append(
+                f"metadata['unique_skeleton_count']={metadata_unique!r} < raw unique skeletons={unique_skeleton_count}"
+            )
+    elif metadata_unique_int != unique_skeleton_count:
+        problems.append(
+            f"metadata['unique_skeleton_count'] expected {unique_skeleton_count}, found {metadata_unique!r}"
+        )
+
+    if problems:
+        preview = "; ".join(problems[:12])
+        suffix = f"; ... {len(problems) - 12} more" if len(problems) > 12 else ""
+        raise ValueError(f"{path}: invalid strict_v3_diverse candidate cache: {preview}{suffix}")
+
+
 def _validate_candidate_cache_metadata(
     path: Path,
     *,
     metadata: Mapping[str, Any],
+    raw_candidates: list[Any],
     raw_count: int,
     count: int,
     seed: int,
     strict_version: str,
 ) -> None:
-    """Reject stale strict_v2 candidate caches before any PDE solve starts."""
+    """Reject stale candidate caches before any PDE solve starts."""
 
-    version = str(strict_version)
+    version = str(strict_version).lower()
     if raw_count < count:
         raise ValueError(f"{path}: candidate cache has {raw_count} candidates, requested {count}")
+    if version == STRICT_V3_DIVERSE_VERSION:
+        _validate_strict_v3_candidate_cache(
+            path,
+            metadata=metadata,
+            raw_candidates=raw_candidates,
+            raw_count=raw_count,
+            count=count,
+            seed=seed,
+        )
+        return
     if version != "strict_v2":
         return
     required = {
@@ -323,28 +523,40 @@ def load_or_create_candidates(
 ) -> tuple[list[StrictCandidate], dict[str, Any]]:
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        curated = [
-            {
-                "id": f"STRICT_CURATED_{idx:03d}",
-                "family": "curated_fourier_robin",
-                "f": {"python": CURATED_STRICT_EXPR},
-                "metadata": {
-                    "source": "strict generator bootstrap",
-                    "note": "Curated to make tiny smoke runs exercise acceptance paths under strict wave gates.",
-                },
-                "strict_runtime": {"wave": runtime},
-            }
-            for idx, runtime in enumerate(CURATED_STRICT_RUNTIME_WAVE, start=1)
-        ]
-        generated_count = max(0, count - len(curated))
-        candidates = curated[:count] + make_candidates(count=generated_count, seed=seed, prefix="STRICT_FCAND")
+        if str(strict_version).lower() == STRICT_V3_DIVERSE_VERSION:
+            candidates = make_diverse_candidates(
+                count=count,
+                seed=seed,
+                prefix="STRICTV3D_SKEL",
+                resamples_per_skeleton=8,
+            )
+        else:
+            curated = [
+                {
+                    "id": f"STRICT_CURATED_{idx:03d}",
+                    "family": "curated_fourier_robin",
+                    "f": {"python": CURATED_STRICT_EXPR},
+                    "metadata": {
+                        "source": "strict generator bootstrap",
+                        "note": "Curated to make tiny smoke runs exercise acceptance paths under strict wave gates.",
+                    },
+                    "strict_runtime": {"wave": runtime},
+                }
+                for idx, runtime in enumerate(CURATED_STRICT_RUNTIME_WAVE, start=1)
+            ]
+            generated_count = max(0, count - len(curated))
+            candidates = curated[:count] + make_candidates(count=generated_count, seed=seed, prefix="STRICT_FCAND")
         with path.open("w", encoding="utf-8") as fp:
             json.dump(
                 {
-                    "metadata": _candidate_cache_metadata(
-                        count=count,
-                        seed=seed,
-                        strict_version=strict_version,
+                    "metadata": (
+                        _strict_v3_metadata_from_candidates(candidates, count=count, seed=seed)
+                        if str(strict_version).lower() == STRICT_V3_DIVERSE_VERSION
+                        else _candidate_cache_metadata(
+                            count=count,
+                            seed=seed,
+                            strict_version=strict_version,
+                        )
                     ),
                     "candidates": candidates,
                 },
@@ -369,6 +581,7 @@ def load_or_create_candidates(
     _validate_candidate_cache_metadata(
         path,
         metadata=metadata,
+        raw_candidates=raw_candidates,
         raw_count=len(raw_candidates),
         count=count,
         seed=seed,
@@ -428,6 +641,161 @@ def ensure_output_root(data_root: Path, *, overwrite: bool) -> None:
         )
 
 
+def _safe_case_token(text: str) -> str:
+    token = "".join(ch for ch in str(text).upper() if ch.isalnum())
+    return token[:24] or "UNK"
+
+
+def _candidate_diversity(candidate: StrictCandidate) -> dict[str, Any]:
+    diversity = candidate.metadata.get("diversity") if isinstance(candidate.metadata.get("diversity"), dict) else {}
+    skeleton = candidate.metadata.get("skeleton") if isinstance(candidate.metadata.get("skeleton"), dict) else {}
+    grammar_bucket = str(
+        diversity.get("grammar_bucket")
+        or skeleton.get("grammar_bucket")
+        or candidate.family
+        or "unknown"
+    )
+    shape_bucket = str(diversity.get("shape_bucket") or "unknown_shape")
+    case_bucket = str(diversity.get("case_bucket") or f"{grammar_bucket}_{shape_bucket}")
+    return {
+        "grammar_bucket": grammar_bucket,
+        "shape_bucket": shape_bucket,
+        "case_bucket": case_bucket,
+        "case_token": _safe_case_token(diversity.get("case_token") or case_bucket),
+        "skeleton_signature": skeleton.get("signature"),
+        "skeleton_id": skeleton.get("id"),
+        "raw": diversity,
+    }
+
+
+def semantic_case_name(prefix: str, candidate: StrictCandidate, index: int, *, enabled: bool) -> str:
+    if not enabled:
+        return f"{prefix}_{index:03d}"
+    token = _candidate_diversity(candidate)["case_token"]
+    return f"{prefix}_{token}_{index:04d}"
+
+
+def forcing_shape_vector(expr: str, xs: np.ndarray) -> np.ndarray:
+    values = restricted_eval_forcing(expr, xs)
+    values = np.asarray(values, dtype=float)
+    centered = values - float(np.mean(values))
+    norm = float(np.linalg.norm(centered))
+    if not np.isfinite(norm) or norm < 1.0e-12:
+        centered = values
+        norm = float(np.linalg.norm(centered))
+    if not np.isfinite(norm) or norm < 1.0e-12:
+        return np.zeros_like(values, dtype=float)
+    return centered / norm
+
+
+def pde_effect_bucket(metrics: Mapping[str, Any]) -> str:
+    values = [
+        float(metrics[key])
+        for key in ("effect_rel_id", "effect_rel_ood", "effect_rel_late_ood", "effect_final_rel_ood")
+        if metrics.get(key) is not None and math.isfinite(float(metrics[key]))
+    ]
+    score = min(values) if values else 0.0
+    if score < 0.50:
+        return "ELOW"
+    if score < 0.90:
+        return "EMID"
+    return "EHIGH"
+
+
+def _quota_cap(*, target_count: int, bucket_count: int, multiplier: float) -> int:
+    if bucket_count <= 1:
+        return max(1, int(target_count))
+    return max(1, int(math.ceil((float(target_count) / float(bucket_count)) * float(multiplier))))
+
+
+def init_diversity_state(
+    *,
+    candidates: list[StrictCandidate],
+    target_count: int,
+    quota_multiplier: float,
+) -> dict[str, Any]:
+    grammar_buckets = sorted({_candidate_diversity(candidate)["grammar_bucket"] for candidate in candidates})
+    shape_buckets = sorted({_candidate_diversity(candidate)["shape_bucket"] for candidate in candidates})
+    effect_buckets = ["ELOW", "EMID", "EHIGH"]
+    return {
+        "shape_vectors": [],
+        "counts": {"grammar": Counter(), "shape": Counter(), "effect": Counter(), "case": Counter()},
+        "caps": {
+            "grammar": _quota_cap(target_count=target_count, bucket_count=len(grammar_buckets), multiplier=quota_multiplier),
+            "shape": _quota_cap(target_count=target_count, bucket_count=len(shape_buckets), multiplier=quota_multiplier),
+            "effect": _quota_cap(target_count=target_count, bucket_count=len(effect_buckets), multiplier=quota_multiplier),
+        },
+        "bucket_universe": {
+            "grammar": grammar_buckets,
+            "shape": shape_buckets,
+            "effect": effect_buckets,
+        },
+        "quota_multiplier": float(quota_multiplier),
+    }
+
+
+def assess_diversity_acceptance(
+    *,
+    candidate: StrictCandidate,
+    accepted_attempt: Mapping[str, Any],
+    xs: np.ndarray,
+    state: dict[str, Any],
+    args: argparse.Namespace,
+) -> tuple[bool, str, dict[str, Any]]:
+    div = _candidate_diversity(candidate)
+    metrics = accepted_attempt["effect_metrics"]
+    effect_bucket = pde_effect_bucket(metrics)
+    vector = forcing_shape_vector(candidate.original_f_expr, xs)
+    max_shape_similarity = 0.0
+    for prior in state["shape_vectors"]:
+        if len(prior) != len(vector):
+            continue
+        max_shape_similarity = max(max_shape_similarity, abs(float(np.dot(prior, vector))))
+    info = {
+        **div,
+        "pde_effect_bucket": effect_bucket,
+        "max_shape_similarity": max_shape_similarity,
+        "shape_similarity_threshold": float(args.shape_similarity_threshold),
+        "quota_caps": dict(state["caps"]),
+    }
+    if max_shape_similarity >= float(args.shape_similarity_threshold):
+        return False, "shape_similarity_too_high", info
+
+    quota_checks = [
+        ("grammar", div["grammar_bucket"]),
+        ("shape", div["shape_bucket"]),
+        ("effect", effect_bucket),
+    ]
+    for axis, bucket in quota_checks:
+        if state["counts"][axis][bucket] >= int(state["caps"][axis]):
+            info["quota_axis"] = axis
+            info["quota_bucket"] = bucket
+            return False, f"quota_{axis}_full", info
+    return True, "accepted", info
+
+
+def update_diversity_state(*, state: dict[str, Any], info: Mapping[str, Any], vector: np.ndarray) -> None:
+    state["shape_vectors"].append(vector)
+    state["counts"]["grammar"][str(info["grammar_bucket"])] += 1
+    state["counts"]["shape"][str(info["shape_bucket"])] += 1
+    state["counts"]["effect"][str(info["pde_effect_bucket"])] += 1
+    state["counts"]["case"][str(info["case_bucket"])] += 1
+
+
+def diversity_summary(state: dict[str, Any] | None) -> dict[str, Any] | None:
+    if state is None:
+        return None
+    return {
+        "caps": state["caps"],
+        "bucket_universe": state["bucket_universe"],
+        "counts": {
+            axis: dict(sorted(counter.items()))
+            for axis, counter in state["counts"].items()
+        },
+        "quota_multiplier": state["quota_multiplier"],
+    }
+
+
 def write_meta(
     path: Path,
     *,
@@ -436,6 +804,7 @@ def write_meta(
     args: argparse.Namespace,
     policy: StrictGatePolicy,
     accepted_attempt: dict[str, Any],
+    diversity_info: Mapping[str, Any] | None,
     idx: int,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -481,6 +850,7 @@ def write_meta(
             "candidate_budget": args.candidate_count,
             "candidate_id": case.candidate.candidate_id,
             "candidate_family": case.candidate.family,
+            "candidate_metadata": json_safe(case.candidate.metadata),
             "original_f_expr": case.candidate.original_f_expr,
             "scaled_f_expr": accepted_attempt["scaled_f_expr"],
             "f_scale": accepted_attempt["f_scale"],
@@ -499,6 +869,8 @@ def write_meta(
             "scale_policy": "whole-expression f_scale only; PDE coefficients and IC/BC unchanged",
         },
     }
+    if diversity_info is not None:
+        meta["generation"]["diversity"] = json_safe(dict(diversity_info))
     if equation == "wave":
         meta["parameters"]["u_t(x,0)"] = 0.0
     with path.open("w", encoding="utf-8") as fp:
@@ -1066,6 +1438,11 @@ def write_manifest_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         "equation_kind",
         "candidate_id",
         "candidate_family",
+        "diversity_case_bucket",
+        "diversity_grammar_bucket",
+        "diversity_shape_bucket",
+        "diversity_pde_effect_bucket",
+        "max_shape_similarity",
         "f_scale",
         "effect_rel_id",
         "effect_rel_ood",
@@ -1091,7 +1468,18 @@ def write_manifest_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer = csv.DictWriter(fp, fieldnames=fields)
         writer.writeheader()
         for row in rows:
-            writer.writerow({field: row.get(field, "") for field in fields})
+            flat = dict(row)
+            diversity = row.get("diversity") if isinstance(row.get("diversity"), dict) else {}
+            flat.update(
+                {
+                    "diversity_case_bucket": diversity.get("case_bucket", ""),
+                    "diversity_grammar_bucket": diversity.get("grammar_bucket", ""),
+                    "diversity_shape_bucket": diversity.get("shape_bucket", ""),
+                    "diversity_pde_effect_bucket": diversity.get("pde_effect_bucket", ""),
+                    "max_shape_similarity": diversity.get("max_shape_similarity", ""),
+                }
+            )
+            writer.writerow({field: flat.get(field, "") for field in fields})
 
 
 def write_splits_csv(path: Path, accepted: list[dict[str, Any]]) -> None:
@@ -1114,6 +1502,7 @@ def build_summary(
     policy: StrictGatePolicy,
     accepted: list[dict[str, Any]],
     rejected: list[dict[str, Any]],
+    diversity_state: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     scale_values = [float(row["f_scale"]) for row in accepted]
     metrics = {
@@ -1144,6 +1533,7 @@ def build_summary(
             {
                 "name": row["name"],
                 "candidate_id": row["candidate_id"],
+                "diversity": row.get("diversity"),
                 "f_scale": row["f_scale"],
                 "effect_rel_id": row["effect_rel_id"],
                 "effect_rel_ood": row["effect_rel_ood"],
@@ -1164,6 +1554,8 @@ def build_summary(
         "rejection_reasons": dict(sorted(reject_counts.items())),
         "scale_distribution": dict(sorted(Counter(str(v) for v in scale_values).items())),
         "quantiles": metrics,
+        "diversity_profile": args.diversity_profile,
+        "diversity_summary": diversity_summary(diversity_state),
     }
 
 
@@ -1179,6 +1571,14 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--target-count", type=int, default=50)
     ap.add_argument("--seed", type=int, default=20260604)
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument(
+        "--allow-underfill",
+        action="store_true",
+        help=(
+            "Permit a partial strict run to exit successfully. Without this flag, "
+            "the command fails after writing artifacts when accepted < target-count."
+        ),
+    )
     ap.add_argument("--preprocess", action="store_true")
 
     ap.add_argument("--nx", type=int, default=101)
@@ -1213,17 +1613,24 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--max-recovery-rms-ood", type=float, default=0.75)
     ap.add_argument("--max-g-avg-abs-err", type=float, default=0.25)
     ap.add_argument("--max-g-side-gap", type=float, default=0.55)
+    ap.add_argument("--diversity-profile", choices=["none", STRICT_V3_DIVERSE_VERSION], default="none")
+    ap.add_argument("--shape-similarity-threshold", type=float, default=0.985)
+    ap.add_argument("--diversity-quota-multiplier", type=float, default=2.5)
+    ap.add_argument("--semantic-case-names", action="store_true")
     args = ap.parse_args()
 
     if args.data_root is None:
         args.data_root = f"data/benchmarks/{args.strict_version}/{args.equation}"
     if args.prefix is None:
         version_suffix = str(args.strict_version).upper()
-        args.prefix = (
-            f"WBENCH_{version_suffix}"
-            if args.equation == "wave"
-            else f"HBENCH_{version_suffix}"
-        )
+        if str(args.strict_version).lower() == STRICT_V3_DIVERSE_VERSION:
+            args.prefix = "WSTRICTV3D" if args.equation == "wave" else "HSTRICTV3D"
+        else:
+            args.prefix = (
+                f"WBENCH_{version_suffix}"
+                if args.equation == "wave"
+                else f"HBENCH_{version_suffix}"
+            )
     if args.alpha is None:
         args.alpha = 0.02 if args.equation == "wave" else 0.01
     if args.beta is None:
@@ -1244,6 +1651,10 @@ def parse_args() -> argparse.Namespace:
         and args.equation == "heat"
     ):
         args.min_effect_final_rel_ood = 0.30
+    if str(args.strict_version).lower() == STRICT_V3_DIVERSE_VERSION:
+        if args.diversity_profile == "none":
+            args.diversity_profile = STRICT_V3_DIVERSE_VERSION
+        args.semantic_case_names = True
     return args
 
 
@@ -1267,6 +1678,15 @@ def main() -> None:
         seed=args.seed,
         strict_version=args.strict_version,
     )
+    diversity_state = (
+        init_diversity_state(
+            candidates=candidates,
+            target_count=args.target_count,
+            quota_multiplier=args.diversity_quota_multiplier,
+        )
+        if args.diversity_profile != "none"
+        else None
+    )
 
     xs = np.linspace(0.0, args.length, args.nx)
     rng = np.random.default_rng(args.seed)
@@ -1278,15 +1698,13 @@ def main() -> None:
     for candidate in candidates:
         if len(accepted_records) >= args.target_count:
             break
-        name = f"{args.prefix}_{next_index:03d}"
+        name = semantic_case_name(
+            args.prefix,
+            candidate,
+            next_index,
+            enabled=bool(args.semantic_case_names),
+        )
         next_index += 1
-        problem_paths = [
-            data_root / "json" / f"{name}.json",
-            data_root / "2D" / f"{name}.csv",
-            data_root / "2D" / f"{name}_ood.csv",
-        ]
-        if not args.overwrite and any(path.exists() for path in problem_paths):
-            raise FileExistsError(f"strict problem output already exists for {name}; use a new prefix/root or --overwrite")
 
         attempt_seed = int(rng.integers(1, 2**31 - 1))
         case_rng = np.random.default_rng(attempt_seed)
@@ -1326,6 +1744,51 @@ def main() -> None:
             print(f"[reject] {name} candidate={candidate.candidate_id} reason={final_reason}")
             continue
 
+        diversity_info: dict[str, Any] | None = None
+        diversity_vector: np.ndarray | None = None
+        if diversity_state is not None:
+            diversity_ok, diversity_reason, diversity_info = assess_diversity_acceptance(
+                candidate=candidate,
+                accepted_attempt=accepted_attempt,
+                xs=xs,
+                state=diversity_state,
+                args=args,
+            )
+            if not diversity_ok:
+                metrics = accepted_attempt["effect_metrics"]
+                diag = accepted_attempt["numerical_diagnostics"]
+                rejected_records.append(
+                    {
+                        **base_record,
+                        "accepted": False,
+                        "f_scale": accepted_attempt["f_scale"],
+                        "scaled_f_expr": accepted_attempt["scaled_f_expr"],
+                        **metrics,
+                        **diag,
+                        "reason": diversity_reason,
+                        "diversity": json_safe(diversity_info),
+                    }
+                )
+                print(f"[reject] {name} candidate={candidate.candidate_id} reason={diversity_reason}")
+                continue
+            diversity_vector = forcing_shape_vector(candidate.original_f_expr, xs)
+            name = semantic_case_name(
+                args.prefix,
+                candidate,
+                len(accepted_records) + args.start_index,
+                enabled=bool(args.semantic_case_names),
+            )
+            case.name = name
+            base_record["name"] = name
+
+        problem_paths = [
+            data_root / "json" / f"{name}.json",
+            data_root / "2D" / f"{name}.csv",
+            data_root / "2D" / f"{name}_ood.csv",
+        ]
+        if not args.overwrite and any(path.exists() for path in problem_paths):
+            raise FileExistsError(f"strict problem output already exists for {name}; use a new prefix/root or --overwrite")
+
         trace = solution
         n_id = int(round(args.t_id_end / args.snapshot_dt)) + 1
         write_meta(
@@ -1335,6 +1798,7 @@ def main() -> None:
             args=args,
             policy=policy,
             accepted_attempt=accepted_attempt,
+            diversity_info=diversity_info,
             idx=len(accepted_records) + args.start_index,
         )
         write_grid_csv(data_root / "2D" / f"{name}.csv", trace.ts[:n_id], trace.xs, trace.U[:n_id])
@@ -1365,7 +1829,11 @@ def main() -> None:
             **metrics,
             **diag,
         }
+        if diversity_info is not None:
+            row["diversity"] = json_safe(diversity_info)
         accepted_records.append(row)
+        if diversity_state is not None and diversity_info is not None and diversity_vector is not None:
+            update_diversity_state(state=diversity_state, info=diversity_info, vector=diversity_vector)
         manifest_rows.append(row)
         print(
             f"[accept] {name} family={candidate.family} scale={accepted_attempt['f_scale']:.4g} "
@@ -1388,6 +1856,7 @@ def main() -> None:
         policy=policy,
         accepted=accepted_records,
         rejected=rejected_records,
+        diversity_state=diversity_state,
     )
     with (data_root / "summary.json").open("w", encoding="utf-8") as fp:
         json.dump(json_safe(summary), fp, ensure_ascii=False, indent=2, allow_nan=False)
@@ -1397,10 +1866,16 @@ def main() -> None:
         f"root={data_root} summary={data_root / 'summary.json'}"
     )
     if len(accepted_records) < args.target_count:
+        message = (
+            f"target-count not reached: accepted={len(accepted_records)} target={args.target_count}. "
+            "Increase --candidate-count, use a repaired second pass, or pass --allow-underfill for an exploratory run."
+        )
         print(
-            "[warn] target-count not reached. Increase --candidate-count or report under-fill; strict gates were not weakened.",
+            f"[warn] {message} Strict gates were not weakened.",
             file=sys.stderr,
         )
+        if not args.allow_underfill:
+            raise SystemExit(message)
 
 
 if __name__ == "__main__":

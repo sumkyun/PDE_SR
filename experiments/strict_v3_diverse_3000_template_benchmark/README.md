@@ -1,0 +1,168 @@
+# strict_v3_diverse 3000-template benchmark experiment
+
+## Purpose
+
+Create a new versioned strict-v3 diverse benchmark without touching strict-v2, using 3000 unique symbolic skeleton templates and retaining one numeric realization per skeleton. The official corpus is:
+
+- `heat`: 300 accepted cases
+- `wave`: 300 accepted cases
+- heat/wave survivor candidate IDs are disjoint: 600 unique skeleton survivors total
+
+All accepted cases compare the forced solution against the identical `f(x)=0` counterfactual. The effect gates were not weakened:
+
+- `effect_rel_id >= 0.30`
+- `effect_rel_ood >= 0.30`
+- `effect_rel_late_ood >= 0.25`
+
+## Generated candidate pool
+
+- Candidate file: `data/benchmarks/strict_v3_diverse_300x2/f_candidates.json`
+- Skeleton templates: 3000
+- Unique skeleton signatures: 3000
+- Missing skeleton signatures: 0
+- Families: boundary layer, chirp phase, Fourier combo, Gaussian mixture, localized wave packet, multiscale hybrid, nested trig modulation, polynomial, product polynomial/Fourier, rational, smooth-step, sqrt-boundary mix.
+
+## Official corpus locations
+
+The generated data directory is ignored by git and can be regenerated from the commands below.
+
+- Heat: `data/benchmarks/strict_v3_diverse_300x2/heat`
+- Wave: `data/benchmarks/strict_v3_diverse_300x2/wave`
+- Candidate pool after excluding heat survivors for wave: `data/benchmarks/strict_v3_diverse_300x2/f_candidates_wave_disjoint_after_heat.json`
+
+## Acceptance summary
+
+| Equation | Accepted | JSON files | 2D CSV files | SR dirs | Min effect ID | Min effect OOD | Min late OOD | Underfilled |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| heat | 300 | 300 | 600 | 300 | 0.3005 | 0.3274 | 0.2890 | false |
+| wave | 300 | 300 | 600 | 300 | 0.3001 | 0.3265 | 0.2759 | false |
+
+Additional checks:
+
+- Heat accepted candidate IDs unique: yes
+- Wave accepted candidate IDs unique: yes
+- Heat/wave candidate overlap: 0
+- Shape-similarity gate for final wave: max 0.9838 < threshold 0.985
+
+## Wave under-fill and repair note
+
+The first disjoint wave run reached 267/300 with strict effect/numeric/shape gates. Rejection counts included many `weak_effect_id` and `solution_too_large`, plus quota saturation. To preserve the f-vs-zero effect requirement and the shape-similarity gate, the final 33 wave cases were replayed from candidates that had already passed effect/numeric/shape gates but were rejected only by quota caps.
+
+This means:
+
+- Effect gates were not weakened.
+- Numeric stability/recovery gates were not weakened.
+- Shape-similarity gate was not weakened.
+- Only quota cap strictness was relaxed for the 33-case wave supplement.
+
+Supplement script: `experiments/strict_v3_diverse_3000_template_benchmark/replay_wave_quota_rejects.py`
+
+Merge script: `experiments/strict_v3_diverse_3000_template_benchmark/merge_wave_quota_supplement.py`
+
+## Reproduction commands
+
+Run from repository root. Expected final outputs are 300 heat cases, 300 wave cases, 3000 unique source skeletons, and zero heat/wave survivor overlap.
+
+```bash
+# 1) Generate the 3000-template strict_v3 source candidate cache.
+uv run --with numpy python gen_data/generate_strict_v3_diverse_candidates.py \
+  --count 3000 \
+  --seed 20260609 \
+  --prefix STRICTV3D_SKEL \
+  --resamples-per-skeleton 8 \
+  --json-out data/benchmarks/strict_v3_diverse_300x2/f_candidates.json \
+  --csv-out data/benchmarks/strict_v3_diverse_300x2/f_candidates.csv
+
+# 2) Generate official heat from the full 3000-template cache.
+uv run --with numpy python gen_data/generate_strict_benchmarks.py \
+  --equation heat \
+  --strict-version strict_v3_diverse \
+  --candidate-json data/benchmarks/strict_v3_diverse_300x2/f_candidates.json \
+  --data-root data/benchmarks/strict_v3_diverse_300x2/heat \
+  --candidate-count 3000 \
+  --target-count 300 \
+  --seed 20260609 \
+  --f-scale-schedule 1,2,4,8,16 \
+  --preprocess \
+  --diversity-quota-multiplier 2.5
+
+# 3) Exclude heat survivors so wave uses disjoint symbolic skeletons.
+uv run python experiments/strict_v3_diverse_3000_template_benchmark/make_wave_disjoint_candidates.py \
+  --source data/benchmarks/strict_v3_diverse_300x2/f_candidates.json \
+  --exclude-summary data/benchmarks/strict_v3_diverse_300x2/heat/summary.json \
+  --out data/benchmarks/strict_v3_diverse_300x2/f_candidates_wave_disjoint_after_heat.json
+
+# 4) Run the primary disjoint wave pass.
+# This is explicitly allowed to under-fill so the strict rejects can be audited
+# before the quota-only repair pass.
+uv run --with numpy python gen_data/generate_strict_benchmarks.py \
+  --equation wave \
+  --strict-version strict_v3_diverse \
+  --candidate-json data/benchmarks/strict_v3_diverse_300x2/f_candidates_wave_disjoint_after_heat.json \
+  --data-root data/benchmarks/strict_v3_diverse_300x2/wave \
+  --candidate-count 2700 \
+  --target-count 300 \
+  --seed 20260609 \
+  --f-scale-schedule 1,2,4,8,16 \
+  --preprocess \
+  --diversity-quota-multiplier 2.5 \
+  --allow-underfill
+
+# 5) Replay quota-only rejects into a separate supplement root.
+uv run --with numpy python experiments/strict_v3_diverse_3000_template_benchmark/replay_wave_quota_rejects.py
+
+# 6) Merge the supplement into the final wave root.
+# The merge script recomputes final pairwise shape similarity from original_f_expr
+# and fails if the final 300-case shape gate does not pass.
+uv run --with numpy python experiments/strict_v3_diverse_3000_template_benchmark/merge_wave_quota_supplement.py
+
+# 7) Heat recovery diagnostic.
+uv run --with numpy --with pandas python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit.py \
+  --sample-count 300 --top-k 12
+```
+
+## Heat recovery audit
+
+Audit script: `experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit.py`
+
+This is not an LLM symbolic-formula benchmark. It checks whether generated heat data exposes the true forcing signal strongly enough to recover.
+
+Results over all 300 heat cases:
+
+- SR target vs true scaled `f`: 300/300 near-exact
+- SR-target NMSE median: `1.12e-20`
+- SR-target NMSE max: `5.64e-20`
+- SR-target correlation median: `1.0`
+- Blind dictionary baseline, top-k 12:
+  - corr >= 0.85: 294/300
+  - corr >= 0.70: 300/300
+  - NMSE median: `0.0026`
+  - NMSE p90: `0.0928`
+
+Detailed audit: `experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit/HEAT_RECOVERY_AUDIT.md`
+
+## Verification commands run
+
+```bash
+uv run --with numpy --with pandas python -m unittest \
+  tests.test_strict_v3_diverse_generation \
+  tests.test_strict_counterfactual \
+  tests.test_strict_smoke_outputs
+
+uv run --with numpy --with pandas python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit.py \
+  --sample-count 300 --top-k 12 \
+  --output-dir /tmp/pdesr_heat_recovery_audit
+
+uv run python -m py_compile \
+  gen_data/generate_strict_v3_diverse_candidates.py \
+  gen_data/generate_strict_benchmarks.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/make_wave_disjoint_candidates.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/replay_wave_quota_rejects.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/merge_wave_quota_supplement.py \
+  tests/test_strict_v3_diverse_generation.py
+```
+
+All completed successfully. Unit tests: 21 passed.
