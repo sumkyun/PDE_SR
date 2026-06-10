@@ -23,7 +23,8 @@
     "diff_max_abs_ood": 2.2877641979859615,
     "initial_max_abs_mismatch": 5.551115123125783e-16,
     "image": "images/HSTRICTV3D_GSTEPSMIX_0071_uf_vs_u0.png",
-    "scaled_f_expr": "(4)*((4.8270522)*(-1.1528377*(1/(1 + exp(-44.765202*(x - 0.52462753)))) + 0.51324779*(1/(1 + exp(-38.422173*(x - 0.61491542))))))"
+    "scaled_f_expr": "(4)*((4.8270522)*(-1.1528377*(1/(1 + exp(-44.765202*(x - 0.52462753)))) + 0.51324779*(1/(1 + exp(-38.422173*(x - 0.61491542))))))",
+    "display_f_expr": "(19.31)*(-1.15*(1/(1 + exp(-44.77*(x - 0.52)))) + 0.51*(1/(1 + exp(-38.42*(x - 0.61)))))"
   },
   {
     "name": "HSTRICTV3D_GSQRTSMIX_0193",
@@ -49,7 +50,8 @@
     "diff_max_abs_ood": 1.6790411527855285,
     "initial_max_abs_mismatch": 7.771561172376096e-16,
     "image": "images/HSTRICTV3D_GSQRTSMIX_0193_uf_vs_u0.png",
-    "scaled_f_expr": "(4)*((7.8066256)*((0.2359883*sqrt(x + 0.001) + 1.0475619*sqrt(x + 0.001)*(x - 0.5))*sin(2*pi*x)))"
+    "scaled_f_expr": "(4)*((7.8066256)*((0.2359883*sqrt(x + 0.001) + 1.0475619*sqrt(x + 0.001)*(x - 0.5))*sin(2*pi*x)))",
+    "display_f_expr": "(31.23)*((0.24*sqrt(x + 0.001) + 1.05*sqrt(x + 0.001)*(x - 0.50))*sin(2*pi*x))"
   },
   {
     "name": "HSTRICTV3D_GENVFSLOC_0224",
@@ -75,7 +77,8 @@
     "diff_max_abs_ood": 1.550032508330753,
     "initial_max_abs_mismatch": 4.996003610813204e-16,
     "image": "images/HSTRICTV3D_GENVFSLOC_0224_uf_vs_u0.png",
-    "scaled_f_expr": "(8)*((550.39697)*(1.2743001*exp(-((x - 0.35500475)/0.12671536)**2)*(x - 0.35500475)**2*sin(7*pi*x)))"
+    "scaled_f_expr": "(8)*((550.39697)*(1.2743001*exp(-((x - 0.35500475)/0.12671536)**2)*(x - 0.35500475)**2*sin(7*pi*x)))",
+    "display_f_expr": "(4403.18)*(1.27*exp(-((x - 0.36)/0.13)**2)*(x - 0.36)**2*sin(7*pi*x))"
   },
   {
     "name": "HSTRICTV3D_GPRODSEDGE_0033",
@@ -101,7 +104,8 @@
     "diff_max_abs_ood": 0.11363241174966217,
     "initial_max_abs_mismatch": 5.273559366969494e-16,
     "image": "images/HSTRICTV3D_GPRODSEDGE_0033_uf_vs_u0.png",
-    "scaled_f_expr": "(4)*((390.18789)*((sqrt(x + 0.001)*sqrt(1 - x + 0.001))*(0.63090742*(x - 0.5)**4)*(-0.5082049*cos(5*pi*x))))"
+    "scaled_f_expr": "(4)*((390.18789)*((sqrt(x + 0.001)*sqrt(1 - x + 0.001))*(0.63090742*(x - 0.5)**4)*(-0.5082049*cos(5*pi*x))))",
+    "display_f_expr": "(1560.75)*((sqrt(x + 0.001)*sqrt(1 - x + 0.001))*(0.63*(x - 0.50)**4)*(-0.51*cos(5*pi*x)))"
   },
   {
     "name": "HSTRICTV3D_GGAUSSLOC_0250",
@@ -127,7 +131,8 @@
     "diff_max_abs_ood": 5.258083317028701,
     "initial_max_abs_mismatch": 2.220446049250313e-16,
     "image": "images/HSTRICTV3D_GGAUSSLOC_0250_uf_vs_u0.png",
-    "scaled_f_expr": "(16)*((2.9581273)*(-1.235409*exp(-((x - 0.89637664)/0.1224428)**2)))"
+    "scaled_f_expr": "(16)*((2.9581273)*(-1.235409*exp(-((x - 0.89637664)/0.1224428)**2)))",
+    "display_f_expr": "(47.33)*(-1.24*exp(-((x - 0.90)/0.12)**2))"
   },
   {
     "name": "HSTRICTV3D_GCOMPSMIX_0084",
@@ -153,7 +158,8 @@
     "diff_max_abs_ood": 1.4940210582205378,
     "initial_max_abs_mismatch": 5.551115123125783e-16,
     "image": "images/HSTRICTV3D_GCOMPSMIX_0084_uf_vs_u0.png",
-    "scaled_f_expr": "(8)*((1.2470643)*((-1.9234475*sin(6*pi*x + 0.3125208*cos(5*pi*x))) + 0.52664878*(x - 0.5)**2))"
+    "scaled_f_expr": "(8)*((1.2470643)*((-1.9234475*sin(6*pi*x + 0.3125208*cos(5*pi*x))) + 0.52664878*(x - 0.5)**2))",
+    "display_f_expr": "(9.98)*((-1.92*sin(6*pi*x + 0.31*cos(5*pi*x))) + 0.53*(x - 0.50)**2)"
   },
   {
     "name": "HSTRICTV3D_GFOURSMIX_0290",
@@ -179,7 +185,8 @@
     "diff_max_abs_ood": 1.895679760728265,
     "initial_max_abs_mismatch": 5.551115123125783e-16,
     "image": "images/HSTRICTV3D_GFOURSMIX_0290_uf_vs_u0.png",
-    "scaled_f_expr": "(16)*((1.5858436)*(-1.093983*cos(3*pi*x) + 0.36464514*cos(11*pi*x) + 1.400154*sin(5*pi*x)))"
+    "scaled_f_expr": "(16)*((1.5858436)*(-1.093983*cos(3*pi*x) + 0.36464514*cos(11*pi*x) + 1.400154*sin(5*pi*x)))",
+    "display_f_expr": "(25.37)*(-1.09*cos(3*pi*x) + 0.36*cos(11*pi*x) + 1.40*sin(5*pi*x))"
   },
   {
     "name": "HSTRICTV3D_GRATSGLOB_0075",
@@ -205,7 +212,8 @@
     "diff_max_abs_ood": 2.572617560017868,
     "initial_max_abs_mismatch": 8.326672684688674e-16,
     "image": "images/HSTRICTV3D_GRATSGLOB_0075_uf_vs_u0.png",
-    "scaled_f_expr": "(4)*((1.1244755)*(0.78272498/(1 + 93.050409*(x - 0.6219021)**2) + 1.2944851/(1 + 41.406489*(x - 0.44171716)**2) + 2.1604964/(1 + 7.4552464*(x - 0.32273785)**2) - 1.1999675/(1 + 12.994157*(x - 0.69756595)**2)))"
+    "scaled_f_expr": "(4)*((1.1244755)*(0.78272498/(1 + 93.050409*(x - 0.6219021)**2) + 1.2944851/(1 + 41.406489*(x - 0.44171716)**2) + 2.1604964/(1 + 7.4552464*(x - 0.32273785)**2) - 1.1999675/(1 + 12.994157*(x - 0.69756595)**2)))",
+    "display_f_expr": "(4.50)*(0.78/(1 + 93.05*(x - 0.62)**2) + 1.29/(1 + 41.41*(x - 0.44)**2) + 2.16/(1 + 7.46*(x - 0.32)**2) - 1.20/(1 + 12.99*(x - 0.70)**2))"
   },
   {
     "name": "HSTRICTV3D_GBNDSEDGE_0288",
@@ -231,7 +239,8 @@
     "diff_max_abs_ood": 2.04417582903812,
     "initial_max_abs_mismatch": 2.7755575615628914e-16,
     "image": "images/HSTRICTV3D_GBNDSEDGE_0288_uf_vs_u0.png",
-    "scaled_f_expr": "(16)*((2.2970337)*(2.0803806*exp(-((1 - x)/0.054893282)**2)*cos(2*pi*x)))"
+    "scaled_f_expr": "(16)*((2.2970337)*(2.0803806*exp(-((1 - x)/0.054893282)**2)*cos(2*pi*x)))",
+    "display_f_expr": "(36.75)*(2.08*exp(-((1 - x)/0.05)**2)*cos(2*pi*x))"
   },
   {
     "name": "HSTRICTV3D_GCHIRPSLOC_0153",
@@ -257,6 +266,7 @@
     "diff_max_abs_ood": 1.0545335886264142,
     "initial_max_abs_mismatch": 6.661338147750939e-16,
     "image": "images/HSTRICTV3D_GCHIRPSLOC_0153_uf_vs_u0.png",
-    "scaled_f_expr": "(8)*((15.282115)*(exp(-((x - 0.49607999)/0.15007987)**2)*(-0.52755635*cos(pi*(3*x + 3.3373251*x**2)))))"
+    "scaled_f_expr": "(8)*((15.282115)*(exp(-((x - 0.49607999)/0.15007987)**2)*(-0.52755635*cos(pi*(3*x + 3.3373251*x**2)))))",
+    "display_f_expr": "(122.26)*(exp(-((x - 0.50)/0.15)**2)*(-0.53*cos(pi*(3*x + 3.34*x**2))))"
   }
 ]

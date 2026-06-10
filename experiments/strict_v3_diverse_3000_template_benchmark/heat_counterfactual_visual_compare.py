@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -39,6 +40,31 @@ PREFERRED_GRAMMARS = [
 ]
 
 
+def find_korean_font() -> Path | None:
+    candidates = [
+        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
+        Path("/usr/share/fonts/truetype/unfonts-core/UnDotum.ttf"),
+        Path("/usr/share/fonts/truetype/unfonts-core/UnGraphic.ttf"),
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    return None
+
+
+def configure_matplotlib_korean_font() -> None:
+    import matplotlib.pyplot as plt
+    from matplotlib import font_manager
+
+    font_path = find_korean_font()
+    if font_path is None:
+        return
+    font_manager.fontManager.addfont(str(font_path))
+    font_name = font_manager.FontProperties(fname=str(font_path)).get_name()
+    plt.rcParams["font.family"] = font_name
+    plt.rcParams["axes.unicode_minus"] = False
+
+
 def load_grid_csv(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     with path.open(newline="", encoding="utf-8") as fp:
         reader = csv.reader(fp)
@@ -61,6 +87,40 @@ def fmt(value: float | int | None, digits: int = 4) -> str:
 def md_inline_code(value: object) -> str:
     text = str(value).replace("`", "\\`")
     return f"`{text}`"
+
+
+def md_table_cell(value: object) -> str:
+    return str(value).replace("|", "\\|")
+
+
+def readable_formula(expr: object) -> str:
+    """Return a display-only f(x) formula with less numeric noise.
+
+    The exact generated expression remains in ``scaled_f_expr`` in the JSON/CSV
+    outputs.  This version is for the human-facing Markdown/PDF report.
+    """
+
+    text = str(expr)
+    leading_product = re.match(
+        r"^\(([-+]?\d+(?:\.\d+)?)\)\*\(\(([-+]?\d+(?:\.\d+)?)\)\*\((.*)\)\)$",
+        text,
+    )
+    if leading_product:
+        a, b, body = leading_product.groups()
+        text = f"({float(a) * float(b):.10g})*({body})"
+
+    number = re.compile(r"(?<![A-Za-z_])[-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?", re.IGNORECASE)
+
+    def repl(match: re.Match[str]) -> str:
+        token = match.group(0)
+        if "." not in token and "e" not in token.lower():
+            return token
+        value = float(token)
+        if 0 < abs(value) < 0.01:
+            return f"{value:.3g}"
+        return f"{value:.2f}"
+
+    return number.sub(repl, text)
 
 
 def select_cases(accepted: list[dict[str, Any]], count: int) -> list[dict[str, Any]]:
@@ -160,6 +220,7 @@ def make_plot(
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    configure_matplotlib_korean_font()
     diff = forced - zero
     abs_diff = np.abs(diff)
     u_limit = max(float(np.max(np.abs(forced))), float(np.max(np.abs(zero))), 1e-12)
@@ -168,14 +229,14 @@ def make_plot(
 
     fig, axes = plt.subplots(2, 2, figsize=(13.5, 8.2), constrained_layout=True)
     im0 = axes[0, 0].imshow(forced, aspect="auto", extent=extent, cmap="coolwarm", vmin=-u_limit, vmax=u_limit)
-    axes[0, 0].set_title("U_f: forced solution (f ≠ 0)")
+    axes[0, 0].set_title("U_f: 외력이 있는 해 (f ≠ 0)")
     im1 = axes[0, 1].imshow(zero, aspect="auto", extent=extent, cmap="coolwarm", vmin=-u_limit, vmax=u_limit)
-    axes[0, 1].set_title("U_0: zero-forcing counterfactual (f = 0)")
+    axes[0, 1].set_title("U_0: 외력을 제거한 비교 해 (f = 0)")
     im2 = axes[1, 0].imshow(abs_diff, aspect="auto", extent=extent, cmap="magma", vmin=0.0, vmax=diff_max)
-    axes[1, 0].set_title("|U_f - U_0|")
+    axes[1, 0].set_title("|U_f - U_0|: 두 해의 차이")
     axes[1, 1].plot(xs, forcing, color="#1f77b4", lw=2.0)
     axes[1, 1].axhline(0.0, color="black", lw=0.8, alpha=0.6)
-    axes[1, 1].set_title("scaled forcing f(x)")
+    axes[1, 1].set_title("사용한 외력 함수 f(x)")
     axes[1, 1].set_xlabel("x")
     axes[1, 1].set_ylabel("f(x)")
     axes[1, 1].grid(alpha=0.25)
@@ -188,9 +249,9 @@ def make_plot(
     fig.colorbar(im2, ax=axes[1, 0], shrink=0.85)
     fig.suptitle(
         (
-            f"{name} | effect_id={metrics['effect_rel_id']:.3f}, "
-            f"effect_ood={metrics['effect_rel_ood']:.3f}, "
-            f"late_ood={metrics['effect_rel_late_ood']:.3f}"
+            f"{name} | ID 차이={metrics['effect_rel_id']:.3f}, "
+            f"전체 차이={metrics['effect_rel_ood']:.3f}, "
+            f"후반 차이={metrics['effect_rel_late_ood']:.3f}"
         ),
         fontsize=13,
     )
@@ -252,6 +313,7 @@ def analyze_case(row: dict[str, Any], data_root: Path, images_dir: Path) -> dict
         "initial_max_abs_mismatch": float(np.max(np.abs(forced[0] - zero[0]))),
         "image": f"images/{image_name}",
         "scaled_f_expr": generation["scaled_f_expr"],
+        "display_f_expr": readable_formula(generation["scaled_f_expr"]),
     }
 
 
@@ -267,18 +329,60 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
     )
 
     md = [
-        "# Heat f(x) vs f=0 visual comparison",
+        "# Heat 데이터: f(x)를 넣었을 때와 f=0일 때의 차이 비교",
         "",
-        "This report samples 10 accepted `strict_v3_diverse` heat cases and compares the saved forced solution `U_f` against a regenerated same-IC/BC/PDE zero-forcing counterfactual `U_0`.",
+        "이 문서는 생성된 heat 데이터 300개 중 10개를 골라, 실제로 외력 함수 `f(x)`가 해(solution)를 얼마나 바꾸는지 눈으로 확인하기 위한 보고서입니다.",
         "",
-        f"- Data root: `{data_root}`",
-        "- Image window: full OOD trajectory, `t ∈ [0, 10]`.",
-        "- `U_f` and `U_0` panels use the same color scale per case.",
-        "- Numeric effect values are recomputed from `U_f` and regenerated `U_0`; they match the stored acceptance semantics.",
+        "비교 방법은 단순합니다. 같은 초기조건, 같은 경계조건, 같은 PDE 설정을 그대로 두고, 아래 두 경우만 비교했습니다.",
         "",
-        "## Numeric summary",
+        "- `U_f`: 생성된 외력 함수 `f(x)`를 넣어서 푼 해입니다. 즉 `f ≠ 0`인 원래 데이터입니다.",
+        "- `U_0`: 외력만 제거해서 `f(x)=0`으로 다시 푼 비교용 해입니다.",
+        "- 두 그림이 확실히 다르면, 이 데이터에서는 `f(x)`가 PDE 해에 실제로 의미 있는 변화를 만든다는 뜻입니다.",
         "",
-        "| case | family | bucket | f_rms | effect_id | effect_ood | late_ood | final_ood | diff_rms_ood | max_abs_diff | image |",
+        f"- 데이터 위치: `{data_root}`",
+        "- 그림 범위: 전체 시간 구간 `t ∈ [0, 10]`입니다.",
+        "- 각 케이스에서 `U_f`와 `U_0`는 같은 색 범위를 써서 바로 비교할 수 있게 했습니다.",
+        "- `U_0`는 파일에 저장돼 있던 것이 아니라, 저장된 metadata의 같은 초기조건/경계조건/PDE/grid로 다시 계산했습니다.",
+        "",
+        "## 이름과 약어 뜻",
+        "",
+        "- `PDE`: partial differential equation, 즉 편미분방정식입니다. 여기서는 heat equation 데이터를 뜻합니다.",
+        "- `u(t, x)`: 시간 `t`, 공간 위치 `x`에서의 해 값입니다.",
+        "- `케이스`: 한 개의 생성 샘플입니다. 예를 들어 `HSTRICTV3D_GSTEPSMIX_0071` 같은 이름은 샘플을 구분하기 위한 ID입니다.",
+        "- `함수 종류`: `smooth_step_combo`, `gaussian_mixture`처럼 외력 함수 `f(x)`를 만든 내부 family 이름입니다.",
+        "- `버킷`: `GSTEP/SMIX`처럼 benchmark가 다양하게 섞였는지 확인하기 위한 내부 분류입니다. 앞쪽은 symbolic grammar, 뒤쪽은 함수 모양/위치 분류입니다.",
+        "- `외력 스케일 배수`: 생성 후 외력 효과가 충분히 커지도록 `f(x)` 전체에 곱한 배수입니다.",
+        "- 각 케이스의 수식은 읽기 쉽게 표시용으로 소수 둘째 자리까지 반올림했습니다. 정확한 원식은 JSON 파일의 `scaled_f_expr`에 남겨두었습니다.",
+        "",
+        "## 그림 읽는 법",
+        "",
+        "각 케이스의 그림은 네 칸입니다.",
+        "",
+        "1. 왼쪽 위 `U_f`: 외력 `f(x)`를 넣었을 때의 해입니다.",
+        "2. 오른쪽 위 `U_0`: 외력을 0으로 없앴을 때의 해입니다.",
+        "3. 왼쪽 아래 `|U_f - U_0|`: 두 해가 얼마나 다른지 절댓값으로 표시한 그림입니다. 밝을수록 차이가 큽니다.",
+        "4. 오른쪽 아래 `f(x)`: 그 케이스에서 실제로 사용한 외력 함수의 x 방향 모양입니다.",
+        "",
+        "여기서 `x`는 공간 위치, `t`는 시간입니다. Heat equation은 시간에 따라 공간 분포 `u(t, x)`가 변하므로, 위 그림들은 `u(t, x)`를 시간-공간 heatmap으로 보여줍니다.",
+        "",
+        "## 지표 뜻",
+        "",
+        "| 지표 | 뜻 | 어떻게 해석하면 되는가 |",
+        "| --- | --- | --- |",
+        "| `f_rms` | 외력 함수 `f(x)`의 평균적인 크기입니다. RMS는 root mean square입니다. | 값이 클수록 외력 자체의 크기가 큽니다. 단, 해가 얼마나 달라지는지는 PDE/경계/위치에 따라 달라질 수 있습니다. |",
+        "| `effect_id` | 학습/기본 시간 구간인 `t ∈ [0, 1]`에서 `U_f`와 `U_0`의 상대 차이입니다. | 0이면 차이가 없고, 클수록 외력이 초반 해를 많이 바꿉니다. 이 데이터 생성에서는 최소 0.30 이상을 요구했습니다. |",
+        "| `effect_ood` | 전체 시간 구간 `t ∈ [0, 10]`에서 `U_f`와 `U_0`의 상대 차이입니다. | OOD는 더 긴 시간까지 본다는 뜻입니다. 값이 1 근처거나 그 이상이면 두 해가 매우 다르다고 보면 됩니다. |",
+        "| `late_ood` | OOD 구간의 후반부에서 본 상대 차이입니다. | 시간이 지난 뒤에도 외력 효과가 사라지지 않는지 보는 지표입니다. 이 데이터 생성에서는 최소 0.25 이상을 요구했습니다. |",
+        "| `final_ood` | 마지막 시간 slice, 즉 `t=10`에서만 본 상대 차이입니다. | 마지막 순간에 두 해가 얼마나 다른지 보여줍니다. |",
+        "| `diff_rms_ood` | 전체 시간 구간에서 `U_f - U_0` 차이의 RMS 크기입니다. | 해 값 단위로 본 평균적인 차이입니다. |",
+        "| `max_abs_diff` | 전체 시간 구간에서 `|U_f - U_0|`의 최댓값입니다. | 가장 크게 벌어진 지점의 차이입니다. |",
+        "| `initial-condition mismatch` | `t=0`에서 두 해가 같은 초기조건에서 시작했는지 확인한 값입니다. | `1e-15` 수준이면 수치 오차만 있고 같은 초기조건이라고 보면 됩니다. |",
+        "",
+        "상대 차이 지표들은 모두 대략 `||U_f - U_0|| / max(||U_f||, ||U_0||)` 형태입니다. 그래서 0이면 동일, 0.3이면 꽤 보이는 차이, 1 근처 이상이면 두 해가 매우 다르다는 식으로 읽으면 됩니다.",
+        "",
+        "## 수치 요약",
+        "",
+        "| 케이스 | 함수 종류 | 버킷 | f RMS | ID 차이 | 전체 차이 | 후반 차이 | 마지막 차이 | 평균 차이 | 최대 차이 | 그림 |",
         "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for row in results:
@@ -286,9 +390,9 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
             "| "
             + " | ".join(
                 [
-                    str(row["name"]),
-                    str(row["family"]),
-                    f"{row['grammar_bucket']}/{row['shape_bucket']}",
+                    md_table_cell(row["name"]),
+                    md_table_cell(row["family"]),
+                    md_table_cell(f"{row['grammar_bucket']}/{row['shape_bucket']}"),
                     fmt(row["f_rms"], 3),
                     fmt(row["effect_rel_id"], 3),
                     fmt(row["effect_rel_ood"], 3),
@@ -304,7 +408,7 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
     md.extend(
         [
             "",
-            "## Visual comparisons",
+            "## 케이스별 그림과 사용한 f(x) 식",
             "",
         ]
     )
@@ -313,12 +417,12 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
             [
                 f"### {row['name']} — {row['family']} ({row['grammar_bucket']}/{row['shape_bucket']})",
                 "",
-                f"- f scale: `{fmt(row['f_scale'], 1)}`",
-                f"- f RMS: `{fmt(row['f_rms'], 4)}`",
-                f"- effect_id / effect_ood / late_ood: `{fmt(row['effect_rel_id'], 4)}` / `{fmt(row['effect_rel_ood'], 4)}` / `{fmt(row['effect_rel_late_ood'], 4)}`",
-                f"- OOD diff RMS / max abs diff: `{fmt(row['diff_rms_ood'], 4)}` / `{fmt(row['diff_max_abs_ood'], 4)}`",
-                f"- initial-condition mismatch check, max |U_f(0)-U_0(0)|: `{row['initial_max_abs_mismatch']:.2e}`",
-                f"- scaled `f(x)`: {md_inline_code(row['scaled_f_expr'])}",
+                f"- 외력 스케일 배수: `{fmt(row['f_scale'], 1)}`",
+                f"- 외력 RMS 크기: `{fmt(row['f_rms'], 4)}`",
+                f"- ID 차이 / 전체 OOD 차이 / 후반 OOD 차이: `{fmt(row['effect_rel_id'], 4)}` / `{fmt(row['effect_rel_ood'], 4)}` / `{fmt(row['effect_rel_late_ood'], 4)}`",
+                f"- 전체 구간 평균 차이 / 최대 차이: `{fmt(row['diff_rms_ood'], 4)}` / `{fmt(row['diff_max_abs_ood'], 4)}`",
+                f"- 초기조건 동일성 확인, max |U_f(0)-U_0(0)|: `{row['initial_max_abs_mismatch']:.2e}`",
+                f"- 실제 사용한 `f(x)` 식(표시용 반올림): {md_inline_code(row['display_f_expr'])}",
                 "",
                 f"![{row['name']}]({row['image']})",
                 "",
@@ -326,11 +430,12 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
         )
     md.extend(
         [
-            "## Files",
+            "## 생성 파일",
             "",
-            "- `heat_counterfactual_visual_compare_rows.csv`: row-level numeric values.",
-            "- `heat_counterfactual_visual_compare_rows.json`: same values plus formulas.",
-            "- `images/*.png`: visual comparisons.",
+            "- `heat_counterfactual_visual_compare_rows.csv`: 케이스별 수치값 표입니다.",
+            "- `heat_counterfactual_visual_compare_rows.json`: 같은 내용과 수식을 JSON으로 저장한 파일입니다.",
+            "- `images/*.png`: 케이스별 비교 그림입니다.",
+            "- `HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf`: 이 보고서를 PDF로 묶은 파일입니다.",
         ]
     )
     (output_dir / "HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md").write_text("\n".join(md) + "\n", encoding="utf-8")

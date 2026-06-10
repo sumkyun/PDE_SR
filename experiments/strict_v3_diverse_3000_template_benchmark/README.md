@@ -214,7 +214,9 @@ Row-level files:
 
 Visual report: `experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare/HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md`
 
-This regenerates the same-IC/BC/PDE `f=0` counterfactual for 10 accepted heat cases sampled from distinct grammar buckets and compares it against the saved `f≠0` solution over the full OOD window `t ∈ [0, 10]`.
+PDF report: `experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare/HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf`
+
+This regenerates the same-IC/BC/PDE `f=0` counterfactual for 10 accepted heat cases sampled from distinct grammar buckets and compares it against the saved `f≠0` solution over the full OOD window `t ∈ [0, 10]`. The Markdown, plot labels, and PDF are written in Korean for first-time readers and include plain-language explanations of `U_f`, `U_0`, `f(x)`, ID/OOD windows, and each numeric metric.
 
 Spot-check summary:
 
@@ -249,6 +251,9 @@ uv run python \
 uv run --with numpy --with matplotlib python \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare.py
 
+uv run --with reportlab --with pillow python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare_pdf.py
+
 uv run python -m py_compile \
   gen_data/generate_strict_v3_diverse_candidates.py \
   gen_data/generate_strict_benchmarks.py \
@@ -256,6 +261,7 @@ uv run python -m py_compile \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare_pdf.py \
   experiments/strict_v3_diverse_3000_template_benchmark/make_wave_disjoint_candidates.py \
   experiments/strict_v3_diverse_3000_template_benchmark/replay_wave_quota_rejects.py \
   experiments/strict_v3_diverse_3000_template_benchmark/merge_wave_quota_supplement.py \
