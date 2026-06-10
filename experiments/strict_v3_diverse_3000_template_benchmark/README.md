@@ -210,6 +210,22 @@ Row-level files:
 - `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/heat_symbol_parameter_rows.json`
 - `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/heat_symbol_parameter_summary.json`
 
+## Heat f-vs-zero visual spot check
+
+Visual report: `experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare/HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md`
+
+This regenerates the same-IC/BC/PDE `f=0` counterfactual for 10 accepted heat cases sampled from distinct grammar buckets and compares it against the saved `f≠0` solution over the full OOD window `t ∈ [0, 10]`.
+
+Spot-check summary:
+
+- Sampled cases: 10/300 heat cases
+- All 10 use the same initial condition for `U_f` and regenerated `U_0` (`max |U_f(0)-U_0(0)|` around `1e-15`)
+- Recomputed effect_id range: 0.306 to 0.550
+- Recomputed effect_ood range: 1.200 to 1.700
+- Recomputed late_ood range: 1.284 to 1.679
+- OOD diff RMS range: 0.028 to 1.784
+- OOD max absolute difference range: 0.114 to 5.258
+
 ## Verification commands run
 
 ```bash
@@ -230,12 +246,16 @@ uv run --with numpy --with pandas python \
 uv run python \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py
 
+uv run --with numpy --with matplotlib python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare.py
+
 uv run python -m py_compile \
   gen_data/generate_strict_v3_diverse_candidates.py \
   gen_data/generate_strict_benchmarks.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare.py \
   experiments/strict_v3_diverse_3000_template_benchmark/make_wave_disjoint_candidates.py \
   experiments/strict_v3_diverse_3000_template_benchmark/replay_wave_quota_rejects.py \
   experiments/strict_v3_diverse_3000_template_benchmark/merge_wave_quota_supplement.py \
