@@ -26,6 +26,9 @@
   "missing_atoms": "step(center=0.61491542,sharpness=38.422173)",
   "extra_proposal_atoms": "trig(fn=sin,k=4.0,phase=0.0) ; rational(width=10.0,center=0.2)",
   "raw_response_count": 50,
+  "intended_candidate_slot_count": 150,
+  "evaluated_candidate_count": 134,
+  "lost_candidate_slot_count": 16,
   "raw_parse_failure_count": 0,
   "raw_validation_failure_count": 2,
   "raw_valid_pair_counts": {

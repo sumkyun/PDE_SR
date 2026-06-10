@@ -41,10 +41,14 @@
 - 개선 횟수: `6` / `50`
 - 개선 없는 긴 구간: `[(3, 6, 4), (8, 19, 12), (22, 48, 27), (50, 50, 1)]`
 - raw response count: `50`
+- intended candidate slots: `150` (= 50회 × 3개)
+- evaluated candidates: `134`
+- lost candidate slots: `16`
 - raw parse failures: `0`
 - raw validation failures: `2`
 - valid pair count 분포: `{1: 7, 2: 2, 3: 41}`
 - prompt previous-MSE mismatch count: `0`
+- 50회 전체 상세 로그 분석: `007_HEAT_LLM_SINGLE_CASE_50_ITERATION_DETAILS_HSTRICTV3D_GSTEPSMIX_0071.md`
 
 | iter | current min MSE | best-so-far MSE | selected classes | f NMSE vs true | f corr vs true | proposal summary |
 | ---: | ---: | ---: | --- | ---: | ---: | --- |
@@ -84,7 +88,7 @@
 - 숫자 자체는 유효했습니다. iteration 2-50의 prompt 안 `[Previous Attempt ... MSE]`가 직전 iteration의 selected MSE와 모두 일치했습니다.
 - 하지만 feedback 내용은 scalar MSE 하나와 직전 수식뿐입니다. residual이 x의 어디에서 틀렸는지, center를 어느 방향으로 옮겨야 하는지, 두 step이 필요하다는 구조 정보는 없습니다.
 - 특히 iteration 22-48은 27회 연속으로 global best를 못 갱신했습니다. 마지막 best는 긴 정체 뒤 iteration 49에서 우연히 더 좋은 surrogate가 나온 형태입니다.
-- 9개 iteration은 valid pair가 3개보다 적었습니다. parse failure는 없었지만 schema/list 형태나 strict validation 문제로 effective candidate budget이 줄었습니다.
+- 9개 iteration은 valid pair가 3개보다 적었습니다. parse failure는 없었지만 schema/list 형태나 strict validation 문제로 effective candidate budget이 150 slot에서 134 evaluated candidates로 줄었습니다.
 - validation error iterations: `[{'iteration': 39, 'valid_pair_count': 2, 'validation_errors': ["'np.tanh(a * (x0 - 0.5))': name 'a' is not allowed"]}, {'iteration': 42, 'valid_pair_count': 2, 'validation_errors': ["'5*x0': top-level numeric fitted coefficient is not allowed"]}]`
 
 ## 왜 formula match가 실패했나
@@ -93,7 +97,7 @@
 2. **heat smoothing**: forward-solve `u`에서는 f 차이가 diffusion으로 줄어듭니다. 그래서 final u-NMSE는 `1.5440e-03`인데, f 자체 NMSE는 `3.7279e-02`입니다.
 3. **내부 파라미터가 최적화되지 않음**: optimizer는 `params[i]` 선형 계수만 fit합니다. `x0 - 0.5`, `20`, rational center/width 같은 내부 숫자는 LLM이 찍은 값 그대로입니다.
 4. **center grid bias**: 후보 center가 0.50, 0.70, 0.30, 0.20 같은 round number에 몰렸습니다. 정답 두 번째 center 0.6149 근방은 충분히 세밀하게 탐색되지 않았습니다.
-5. **shape-diverse prompt의 부작용**: `smooth_step_combo`인데도 trig/gaussian/polynomial/rational을 계속 섞었습니다. 전체 150 candidates에서 trig 111, gaussian/exp 80, polynomial 48, rational 30이 나왔습니다.
+5. **shape-diverse prompt의 부작용**: `smooth_step_combo`인데도 trig/gaussian/polynomial/rational을 계속 섞었습니다. 평가된 134개 후보에서 trig 111, gaussian/exp 80, polynomial 48, rational 30 label이 나왔습니다.
 6. **두 step의 식별 난이도**: 정답 두 step은 center가 0.5246과 0.6149로 가깝고, 두 번째 step은 첫 step보다 작고 반대 부호입니다. 한 개 tanh + broad rational로도 f shape/corr이 꽤 맞아버립니다.
 
 ## Component check: final surrogate가 어떻게 속였나
@@ -119,4 +123,7 @@
 - result JSON: `/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/006_heat_llm_top_effect_50/top10_50iter_key_env/iterative_sr/results/HSTRICTV3D_GSTEPSMIX_0071.json`
 - trajectory CSV: `HSTRICTV3D_GSTEPSMIX_0071_trajectory.csv`
 - trajectory JSON: `HSTRICTV3D_GSTEPSMIX_0071_trajectory.json`
+- full 50-iteration detail MD: `007_HEAT_LLM_SINGLE_CASE_50_ITERATION_DETAILS_HSTRICTV3D_GSTEPSMIX_0071.md`
+- candidate detail CSV: `HSTRICTV3D_GSTEPSMIX_0071_candidate_details.csv`
+- candidate detail JSON: `HSTRICTV3D_GSTEPSMIX_0071_candidate_details.json`
 - summary JSON: `HSTRICTV3D_GSTEPSMIX_0071_summary.json`

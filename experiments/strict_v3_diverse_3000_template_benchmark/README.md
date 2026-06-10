@@ -38,7 +38,8 @@ The generated data directory is ignored by git and can be regenerated from the c
 - `004_heat_counterfactual_visual_compare/004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md`: heat `f(x)` vs `f=0` counterfactual visual report.
 - `005_heat_f_recovery_nmse_le_1e-6_visuals/005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md`: heat low-NMSE `f` recovery visual report.
 - `006_heat_llm_top_effect_50/top10_50iter_key_env/006_HEAT_LLM_TOP_EFFECT_50_SYMBOLIC_RESULT.md`: actual key-backed LLM 50-evolution symbolic/parameter result for the top-10 strongest heat counterfactual cases.
-- `007_heat_llm_single_case_log_deep_dive/007_HEAT_LLM_SINGLE_CASE_LOG_DEEP_DIVE_HSTRICTV3D_GSTEPSMIX_0071.md`: one-case 50-log deep dive for feedback validity, MSE/NMSE behavior, and formula-match failure causes.
+- `007_heat_llm_single_case_log_deep_dive/007_HEAT_LLM_SINGLE_CASE_LOG_DEEP_DIVE_HSTRICTV3D_GSTEPSMIX_0071.md`: one-case 50-log summary for feedback validity, MSE/NMSE behavior, and formula-match failure causes.
+- `007_heat_llm_single_case_log_deep_dive/007_HEAT_LLM_SINGLE_CASE_50_ITERATION_DETAILS_HSTRICTV3D_GSTEPSMIX_0071.md`: all 50 LLM attempts expanded with per-iteration feedback, raw valid/evaluated count, validation errors, every candidate formula, candidate MSE, and direct f-vs-true NMSE/corr.
 
 ## Acceptance summary
 

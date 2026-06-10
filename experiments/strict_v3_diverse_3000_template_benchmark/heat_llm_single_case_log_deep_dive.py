@@ -39,6 +39,17 @@ def fmt_metric(value: Any, digits: int = 4) -> str:
         return "n/a"
 
 
+def fmt_delta(value: Any, digits: int = 4) -> str:
+    try:
+        return f"{float(value):+.{digits}e}"
+    except Exception:
+        return "n/a"
+
+
+def compact_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
 def display_formula(expr: str) -> str:
     text = str(expr or "")
     text = text.replace("np.", "").replace("x0", "x")
@@ -126,6 +137,48 @@ def split_terms(expr: str) -> str:
     return text[:240]
 
 
+def normalize_expr(expr: str) -> str:
+    return re.sub(r"\s+", "", str(expr))
+
+
+def classify_iteration(row: dict[str, Any]) -> str:
+    labels: list[str] = []
+    if row["improved_global_best"]:
+        labels.append("global_best_update")
+    elif row["score_delta_vs_previous_iteration"] is not None and row["score_delta_vs_previous_iteration"] < -1e-12:
+        labels.append("local_improvement_only")
+    else:
+        labels.append("no_improvement")
+    if row["same_as_previous_selected"]:
+        labels.append("exact_repeat")
+    if int(row["evaluated_candidate_count"]) < 3:
+        labels.append("underfilled_candidates")
+    if row["validation_errors"]:
+        labels.append("validation_error")
+    return ",".join(labels)
+
+
+def iteration_note(row: dict[str, Any]) -> str:
+    bits: list[str] = []
+    if row["improved_global_best"]:
+        bits.append("이 시행에서 전역 best가 갱신됨.")
+    elif row["score_delta_vs_previous_iteration"] is not None and row["score_delta_vs_previous_iteration"] < -1e-12:
+        bits.append("직전 시행보다는 나아졌지만 기존 전역 best를 넘지 못함.")
+    else:
+        bits.append("직전/전역 best 대비 개선 없음.")
+    if row["same_as_previous_selected"]:
+        bits.append("선택식이 직전 시행과 정확히 반복됨.")
+    if int(row["evaluated_candidate_count"]) < 3:
+        bits.append(f"요청한 3개 중 평가 가능한 후보가 {row['evaluated_candidate_count']}개뿐이라 탐색 예산이 줄어듦.")
+    if row["validation_errors"]:
+        bits.append("strict validation 오류가 있어 일부 후보가 버려짐.")
+    if "rational" in row["selected_classes"] and "tanh/step" in row["selected_classes"]:
+        bits.append("step 정답을 직접 맞추기보다 tanh+rational surrogate로 보정하는 경향.")
+    elif "tanh/step" not in row["selected_classes"]:
+        bits.append("선택식에 step/tanh 계열이 없어 정답 family와 구조적으로 멀어짐.")
+    return " ".join(bits)
+
+
 def find_case_log_dir(run_dir: Path, case: str) -> Path:
     log_root = run_dir / "iterative_sr" / "logs" / case
     candidates = sorted(log_root.glob(f"{MODEL_ALIAS}/desc_de_*/report/final_report.json"))
@@ -134,7 +187,7 @@ def find_case_log_dir(run_dir: Path, case: str) -> Path:
     return candidates[-1].parents[1]
 
 
-def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
     run_dir = args.run_dir.resolve()
     case = args.case
     log_dir = find_case_log_dir(run_dir, case)
@@ -149,6 +202,7 @@ def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, A
     y_true = safe_eval(meta["f"]["python"], x)
 
     trajectory: list[dict[str, Any]] = []
+    candidate_details: list[dict[str, Any]] = []
     global_best = math.inf
     updates: list[int] = []
     prompt_mismatches: list[dict[str, Any]] = []
@@ -158,9 +212,11 @@ def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, A
     center_counter: Counter[float] = Counter()
     class_counter: Counter[str] = Counter()
     previous_min_score: float | None = None
+    previous_selected_expr: str | None = None
 
     for item in generated["iterations"]:
         iteration = int(item["iteration"])
+        previous_global_best = global_best
         raw_files = sorted((run_dir / "iterative_sr" / "raw_responses").glob(f"{case}_iter{iteration}_*.json"))
         raw = read_json(raw_files[-1]) if raw_files else {}
         raw_valid_counts[int(raw.get("valid_pair_count") or 0)] += 1
@@ -187,6 +243,8 @@ def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, A
                     }
                 )
 
+        raw_candidate_count = len(iter_json.get("raw_candidates") or [])
+        evaluated_candidate_count = len(iter_json.get("evaluated_candidates") or item["candidates"])
         candidates: list[dict[str, Any]] = []
         for candidate in item["candidates"]:
             score = float(candidate["dim_scores"]["x0_t"])
@@ -210,6 +268,30 @@ def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, A
                     center_counter[round(float(match.group(1)), 2)] += 1
                 except Exception:
                     pass
+            candidate_row = {
+                "iteration": iteration,
+                "candidate_index": int(candidate["candidate_index"]) + 1,
+                "score_x0_t": score,
+                "score_x1_t": float(candidate["dim_scores"].get("x1_t", float("nan"))),
+                "proposal_expr": proposal_expr,
+                "display_proposal_expr": display_formula(proposal_expr),
+                "reasoning": candidate.get("reasoning", ""),
+                "f_mse_vs_true": f_mse,
+                "f_nmse_vs_true": f_nmse,
+                "f_corr_vs_true": f_corr,
+                "classes": classes,
+                "x0_params": params,
+                "x1_params": [float(v) for v in candidate["params"].get("x1_t", [])],
+                "optimization_method_x0_t": candidate.get("optimization_methods", {}).get("x0_t"),
+                "raw_valid_pair_count": raw.get("valid_pair_count"),
+                "raw_parse_ok": raw.get("parse_ok"),
+                "raw_candidate_count": raw_candidate_count,
+                "evaluated_candidate_count": evaluated_candidate_count,
+                "validation_errors": raw.get("validation_errors") or [],
+                "prompt_previous_mse": prompt_prev_mse,
+                "previous_iteration_selected_mse": previous_min_score,
+                "previous_global_best_before_iteration": None if math.isinf(previous_global_best) else previous_global_best,
+            }
             candidates.append(
                 {
                     "candidate_index": int(candidate["candidate_index"]),
@@ -220,6 +302,7 @@ def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, A
                     "f_nmse": f_nmse,
                     "f_corr": f_corr,
                     "classes": classes,
+                    "detail_row": candidate_row,
                 }
             )
 
@@ -228,27 +311,57 @@ def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, A
         if improved:
             global_best = best["score"]
             updates.append(iteration)
-        trajectory.append(
-            {
-                "iteration": iteration,
-                "current_min_mse": best["score"],
-                "best_so_far_mse": global_best,
-                "improved_global_best": improved,
-                "selected_candidate_index": best["candidate_index"] + 1,
-                "raw_valid_pair_count": raw.get("valid_pair_count"),
-                "raw_parse_ok": raw.get("parse_ok"),
-                "validation_errors": raw.get("validation_errors") or [],
-                "prompt_previous_mse": prompt_prev_mse,
-                "selected_f_mse_vs_true": best["f_mse"],
-                "selected_f_nmse_vs_true": best["f_nmse"],
-                "selected_f_corr_vs_true": best["f_corr"],
-                "selected_classes": ",".join(best["classes"]),
-                "selected_reasoning": best["reasoning"],
-                "selected_proposal_expr": best["proposal_expr"],
-                "candidate_scores": [row["score"] for row in candidates],
-            }
+        same_as_previous = (
+            previous_selected_expr is not None and normalize_expr(previous_selected_expr) == normalize_expr(best["proposal_expr"])
         )
+        score_delta_vs_previous_iteration = None if previous_min_score is None else best["score"] - previous_min_score
+        score_delta_vs_previous_global_best = (
+            None if math.isinf(previous_global_best) else best["score"] - previous_global_best
+        )
+        trajectory_row = {
+            "iteration": iteration,
+            "current_min_mse": best["score"],
+            "best_so_far_mse": global_best,
+            "previous_iteration_selected_mse": previous_min_score,
+            "previous_global_best_before_iteration": None if math.isinf(previous_global_best) else previous_global_best,
+            "score_delta_vs_previous_iteration": score_delta_vs_previous_iteration,
+            "score_delta_vs_previous_global_best": score_delta_vs_previous_global_best,
+            "improved_global_best": improved,
+            "same_as_previous_selected": same_as_previous,
+            "selected_candidate_index": best["candidate_index"] + 1,
+            "raw_valid_pair_count": raw.get("valid_pair_count"),
+            "raw_parse_ok": raw.get("parse_ok"),
+            "raw_candidate_count": raw_candidate_count,
+            "evaluated_candidate_count": evaluated_candidate_count,
+            "validation_errors": raw.get("validation_errors") or [],
+            "prompt_previous_mse": prompt_prev_mse,
+            "selected_f_mse_vs_true": best["f_mse"],
+            "selected_f_nmse_vs_true": best["f_nmse"],
+            "selected_f_corr_vs_true": best["f_corr"],
+            "selected_classes": ",".join(best["classes"]),
+            "selected_reasoning": best["reasoning"],
+            "selected_proposal_expr": best["proposal_expr"],
+            "candidate_scores": [row["score"] for row in candidates],
+        }
+        trajectory_row["diagnostic_labels"] = classify_iteration(trajectory_row)
+        trajectory_row["diagnostic_note"] = iteration_note(trajectory_row)
+        trajectory.append(trajectory_row)
+        for candidate in candidates:
+            detail = candidate["detail_row"]
+            detail["selected_by_iteration"] = candidate is best
+            detail["iteration_best_score"] = best["score"]
+            detail["global_best_after_iteration"] = global_best
+            detail["improved_global_best"] = improved and candidate is best
+            detail["score_delta_vs_iteration_best"] = candidate["score"] - best["score"]
+            detail["score_delta_vs_previous_iteration"] = (
+                None if previous_min_score is None else candidate["score"] - previous_min_score
+            )
+            detail["score_delta_vs_previous_global_best"] = (
+                None if math.isinf(previous_global_best) else candidate["score"] - previous_global_best
+            )
+            candidate_details.append(detail)
         previous_min_score = best["score"]
+        previous_selected_expr = best["proposal_expr"]
 
     final_code = final_report["best_code_per_dim"]["x0_t"]
     final_params = [float(v) for v in final_report["best_params_per_dim"]["x0_t"]]
@@ -314,6 +427,9 @@ def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, A
         "missing_atoms": symbol_row["missing_atoms"],
         "extra_proposal_atoms": symbol_row["extra_proposal_atoms"],
         "raw_response_count": result.get("raw_response_count"),
+        "intended_candidate_slot_count": final_report["evolution_num"] * 3,
+        "evaluated_candidate_count": len(candidate_details),
+        "lost_candidate_slot_count": final_report["evolution_num"] * 3 - len(candidate_details),
         "raw_parse_failure_count": result.get("raw_parse_failure_count"),
         "raw_validation_failure_count": result.get("raw_validation_failure_count"),
         "raw_valid_pair_counts": dict(sorted(raw_valid_counts.items())),
@@ -332,18 +448,152 @@ def analyze(args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, A
         "true_stats": true_stats,
         "component_checks": component_checks,
     }
-    return trajectory, summary
+    return trajectory, summary, candidate_details
 
 
-def write_outputs(trajectory: list[dict[str, Any]], summary: dict[str, Any], out_dir: Path) -> None:
+def csv_ready(row: dict[str, Any]) -> dict[str, Any]:
+    ready: dict[str, Any] = {}
+    for key, value in row.items():
+        if isinstance(value, (list, dict, tuple)):
+            ready[key] = compact_json(value)
+        else:
+            ready[key] = value
+    return ready
+
+
+def write_full_iteration_detail_md(
+    trajectory: list[dict[str, Any]], candidate_details: list[dict[str, Any]], summary: dict[str, Any], out_dir: Path
+) -> None:
+    case = summary["case"]
+    by_iter: dict[int, list[dict[str, Any]]] = {}
+    for row in candidate_details:
+        by_iter.setdefault(int(row["iteration"]), []).append(row)
+    md: list[str] = [
+        f"# 007-DETAIL 50회 LLM 시행 로그 전체 분석 — {case}",
+        "",
+        "이 파일은 요약이 아니라, 50번의 LLM iterative-SR 시행 로그를 iteration 단위로 전부 펼친 분석입니다.",
+        "각 시행마다 prompt에 들어간 직전 MSE, raw response 유효 후보 수, validation 오류, 평가된 후보별 MSE/NMSE/corr, 선택된 수식을 함께 기록했습니다.",
+        "",
+        "## 읽는 법",
+        "",
+        "- `prompt prev MSE`: 해당 iteration prompt에 feedback으로 들어간 직전 선택 후보의 MSE입니다. iteration 1은 이전 후보가 없어서 `n/a`입니다.",
+        "- `current min MSE`: 그 iteration에서 평가된 후보들 중 가장 낮은 `x0_t` score입니다.",
+        "- `best-so-far MSE`: 1회부터 현재까지의 전역 최저 MSE입니다.",
+        "- `Δ prev iter`: 직전 iteration 선택 후보 대비 MSE 변화입니다. 음수면 직전 시행보다 좋아진 것입니다.",
+        "- `Δ prev best`: 직전 전역 best 대비 MSE 변화입니다. 음수면 전역 best 갱신입니다.",
+        "- `f NMSE/corr`: 정답 f 식과 후보 f 식을 같은 x grid에서 직접 비교한 값입니다. forward PDE의 u-NMSE가 아닙니다.",
+        "- 함수식 내부 숫자는 사람이 읽기 쉽도록 소수 둘째 자리까지 표시했습니다.",
+        "",
+        "## 전체 로그 수량 체크",
+        "",
+        f"- raw response 로그: `{summary['raw_response_count']}`개",
+        f"- iteration JSON 로그: `{len(trajectory)}`개",
+        f"- 의도한 후보 slot: `{summary['intended_candidate_slot_count']}`개 (= 50회 × 3개)",
+        f"- 실제 평가된 후보: `{summary['evaluated_candidate_count']}`개",
+        f"- 줄어든 후보 slot: `{summary['lost_candidate_slot_count']}`개",
+        f"- valid pair count 분포: `{summary['raw_valid_pair_counts']}`",
+        f"- parse 실패: `{summary['raw_parse_failure_count']}`개",
+        f"- validation 실패가 있었던 raw response: `{summary['raw_validation_failure_count']}`개",
+        f"- feedback MSE 불일치: `{summary['prompt_mse_mismatch_count']}`개",
+        "",
+        "핵심: 로그는 50회 전부 남아 있고 feedback 숫자는 맞았습니다. 문제는 50회 중 44회가 전역 best를 못 갱신했고, 9회는 평가 가능한 후보가 3개보다 적었으며, 탐색이 정답의 두 logistic step 대신 round-number tanh/rational/trig surrogate로 흘렀다는 점입니다.",
+        "",
+        "## 50회 한 줄 요약",
+        "",
+        "| iter | label | raw valid/eval | prompt prev MSE | current min MSE | best-so-far MSE | Δ prev iter | Δ prev best | selected | f NMSE | f corr |",
+        "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for row in trajectory:
+        md.append(
+            f"| {row['iteration']} | `{row['diagnostic_labels']}` | {row['raw_valid_pair_count']}/{row['evaluated_candidate_count']} | "
+            f"{fmt_metric(row['prompt_previous_mse'])} | {fmt_metric(row['current_min_mse'])} | {fmt_metric(row['best_so_far_mse'])} | "
+            f"{fmt_delta(row['score_delta_vs_previous_iteration'])} | {fmt_delta(row['score_delta_vs_previous_global_best'])} | "
+            f"{row['selected_candidate_index']} | {fmt_metric(row['selected_f_nmse_vs_true'])} | {fmt_metric(row['selected_f_corr_vs_true'])} |"
+        )
+
+    md.extend(
+        [
+            "",
+            "## Iteration별 후보 상세",
+            "",
+        ]
+    )
+    for row in trajectory:
+        iteration = int(row["iteration"])
+        md.extend(
+            [
+                f"### Iteration {iteration:02d} — `{row['diagnostic_labels']}`",
+                "",
+                f"- feedback: prompt prev MSE `{fmt_metric(row['prompt_previous_mse'])}`, 직전 선택 MSE `{fmt_metric(row['previous_iteration_selected_mse'])}`",
+                f"- raw/eval: parse_ok `{row['raw_parse_ok']}`, valid_pair_count `{row['raw_valid_pair_count']}`, raw candidates `{row['raw_candidate_count']}`, evaluated `{row['evaluated_candidate_count']}`",
+                f"- selected: candidate `{row['selected_candidate_index']}`, current min MSE `{fmt_metric(row['current_min_mse'])}`, best-so-far `{fmt_metric(row['best_so_far_mse'])}`",
+                f"- selected f 직접 비교: MSE `{fmt_metric(row['selected_f_mse_vs_true'])}`, NMSE `{fmt_metric(row['selected_f_nmse_vs_true'])}`, corr `{fmt_metric(row['selected_f_corr_vs_true'])}`",
+                f"- note: {row['diagnostic_note']}",
+            ]
+        )
+        if row["validation_errors"]:
+            md.append(f"- validation errors: `{row['validation_errors']}`")
+        md.extend(
+            [
+                "",
+                "| cand | selected | x0_t MSE | Δ iter-best | Δ prev iter | f NMSE | f corr | classes | proposal f | reasoning |",
+                "| ---: | :---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |",
+            ]
+        )
+        for cand in sorted(by_iter[iteration], key=lambda item: int(item["candidate_index"])):
+            selected = "Y" if cand["selected_by_iteration"] else ""
+            classes = ",".join(cand["classes"]) if cand["classes"] else "-"
+            md.append(
+                f"| {cand['candidate_index']} | {selected} | {fmt_metric(cand['score_x0_t'])} | "
+                f"{fmt_delta(cand['score_delta_vs_iteration_best'])} | {fmt_delta(cand['score_delta_vs_previous_iteration'])} | "
+                f"{fmt_metric(cand['f_nmse_vs_true'])} | {fmt_metric(cand['f_corr_vs_true'])} | {classes} | "
+                f"`{cand['display_proposal_expr'][:220]}` | {str(cand['reasoning'])[:180]} |"
+            )
+        md.append("")
+
+    md.extend(
+        [
+            "## 이 50회 로그에서 직접 보이는 실패 패턴",
+            "",
+            "1. **feedback 숫자 오류는 아님** — iteration 2-50에서 prompt prev MSE와 직전 선택 MSE 불일치가 0개입니다.",
+            "2. **탐색 예산 손실이 있음** — 150개 slot 중 134개만 평가됐습니다. 16개 slot이 schema/validation/중복 key/raw 형식 문제 등으로 사라졌습니다.",
+            "3. **개선은 6회뿐** — 전역 best 갱신은 1, 2, 7, 20, 21, 49회뿐입니다. 특히 22-48은 27회 연속 정체입니다.",
+            "4. **수식 심볼은 계속 빗나감** — 정답은 logistic step 2개인데, 반복적으로 gaussian/trig/polynomial/rational이 섞입니다.",
+            "5. **최종 best도 정답 심볼이 아님** — iteration 49/50은 tanh + 거의 0인 sin + rational입니다. rational이 두 번째 logistic step을 직접 맞춘 게 아니라 전체 곡률을 보정합니다.",
+            "",
+            "## 산출물",
+            "",
+            f"- 이 상세 MD: `007_HEAT_LLM_SINGLE_CASE_50_ITERATION_DETAILS_{case}.md`",
+            f"- 후보별 상세 CSV: `{case}_candidate_details.csv`",
+            f"- 후보별 상세 JSON: `{case}_candidate_details.json`",
+            f"- iteration 요약 CSV/JSON: `{case}_trajectory.csv`, `{case}_trajectory.json`",
+            f"- 요약 JSON: `{case}_summary.json`",
+        ]
+    )
+    (out_dir / f"007_HEAT_LLM_SINGLE_CASE_50_ITERATION_DETAILS_{case}.md").write_text(
+        "\n".join(md) + "\n", encoding="utf-8"
+    )
+
+
+def write_outputs(
+    trajectory: list[dict[str, Any]], summary: dict[str, Any], candidate_details: list[dict[str, Any]], out_dir: Path
+) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     case = summary["case"]
     (out_dir / f"{case}_trajectory.json").write_text(json.dumps(trajectory, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / f"{case}_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / f"{case}_candidate_details.json").write_text(
+        json.dumps(candidate_details, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     with (out_dir / f"{case}_trajectory.csv").open("w", newline="", encoding="utf-8") as fp:
         writer = csv.DictWriter(fp, fieldnames=list(trajectory[0].keys()), lineterminator="\n")
         writer.writeheader()
-        writer.writerows(trajectory)
+        writer.writerows(csv_ready(row) for row in trajectory)
+    with (out_dir / f"{case}_candidate_details.csv").open("w", newline="", encoding="utf-8") as fp:
+        writer = csv.DictWriter(fp, fieldnames=list(candidate_details[0].keys()), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(csv_ready(row) for row in candidate_details)
+    write_full_iteration_detail_md(trajectory, candidate_details, summary, out_dir)
 
     improvements = [row for row in trajectory if row["improved_global_best"]]
     best_rows = sorted(trajectory, key=lambda row: row["current_min_mse"])[:12]
@@ -393,10 +643,14 @@ def write_outputs(trajectory: list[dict[str, Any]], summary: dict[str, Any], out
         f"- 개선 횟수: `{len(summary['updates'])}` / `50`",
         f"- 개선 없는 긴 구간: `{summary['no_improve_windows']}`",
         f"- raw response count: `{summary['raw_response_count']}`",
+        f"- intended candidate slots: `{summary['intended_candidate_slot_count']}` (= 50회 × 3개)",
+        f"- evaluated candidates: `{summary['evaluated_candidate_count']}`",
+        f"- lost candidate slots: `{summary['lost_candidate_slot_count']}`",
         f"- raw parse failures: `{summary['raw_parse_failure_count']}`",
         f"- raw validation failures: `{summary['raw_validation_failure_count']}`",
         f"- valid pair count 분포: `{raw_valid}`",
         f"- prompt previous-MSE mismatch count: `{summary['prompt_mse_mismatch_count']}`",
+        f"- 50회 전체 상세 로그 분석: `007_HEAT_LLM_SINGLE_CASE_50_ITERATION_DETAILS_{case}.md`",
         "",
         "| iter | current min MSE | best-so-far MSE | selected classes | f NMSE vs true | f corr vs true | proposal summary |",
         "| ---: | ---: | ---: | --- | ---: | ---: | --- |",
@@ -431,7 +685,7 @@ def write_outputs(trajectory: list[dict[str, Any]], summary: dict[str, Any], out
             "- 숫자 자체는 유효했습니다. iteration 2-50의 prompt 안 `[Previous Attempt ... MSE]`가 직전 iteration의 selected MSE와 모두 일치했습니다.",
             "- 하지만 feedback 내용은 scalar MSE 하나와 직전 수식뿐입니다. residual이 x의 어디에서 틀렸는지, center를 어느 방향으로 옮겨야 하는지, 두 step이 필요하다는 구조 정보는 없습니다.",
             "- 특히 iteration 22-48은 27회 연속으로 global best를 못 갱신했습니다. 마지막 best는 긴 정체 뒤 iteration 49에서 우연히 더 좋은 surrogate가 나온 형태입니다.",
-            "- 9개 iteration은 valid pair가 3개보다 적었습니다. parse failure는 없었지만 schema/list 형태나 strict validation 문제로 effective candidate budget이 줄었습니다.",
+            "- 9개 iteration은 valid pair가 3개보다 적었습니다. parse failure는 없었지만 schema/list 형태나 strict validation 문제로 effective candidate budget이 150 slot에서 134 evaluated candidates로 줄었습니다.",
             f"- validation error iterations: `{summary['validation_error_iters']}`",
             "",
             "## 왜 formula match가 실패했나",
@@ -440,7 +694,7 @@ def write_outputs(trajectory: list[dict[str, Any]], summary: dict[str, Any], out
             "2. **heat smoothing**: forward-solve `u`에서는 f 차이가 diffusion으로 줄어듭니다. 그래서 final u-NMSE는 `1.5440e-03`인데, f 자체 NMSE는 `3.7279e-02`입니다.",
             "3. **내부 파라미터가 최적화되지 않음**: optimizer는 `params[i]` 선형 계수만 fit합니다. `x0 - 0.5`, `20`, rational center/width 같은 내부 숫자는 LLM이 찍은 값 그대로입니다.",
             "4. **center grid bias**: 후보 center가 0.50, 0.70, 0.30, 0.20 같은 round number에 몰렸습니다. 정답 두 번째 center 0.6149 근방은 충분히 세밀하게 탐색되지 않았습니다.",
-            "5. **shape-diverse prompt의 부작용**: `smooth_step_combo`인데도 trig/gaussian/polynomial/rational을 계속 섞었습니다. 전체 150 candidates에서 trig 111, gaussian/exp 80, polynomial 48, rational 30이 나왔습니다.",
+            "5. **shape-diverse prompt의 부작용**: `smooth_step_combo`인데도 trig/gaussian/polynomial/rational을 계속 섞었습니다. 평가된 134개 후보에서 trig 111, gaussian/exp 80, polynomial 48, rational 30 label이 나왔습니다.",
             "6. **두 step의 식별 난이도**: 정답 두 step은 center가 0.5246과 0.6149로 가깝고, 두 번째 step은 첫 step보다 작고 반대 부호입니다. 한 개 tanh + broad rational로도 f shape/corr이 꽤 맞아버립니다.",
             "",
             "## Component check: final surrogate가 어떻게 속였나",
@@ -466,6 +720,9 @@ def write_outputs(trajectory: list[dict[str, Any]], summary: dict[str, Any], out
             f"- result JSON: `{summary['result_path']}`",
             f"- trajectory CSV: `{case}_trajectory.csv`",
             f"- trajectory JSON: `{case}_trajectory.json`",
+            f"- full 50-iteration detail MD: `007_HEAT_LLM_SINGLE_CASE_50_ITERATION_DETAILS_{case}.md`",
+            f"- candidate detail CSV: `{case}_candidate_details.csv`",
+            f"- candidate detail JSON: `{case}_candidate_details.json`",
             f"- summary JSON: `{case}_summary.json`",
         ]
     )
@@ -484,8 +741,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    trajectory, summary = analyze(args)
-    write_outputs(trajectory, summary, args.output_dir)
+    trajectory, summary, candidate_details = analyze(args)
+    write_outputs(trajectory, summary, candidate_details, args.output_dir)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
