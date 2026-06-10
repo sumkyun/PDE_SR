@@ -325,6 +325,14 @@ class GraphState(TypedDict, total=False):
         Optional[Dict[str, Any]],
         "Previous iteration's batch-best system; shown to the Sampler as the previous attempt",
     ]
+    hypothesis_guidance: Annotated[
+        Optional[str],
+        "Optional post-evaluation hypothesis guidance from the previous iteration",
+    ]
+    hypothesis_feedback: Annotated[
+        Optional[Dict[str, Any]],
+        "Optional structured hypothesis feedback record from the previous iteration",
+    ]
     best_iteration_per_dim: Annotated[
         Optional[Dict[str, int]],
         "Iteration number where the best equation for each dimension was found",
@@ -403,6 +411,12 @@ class evolution_chain(EvolutionBase):
         raw_grids: Optional[dict] = None,
         problem_name: Optional[str] = None,
         solver_cfg: Optional[dict] = None,
+        pde_params_loader: Optional[Callable[[str], dict]] = None,
+        sampler_node: Optional[Callable[..., GraphState]] = None,
+        sampler_prompt_builder: Optional[Callable[..., str]] = None,
+        validate_terms_fn: Optional[Callable[..., tuple[bool, str]]] = None,
+        post_select_best_hook: Optional[Callable[..., GraphState]] = None,
+        sampler_api_key: Optional[str] = None,
     ):
         """Initialize evolution chain.
 
@@ -426,6 +440,15 @@ class evolution_chain(EvolutionBase):
             problem_name: Problem name used to read PDE parameters from
                 data/json/<problem_name>.json (forward mode only).
             solver_cfg: Optional solver configuration passed to ForwardFitter.
+            pde_params_loader: Optional explicit PDE-parameter provider.
+            sampler_node: Optional sampler node injected by experiment runners.
+            sampler_prompt_builder: Optional prompt builder injected by
+                experiment runners.
+            validate_terms_fn: Optional term validator injected by experiment
+                runners.
+            post_select_best_hook: Optional hook that augments select_best output
+                after candidate evaluation (for example, hypothesis feedback).
+            sampler_api_key: Optional explicit API key for the sampler LLM.
         """
         self.df_train = df_train
         self.df_test_id = df_test_id
@@ -445,11 +468,18 @@ class evolution_chain(EvolutionBase):
         self.raw_grids = raw_grids
         self.problem_name = problem_name
         self.solver_cfg = solver_cfg
+        self.pde_params_loader = pde_params_loader
+        self.sampler_node = sampler_node
+        self.sampler_prompt_builder = sampler_prompt_builder
+        self.validate_terms_fn = validate_terms_fn
+        self.post_select_best_hook = post_select_best_hook
+        self.sampler_api_key = sampler_api_key or os.getenv("OPENROUTER_API_KEY") or openrouter_api_key
         self.forward_fitter = None
         if self.eval_mode == "forward":
             import pde_solver
 
-            pde_params = self._load_pde_params(problem_name)
+            pde_param_loader = self.pde_params_loader or self._load_pde_params
+            pde_params = pde_param_loader(problem_name)
             self.forward_fitter = pde_solver.ForwardFitter(
                 raw_grids, pde_params, solver_cfg
             )
@@ -473,7 +503,7 @@ class evolution_chain(EvolutionBase):
         # Sampler LLM (Term Generation)
         self.llm = ChatOpenAI(
             model=sampler_model_name,
-            api_key=openrouter_api_key,
+            api_key=self.sampler_api_key,
             base_url=OPENROUTER_BASE_URL,
             max_tokens=SAMPLER_MAX_TOKENS,
             verbose=True,
@@ -587,7 +617,14 @@ class evolution_chain(EvolutionBase):
                     lines.append(f"{label}: No valid equation")
             previous_attempt_str = "\n".join(lines)
 
-        prompt = make_sampler_ODE_prompt(
+        hypothesis_guidance = str(state.get("hypothesis_guidance") or "").strip()
+        if hypothesis_guidance:
+            if previous_attempt_str:
+                previous_attempt_str += "\n\n"
+            previous_attempt_str += hypothesis_guidance
+
+        prompt_builder = self.sampler_prompt_builder or make_sampler_ODE_prompt
+        prompt = prompt_builder(
             x_cols=x_cols,
             func_names=", ".join(self.llm_field_names),
             max_params=self.max_params,
@@ -649,6 +686,7 @@ class evolution_chain(EvolutionBase):
 
         result = state["sampler_output"]
         func_names = self.get_func_names()
+        validate_terms_fn = self.validate_terms_fn or validate_terms
 
         ode_pairs = result.get("ode_pairs", [])
         raw_candidates = []
@@ -675,7 +713,7 @@ class evolution_chain(EvolutionBase):
                             terms.append(str(ts))
                             reasonings.append("")
 
-                    is_valid, error_msg = validate_terms(
+                    is_valid, error_msg = validate_terms_fn(
                         terms, func_name, self.dim, self.max_params
                     )
                     if is_valid:
@@ -1111,7 +1149,7 @@ class evolution_chain(EvolutionBase):
                 dt_cols=target_cols,
             )
 
-        return {
+        selected_state = {
             **state,
             "func_list": final_func_list,
             "params_list": final_params_list,
@@ -1121,6 +1159,9 @@ class evolution_chain(EvolutionBase):
             "current_ode_system": batch_best_ode_system,
             "previous_generation_ode_system": prev_best_ode_system,
         }
+        if self.post_select_best_hook is not None:
+            return self.post_select_best_hook(self, state, selected_state)
+        return selected_state
 
     def check_error_and_route(self, state: GraphState) -> str:
         """Check if error occurred and route to restart or continue."""
@@ -1196,7 +1237,13 @@ class evolution_chain(EvolutionBase):
 
         self.graph.add_node("make_func_list", self.make_func_list)
         self.graph.add_node("make_prompt", self.make_prompt)
-        self.graph.add_node("sampler", self.sampler)
+        sampler_node = self.sampler
+        if self.sampler_node is not None:
+            def injected_sampler_node(state: GraphState) -> GraphState:
+                return self.sampler_node(self, state)
+
+            sampler_node = injected_sampler_node
+        self.graph.add_node("sampler", sampler_node)
         self.graph.add_node("parse_candidates", self.parse_candidates)
         self.graph.add_node("evaluate_candidates", self.evaluate_candidates)
         self.graph.add_node("select_best", self.select_best)

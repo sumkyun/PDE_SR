@@ -37,7 +37,15 @@ from experiments.strict_v2_llm_method_validation.strict_v2_terms import (  # noq
 
 MICRO_PROBLEMS = ["HBENCH_STRICT_V2_002", "WBENCH_STRICT_V2_001"]
 HARD_PROBLEMS = ["WBENCH_STRICT_V2_027", "WBENCH_STRICT_V2_100"]
-STATUS_VALUES = {"llm_success", "credential_blocked", "parse_error", "validation_error", "fallback_or_baseline", "runtime_error"}
+STATUS_VALUES = {
+    "llm_success",
+    "credential_blocked",
+    "parse_error",
+    "validation_error",
+    "fallback_or_baseline",
+    "runtime_error",
+    "hypothesis_error",
+}
 
 
 def accounting_row(problem: str, model: str, root: str | Path, status: str, **extra) -> dict[str, Any]:
@@ -89,7 +97,19 @@ def make_strict_sampler(raw_dir: Path):
         raw_content = _raw_model_content(raw_msg)
         iteration = state.get("current_iteration") or "unknown"
         raw_path = raw_dir / f"{self.problem_name}_iter{iteration}_{int(time.time() * 1000)}.json"
-        record = {"problem": self.problem_name, "iteration": iteration, "raw_content": raw_content, "parse_ok": False, "valid_pair_count": 0, "validation_errors": []}
+        hypothesis_guidance = state.get("hypothesis_guidance") or ""
+        record = {
+            "problem": self.problem_name,
+            "iteration": iteration,
+            "sampler_prompt": state["sampler_prompt"],
+            "hypothesis_guidance_in_prompt": bool(
+                hypothesis_guidance and hypothesis_guidance in state["sampler_prompt"]
+            ),
+            "raw_content": raw_content,
+            "parse_ok": False,
+            "valid_pair_count": 0,
+            "validation_errors": [],
+        }
         try:
             data = normalize_ode_pairs(extract_json_object(raw_content))
             valid_pairs = []
@@ -119,84 +139,73 @@ def make_strict_sampler(raw_dir: Path):
     return strict_sampler
 
 
-def make_strict_prompt_patch(prompt_variant: str):
-    def strict_prompt_patch(x_cols, func_names, max_params, describe="", dim=1, previous_attempt_str="", field_names=None):
-        return strict_v2_sampler_prompt(describe=describe, previous_attempt_str=previous_attempt_str or "", variant=prompt_variant)
+def make_strict_prompt_builder(prompt_builder: Any, prompt_variant: str):
+    def strict_prompt_builder(x_cols, func_names, max_params, describe="", dim=1, previous_attempt_str="", field_names=None):
+        return prompt_builder(describe=describe, previous_attempt_str=previous_attempt_str or "", variant=prompt_variant)
 
-    return strict_prompt_patch
+    return strict_prompt_builder
 
 
 @contextlib.contextmanager
-def patched_strict_v2_runtime(problem: str, root: str | Path, isolated_cwd: Path, raw_dir: Path, api_key: str, prompt_variant: str):
-    import data_loader
-    import evolution
-    import main as main_mod
-    import prompt as prompt_mod
-    import utils
-
-    originals = {
-        "cwd": Path.cwd(),
-        "data_loader_load_dataframes": data_loader.load_dataframes,
-        "data_loader_create_describe": data_loader.create_describe,
-        "data_loader_load_raw_grids": data_loader.load_raw_grids,
-        "main_load_dataframes": main_mod.load_dataframes,
-        "main_create_describe": main_mod.create_describe,
-        "main_load_raw_grids": main_mod.load_raw_grids,
-        "main_load_pde_params": main_mod._load_pde_params_for_report,
-        "evolution_sampler": evolution.evolution_chain.sampler,
-        "evolution_prompt": evolution.make_sampler_ODE_prompt,
-        "prompt_func": prompt_mod.make_sampler_ODE_prompt,
-        "utils_validate": utils.validate_terms,
-        "evolution_api_key": evolution.openrouter_api_key,
-        "evolution_load_pde_params": evolution.evolution_chain._load_pde_params,
-    }
-
-    def load_dataframes(problem_name: str, dim: int = 2):
-        return adapter.load_dataframes(problem_name, dim=dim, root=root)
-
-    def create_describe(problem_name: str):
-        return adapter.create_describe(problem_name, root=root)
-
-    def load_raw_grids(problem_name: str):
-        return adapter.load_raw_grids(problem_name, root=root)
-
-    def load_pde_params(problem_name: str):
-        return adapter.pde_params_from_meta(adapter.load_problem_meta(problem_name, root=root))
-
-    data_loader.load_dataframes = load_dataframes
-    data_loader.create_describe = create_describe
-    data_loader.load_raw_grids = load_raw_grids
-    main_mod.load_dataframes = load_dataframes
-    main_mod.create_describe = create_describe
-    main_mod.load_raw_grids = load_raw_grids
-    main_mod._load_pde_params_for_report = load_pde_params
-    evolution.evolution_chain._load_pde_params = staticmethod(load_pde_params)
-    evolution.evolution_chain.sampler = make_strict_sampler(raw_dir)
-    prompt_patch = make_strict_prompt_patch(prompt_variant)
-    evolution.make_sampler_ODE_prompt = prompt_patch
-    prompt_mod.make_sampler_ODE_prompt = prompt_patch
-    utils.validate_terms = validate_terms_for_evolution
-    evolution.openrouter_api_key = api_key
+def isolated_strict_v2_runtime(isolated_cwd: Path, api_key: str):
+    original_cwd = Path.cwd()
+    original_api_key = os.environ.get("OPENROUTER_API_KEY")
+    project_root = str(adapter.PROJECT_ROOT)
+    if project_root not in sys.path:
+        sys.path.insert(0, project_root)
     os.environ["OPENROUTER_API_KEY"] = api_key
     isolated_cwd.mkdir(parents=True, exist_ok=True)
     os.chdir(isolated_cwd)
     try:
-        yield main_mod
+        yield
     finally:
-        os.chdir(originals["cwd"])
-        data_loader.load_dataframes = originals["data_loader_load_dataframes"]
-        data_loader.create_describe = originals["data_loader_create_describe"]
-        data_loader.load_raw_grids = originals["data_loader_load_raw_grids"]
-        main_mod.load_dataframes = originals["main_load_dataframes"]
-        main_mod.create_describe = originals["main_create_describe"]
-        main_mod.load_raw_grids = originals["main_load_raw_grids"]
-        main_mod._load_pde_params_for_report = originals["main_load_pde_params"]
-        evolution.evolution_chain._load_pde_params = originals["evolution_load_pde_params"]
-        evolution.evolution_chain.sampler = originals["evolution_sampler"]
-        evolution.make_sampler_ODE_prompt = originals["evolution_prompt"]
-        prompt_mod.make_sampler_ODE_prompt = originals["prompt_func"]
-        utils.validate_terms = originals["utils_validate"]
-        evolution.openrouter_api_key = originals["evolution_api_key"]
+        os.chdir(original_cwd)
+        if original_api_key is None:
+            os.environ.pop("OPENROUTER_API_KEY", None)
+        else:
+            os.environ["OPENROUTER_API_KEY"] = original_api_key
+
+
+def make_strict_runtime_kwargs(
+    root: Path,
+    raw_dir: Path,
+    prompt_variant: str,
+    prompt_builder: Any = None,
+    contract_validator: Any = None,
+    dataframes_loader: Any = None,
+    describe_loader: Any = None,
+    raw_grids_loader: Any = None,
+    pde_params_loader: Any = None,
+    validate_terms_fn: Any = None,
+    post_select_best_hook: Any = None,
+) -> dict[str, Any]:
+    def load_dataframes_for_root(problem_name: str, dim: int = 2):
+        return adapter.load_dataframes(problem_name, dim=dim, root=root)
+
+    def create_describe_for_root(problem_name: str):
+        return adapter.create_describe(problem_name, root=root)
+
+    def load_raw_grids_for_root(problem_name: str):
+        return adapter.load_raw_grids(problem_name, root=root)
+
+    def load_pde_params_for_root(problem_name: str):
+        return adapter.pde_params_from_meta(adapter.load_problem_meta(problem_name, root=root))
+
+    return {
+        "contract_validator": contract_validator or adapter.validate_solver_trace_contract,
+        "dataframes_loader": dataframes_loader or load_dataframes_for_root,
+        "describe_loader": describe_loader or create_describe_for_root,
+        "raw_grids_loader": raw_grids_loader or load_raw_grids_for_root,
+        "pde_params_loader": pde_params_loader or load_pde_params_for_root,
+        "sampler_node": make_strict_sampler(raw_dir),
+        "sampler_prompt_builder": make_strict_prompt_builder(
+            prompt_builder or strict_v2_sampler_prompt,
+            prompt_variant,
+        ),
+        "validate_terms_fn": validate_terms_fn or validate_terms_for_evolution,
+        "post_select_best_hook": post_select_best_hook,
+        "sampler_api_key": os.environ.get("OPENROUTER_API_KEY"),
+    }
 
 
 def classify_after_run(problem: str, model: str, root: str | Path, out_dir: Path, error: str | None) -> dict[str, Any]:
@@ -243,18 +252,56 @@ def classify_after_run(problem: str, model: str, root: str | Path, out_dir: Path
     )
 
 
-def run_problem(problem: str, model: str, root: str | Path, out_dir: Path, api_key: str | None, evolution_num: int, timeout: int, max_retries: int, num_equations: int, max_params: int, prompt_variant: str) -> dict[str, Any]:
+def run_problem(
+    problem: str,
+    model: str,
+    root: str | Path,
+    out_dir: Path,
+    api_key: str | None,
+    evolution_num: int,
+    timeout: int,
+    max_retries: int,
+    num_equations: int,
+    max_params: int,
+    prompt_variant: str,
+    prompt_builder: Any = None,
+    contract_validator: Any = None,
+    dataframes_loader: Any = None,
+    describe_loader: Any = None,
+    raw_grids_loader: Any = None,
+    pde_params_loader: Any = None,
+    validate_terms_fn: Any = None,
+    post_select_best_hook: Any = None,
+) -> dict[str, Any]:
     root_path = Path(root)
     if not root_path.is_absolute():
         root_path = (adapter.PROJECT_ROOT / root_path).resolve()
     out_dir = out_dir.resolve()
-    adapter.validate_solver_trace_contract(problem, root_path)
+    active_contract_validator = contract_validator or adapter.validate_solver_trace_contract
+    active_contract_validator(problem, root_path)
     if not api_key:
         return accounting_row(problem, model, root_path, "credential_blocked", error="OPENROUTER_API_KEY/KEY not found")
     error = None
     before = snapshot_tree([out_dir / "logs"])
     try:
-        with patched_strict_v2_runtime(problem, root_path, out_dir, out_dir / "raw_responses", api_key, prompt_variant) as main_mod:
+        import main as main_mod
+
+        with isolated_strict_v2_runtime(out_dir, api_key):
+            runtime_kwargs = make_strict_runtime_kwargs(
+                root=root_path,
+                raw_dir=out_dir / "raw_responses",
+                prompt_variant=prompt_variant,
+                prompt_builder=prompt_builder,
+                contract_validator=active_contract_validator,
+                dataframes_loader=dataframes_loader,
+                describe_loader=describe_loader,
+                raw_grids_loader=raw_grids_loader,
+                pde_params_loader=pde_params_loader,
+                validate_terms_fn=validate_terms_fn,
+                post_select_best_hook=post_select_best_hook,
+            )
+            main_kwargs = {key: value for key, value in runtime_kwargs.items() if key != "contract_validator"}
+            main_kwargs["sampler_api_key"] = api_key
             main_mod.main(
                 problem_name=problem,
                 evolution_num=evolution_num,
@@ -267,6 +314,7 @@ def run_problem(problem: str, model: str, root: str | Path, out_dir: Path, api_k
                 eval_mode="residual",
                 use_var_desc=True,
                 use_differential_evolution=True,
+                **main_kwargs,
             )
     except Exception as exc:
         error = repr(exc)

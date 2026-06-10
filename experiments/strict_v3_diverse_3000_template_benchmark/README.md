@@ -40,6 +40,8 @@ The generated data directory is ignored by git and can be regenerated from the c
 - `006_heat_llm_top_effect_50/top10_50iter_key_env/006_HEAT_LLM_TOP_EFFECT_50_SYMBOLIC_RESULT.md`: actual key-backed LLM 50-evolution symbolic/parameter result for the top-10 strongest heat counterfactual cases.
 - `007_heat_llm_single_case_log_deep_dive/007_HEAT_LLM_SINGLE_CASE_LOG_DEEP_DIVE_HSTRICTV3D_GSTEPSMIX_0071.md`: one-case 50-log summary for feedback validity, MSE/NMSE behavior, and formula-match failure causes.
 - `007_heat_llm_single_case_log_deep_dive/007_HEAT_LLM_SINGLE_CASE_50_ITERATION_DETAILS_HSTRICTV3D_GSTEPSMIX_0071.md`: all 50 LLM attempts expanded with per-iteration feedback, raw valid/evaluated count, validation errors, every candidate formula, candidate MSE, and direct f-vs-true NMSE/corr.
+- `008_prompt_redesign_smoke/observable_feedback_dry_run/prompt_loop_smoke/HSTRICTV3D_GSTEPSMIX_0071_prompt_loop_smoke.json`: deterministic prompt-loop smoke for the no-leak observable-data-conditioned hypothesis feedback redesign.
+- `008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/summary.json`: key-backed one-case LLM smoke showing valid sampler JSON/candidates, parsed hypothesis feedback, and next-prompt guidance insertion.
 
 ## Acceptance summary
 
@@ -158,6 +160,82 @@ Low-NMSE visual report: `experiments/strict_v3_diverse_3000_template_benchmark/0
 Low-NMSE visual PDF: `experiments/strict_v3_diverse_3000_template_benchmark/005_heat_f_recovery_nmse_le_1e-6_visuals/005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.pdf`
 
 This plots all 30/300 rows with dictionary `NMSE <= 1e-6` as true `f(x)` vs dictionary proposal `f(x)`, with residual plots. The source structure diagnostic stores `proposal_expr` without the least-squares intercept, so this visual report replays the dictionary fit and includes the intercept before plotting.
+
+## LLM prompt redesign smoke
+
+Prompt-loop smoke artifact:
+`experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/observable_feedback_dry_run/prompt_loop_smoke/HSTRICTV3D_GSTEPSMIX_0071_prompt_loop_smoke.json`
+
+Live one-case LLM smoke summary:
+`experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/summary.json`
+
+Purpose:
+
+- Replace the previous leaky/over-broad strict-v3 sampler prompt with an observable-data-conditioned prompt in the style of the user-provided ODE prompt.
+- Add a separate post-evaluation hypothesis generator whose concise guidance is injected through an explicit post-`select_best` hook and then pasted into the next sampler prompt.
+- Verify switchable evidence modes without changing optimizer, scoring, corpus generation, or running the full 300-case benchmark.
+
+Dry-run result on the previously inspected single case:
+
+- LLM-visible prompt leakage markers: 0
+- Hidden problem id in LLM-visible prompt: no
+- True forcing expression in LLM-visible prompt: no
+- Hidden generator metadata markers (`candidate_family`, grammar/shape bucket fields): no
+- Over-specific old prompt words (`Gaussian`, `rational bump`, `Fourier`): no
+- Hypothesis guidance inserted into next sampler prompt: yes
+
+Live key-backed one-case result on the same case:
+
+- Status: `llm_success`
+- Sampler raw responses parsed: yes
+- Valid sampler candidates: yes
+- Hypothesis feedback records: 2
+- Hypothesis feedback parse errors: 0
+- Hypothesis guidance inserted into the next sampler prompt: yes
+- Sampler success, hypothesis success, and combined success are separated in `rows.json` and aggregated in `summary.json`.
+- Hypothesis status is surfaced in `rows.json` and aggregated in `summary.json` as `hypothesis_feedback_summary`.
+- LLM-visible sampler/hypothesis prompts passed persisted parse/no-leak/no-pollution checks in `prompt_leakage_summary` (`parse_error_count`, `leakage_marker_count`, and `pollution_marker_count` are all 0).
+
+Prompt variant note:
+
+- `observable_v1`: current no-leak observable-data-conditioned prompt.
+- `base`: same required-condition prompt without the extra observable search guidance.
+- `shape_v2`: deprecated compatibility alias for `observable_v1`; the old shape-diverse wording is intentionally retired because it pushed over-specific unsupported families into the sampler.
+
+Reproduction command:
+
+```bash
+uv run --with numpy --with pandas python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_runner.py \
+  --root data/benchmarks/strict_v3_diverse_300x2 \
+  --problems HSTRICTV3D_GSTEPSMIX_0071 \
+  --output-dir experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke \
+  --run-id observable_feedback_dry_run \
+  --prompt-variant observable_v1 \
+  --hypothesis-feedback three_way_plus_residual \
+  --dry-run-prompt-loop \
+  --dry-run-hypothesis \
+  --evolution-num 2 \
+  --max-retries 0
+```
+
+Live smoke command:
+
+```bash
+uv run --with numpy --with pandas --with scipy \
+  --with langchain-openai --with langchain-core --with langgraph \
+  --with python-dotenv --with pydantic --with tqdm python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_runner.py \
+  --root data/benchmarks/strict_v3_diverse_300x2 \
+  --problems HSTRICTV3D_GSTEPSMIX_0071 \
+  --output-dir experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke \
+  --run-id live_llm_one_case \
+  --prompt-variant observable_v1 \
+  --hypothesis-feedback three_way_plus_residual \
+  --evolution-num 2 \
+  --max-retries 0 \
+  --timeout 240
+```
 
 ## Heat symbol/structure diagnostic
 

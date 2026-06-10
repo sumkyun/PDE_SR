@@ -108,6 +108,7 @@ def count_status(rows: list[dict[str, Any]]) -> dict[str, int]:
         "credential_blocked_count": 0,
         "validation_error_count": 0,
         "runtime_error_count": 0,
+        "hypothesis_error_count": 0,
     }
     for row in rows:
         status = str(row.get("status") or row.get("selection_source") or "")
@@ -123,6 +124,8 @@ def count_status(rows: list[dict[str, Any]]) -> dict[str, int]:
             counts["validation_error_count"] += 1
         if "runtime_error" in status:
             counts["runtime_error_count"] += 1
+        if "hypothesis_error" in status:
+            counts["hypothesis_error_count"] += 1
     return counts
 
 

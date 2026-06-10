@@ -1,0 +1,8 @@
+{
+  "method": "strict_v3_prompt_loop_smoke",
+  "run_dir": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/observable_feedback_dry_run",
+  "smoke_path": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/observable_feedback_dry_run/prompt_loop_smoke/HSTRICTV3D_GSTEPSMIX_0071_prompt_loop_smoke.json",
+  "case_count": 1,
+  "hypothesis_guidance_in_prompt_iter2": true,
+  "leakage_marker_count": 0
+}

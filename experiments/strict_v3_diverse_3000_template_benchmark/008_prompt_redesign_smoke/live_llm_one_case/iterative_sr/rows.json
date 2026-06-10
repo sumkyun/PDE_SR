@@ -1,0 +1,98 @@
+[
+  {
+    "method": "iterative_sr",
+    "problem": "HSTRICTV3D_GSTEPSMIX_0071",
+    "family": "heat",
+    "model": "google/gemini-2.5-flash-lite",
+    "status": "llm_success",
+    "llm_response_received": true,
+    "llm_response_parsed": true,
+    "terms_validated": true,
+    "used_model_terms": true,
+    "llm_success": true,
+    "raw_response_path": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/raw_responses/HSTRICTV3D_GSTEPSMIX_0071_iter2_1781090408178.json",
+    "final_report_path": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/logs/HSTRICTV3D_GSTEPSMIX_0071/google_gemini-2.5-flash-lite/desc_de_20260610_202001/report/final_report.json",
+    "error": null,
+    "raw_response_count": 2,
+    "raw_parse_failure_count": 0,
+    "raw_validation_failure_count": 0,
+    "output_audit": {
+      "added": [
+        "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/logs/HSTRICTV3D_GSTEPSMIX_0071/google_gemini-2.5-flash-lite/desc_de_20260610_202001/iteration_json/HSTRICTV3D_GSTEPSMIX_0071_1.json",
+        "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/logs/HSTRICTV3D_GSTEPSMIX_0071/google_gemini-2.5-flash-lite/desc_de_20260610_202001/iteration_json/HSTRICTV3D_GSTEPSMIX_0071_2.json",
+        "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/logs/HSTRICTV3D_GSTEPSMIX_0071/google_gemini-2.5-flash-lite/desc_de_20260610_202001/report/final_report.json",
+        "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/logs/HSTRICTV3D_GSTEPSMIX_0071/google_gemini-2.5-flash-lite/desc_de_20260610_202001/report/final_report.txt",
+        "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/logs/HSTRICTV3D_GSTEPSMIX_0071/google_gemini-2.5-flash-lite/desc_de_20260610_202001/report/generated_equations.json",
+        "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/logs/HSTRICTV3D_GSTEPSMIX_0071/google_gemini-2.5-flash-lite/desc_de_20260610_202001/run.log"
+      ],
+      "removed": [],
+      "modified": []
+    },
+    "hypothesis_feedback": {
+      "variant": "three_way_plus_residual",
+      "enabled": true,
+      "success": true,
+      "record_count": 2,
+      "parse_ok_count": 2,
+      "error_count": 0,
+      "guidance_count": 2,
+      "sampler_prompt_record_count": 2,
+      "sampler_prompt_parse_error_count": 0,
+      "guidance_injection_count": 1,
+      "sampler_prompt_parse_errors": [],
+      "records": [
+        {
+          "path": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/raw_responses/hypothesis_feedback/HSTRICTV3D_GSTEPSMIX_0071_iter1_1781090404206.json",
+          "iteration": 1,
+          "parse_ok": true,
+          "error": null,
+          "guidance_present": true
+        },
+        {
+          "path": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/raw_responses/hypothesis_feedback/HSTRICTV3D_GSTEPSMIX_0071_iter2_1781090408958.json",
+          "iteration": 2,
+          "parse_ok": true,
+          "error": null,
+          "guidance_present": true
+        }
+      ]
+    },
+    "sampler_success": true,
+    "hypothesis_success": true,
+    "combined_success": true,
+    "prompt_leakage": {
+      "checked_prompt_count": 4,
+      "parse_error_count": 0,
+      "leakage_marker_count": 0,
+      "pollution_marker_count": 0,
+      "parse_errors": [],
+      "prompt_results": [
+        {
+          "path": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/raw_responses/HSTRICTV3D_GSTEPSMIX_0071_iter1_1781090403510.json",
+          "kind": "sampler",
+          "leakage_markers": [],
+          "pollution_markers": []
+        },
+        {
+          "path": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/raw_responses/HSTRICTV3D_GSTEPSMIX_0071_iter2_1781090408178.json",
+          "kind": "sampler",
+          "leakage_markers": [],
+          "pollution_markers": []
+        },
+        {
+          "path": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/raw_responses/hypothesis_feedback/HSTRICTV3D_GSTEPSMIX_0071_iter1_1781090404206.json",
+          "kind": "hypothesis",
+          "leakage_markers": [],
+          "pollution_markers": []
+        },
+        {
+          "path": "/home/sum/Document/PDESR/experiments/strict_v3_diverse_3000_template_benchmark/008_prompt_redesign_smoke/live_llm_one_case/iterative_sr/raw_responses/hypothesis_feedback/HSTRICTV3D_GSTEPSMIX_0071_iter2_1781090408958.json",
+          "kind": "hypothesis",
+          "leakage_markers": [],
+          "pollution_markers": []
+        }
+      ],
+      "success": true
+    }
+  }
+]

@@ -14,7 +14,7 @@ import warnings
 import argparse
 import platform
 import sys
-from typing import Dict, Any, List, Optional
+from typing import Callable, Dict, Any, List, Optional
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -269,6 +269,8 @@ def _compute_final_ood_nmse(
     best_ode_system: Optional[Dict[str, Any]],
     problem_name: str,
     raw_grids: Optional[Dict[str, Any]] = None,
+    raw_grids_loader: Optional[Callable[[str], Dict[str, Any]]] = None,
+    pde_params_loader: Optional[Callable[[str], Dict[str, Any]]] = None,
 ):
     """Compute final-report OOD NMSE via py-pde forward solve.
 
@@ -298,7 +300,8 @@ def _compute_final_ood_nmse(
     # Load the OOD raw grid (ts, xs, U).
     grids = raw_grids
     if grids is None:
-        grids = load_raw_grids(problem_name)
+        grid_loader = raw_grids_loader or load_raw_grids
+        grids = grid_loader(problem_name)
     raw_ood = grids["ood"]
     _, xs, _ = raw_ood
     xs = np.asarray(xs, dtype=float)
@@ -320,7 +323,8 @@ def _compute_final_ood_nmse(
         if g_params.size > 0:
             g = float(g_params.flat[0])
 
-    pde_params = _load_pde_params_for_report(problem_name)
+    param_loader = pde_params_loader or _load_pde_params_for_report
+    pde_params = param_loader(problem_name)
     result = eval_report.compute_ood_nmse(f_values, g, raw_ood, pde_params)
     return result.get("nmse_ood"), result.get("nmse_final_t")
 
@@ -336,6 +340,8 @@ def run_evolution(
     func_names: List[str] = None,
     config_info: Dict[str, Any] = None,
     raw_grids: Dict[str, Any] = None,
+    raw_grids_loader: Optional[Callable[[str], Dict[str, Any]]] = None,
+    pde_params_loader: Optional[Callable[[str], Dict[str, Any]]] = None,
 ) -> List[Dict[str, Any]]:
     """Execute the evolution process with system-based tracking."""
     start_time_dt = datetime.now()
@@ -378,6 +384,8 @@ def run_evolution(
             # These must be distinct objects so per-generation feedback is real.
             "best_ode_system": best_ode_system,
             "previous_generation_ode_system": prev_state.get("current_ode_system"),
+            "hypothesis_guidance": prev_state.get("hypothesis_guidance", ""),
+            "hypothesis_feedback": prev_state.get("hypothesis_feedback"),
             "best_iteration_per_dim": prev_state.get("best_iteration_per_dim"),
             "current_iteration": index,
             "total_iterations": evolution_num,
@@ -491,6 +499,8 @@ def run_evolution(
             best_ode_system=best_ode_system,
             problem_name=problem_name,
             raw_grids=raw_grids,
+            raw_grids_loader=raw_grids_loader,
+            pde_params_loader=pde_params_loader,
         )
     except Exception as e:
         LOGGER.warning("OOD NMSE computation failed: %s", e)
@@ -532,19 +542,32 @@ def main(
     de_tolerance: float = DE_TOLERANCE,
     bfgs_tolerance: float = BFGS_TOLERANCE,
     eval_mode: str = "residual",
+    dataframes_loader: Optional[Callable[..., Any]] = None,
+    describe_loader: Optional[Callable[[str], str]] = None,
+    raw_grids_loader: Optional[Callable[[str], Dict[str, Any]]] = None,
+    pde_params_loader: Optional[Callable[[str], Dict[str, Any]]] = None,
+    sampler_node: Optional[Callable[..., Dict[str, Any]]] = None,
+    sampler_prompt_builder: Optional[Callable[..., str]] = None,
+    validate_terms_fn: Optional[Callable[..., tuple[bool, str]]] = None,
+    post_select_best_hook: Optional[Callable[..., Dict[str, Any]]] = None,
+    sampler_api_key: Optional[str] = None,
 ) -> None:
     """Main execution function."""
     configure_experiment_logging()
     LOGGER.info("Using device: cpu")
     start_time = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-    df_train, df_test_id, df_test_ood = load_dataframes(problem_name, dim)
+    dataframes_loader = dataframes_loader or load_dataframes
+    describe_loader = describe_loader or create_describe
+    raw_grids_loader = raw_grids_loader or load_raw_grids
+
+    df_train, df_test_id, df_test_ood = dataframes_loader(problem_name, dim)
     df_dict = create_df_dict(df_train, df_test_id, df_test_ood)
 
     describe = ""
     if use_var_desc:
         try:
-            describe = create_describe(problem_name)
+            describe = describe_loader(problem_name)
         except ValueError:
             LOGGER.warning("Variable description not found, continuing without it.")
 
@@ -555,7 +578,7 @@ def main(
     # file does not crash a residual run.
     raw_grids = None
     try:
-        raw_grids = load_raw_grids(problem_name)
+        raw_grids = raw_grids_loader(problem_name)
     except Exception as e:
         LOGGER.warning("Could not load raw grids for %s: %s", problem_name, e)
 
@@ -572,6 +595,12 @@ def main(
         eval_mode=eval_mode,
         raw_grids=raw_grids,
         problem_name=problem_name,
+        pde_params_loader=pde_params_loader,
+        sampler_node=sampler_node,
+        sampler_prompt_builder=sampler_prompt_builder,
+        validate_terms_fn=validate_terms_fn,
+        post_select_best_hook=post_select_best_hook,
+        sampler_api_key=sampler_api_key,
     )
 
     config = RunnableConfig(
@@ -660,6 +689,8 @@ def main(
         evo.get_func_names(),
         config_info=config_info,
         raw_grids=raw_grids,
+        raw_grids_loader=raw_grids_loader,
+        pde_params_loader=pde_params_loader,
     )
 
     LOGGER.info("Evolution completed! Total %s results saved.", len(result_list))
