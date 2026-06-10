@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
+  "iteration": 21,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"np.exp(-((x0 - 0.25)**2) / 0.005)\",\n        \"reasoning\": \"localized gaussian bump\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.75)**2) / 0.005)\",\n        \"reasoning\": \"localized gaussian bump\"\n      }\n    ],\n    \"pair_reasoning\": \"two localized gaussian bumps at different centers\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"1/(1 + 50*(x0 - 0.5)**2)\",\n        \"reasoning\": \"rational bump centered at 0.5\"\n      },\n      {\n        \"term\": \"np.sin(2*np.pi*x0)\",\n        \"reasoning\": \"higher frequency sine wave\"\n      }\n    ],\n    \"pair_reasoning\": \"combination of a rational bump and a sine wave\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.tanh(50*(x0 - 0.2))\",\n        \"reasoning\": \"smooth step function\"\n      },\n      {\n        \"term\": \"np.tanh(50*(x0 - 0.8))\",\n        \"reasoning\": \"smooth step function\"\n      }\n    ],\n    \"pair_reasoning\": \"two smooth step functions at different locations\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

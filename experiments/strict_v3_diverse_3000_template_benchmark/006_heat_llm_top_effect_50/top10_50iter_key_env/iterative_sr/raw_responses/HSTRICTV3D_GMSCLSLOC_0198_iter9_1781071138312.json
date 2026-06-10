@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
+  "iteration": 9,
+  "raw_content": "```json\n[\n  {\"ode_pairs\": [\n    {\"f\": [\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.2)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"basis\"}\n    ], \"pair_reasoning\": \"Mixed global and localized terms to capture diverse spatial features.\"}\n  ]},\n  {\"ode_pairs\": [\n    {\"f\": [\n      {\"term\": \"np.cos(3*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"1/(1 + 10*(x0 - 0.7)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.2)/0.1)**2) * np.sin(4*np.pi*x0)\", \"reasoning\": \"basis\"}\n    ], \"pair_reasoning\": \"Combination of Fourier, rational bump, and localized product for fine-grained spatial variation.\"}\n  ]},\n  {\"ode_pairs\": [\n    {\"f\": [\n      {\"term\": \"x0**2\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(10*(x0 - 0.3))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.9)/0.05)**2)\", \"reasoning\": \"basis\"}\n    ], \"pair_reasoning\": \"Polynomial, step function, and sharp Gaussian peak to represent different types of spatial phenomena.\"}\n  ]}\n]\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 20,
+  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"Gaussian bump centered at 0.5, localized, likely to capture specific spatial features.\"}, {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"Fourier term, captures oscillatory behavior.\"}, {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"Quadratic term centered at 0.5, smooth and varying spatial profile.\"}], \"pair_reasoning\": \"Combination of a localized Gaussian, a Fourier mode, and a centered quadratic polynomial to capture diverse spatial features.\"}]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

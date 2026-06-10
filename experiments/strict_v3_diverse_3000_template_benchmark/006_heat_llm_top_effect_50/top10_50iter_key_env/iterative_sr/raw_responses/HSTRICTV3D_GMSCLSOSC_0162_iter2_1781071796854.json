@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
+  "iteration": 2,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"np.tanh(30*(x0 - 0.5))*np.sin(3*np.pi*x0)\",\n        \"reasoning\": \"localized shape (tanh) with high-frequency oscillations (sin) to capture diverse forcing\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.5)/0.1)**2) * np.cos(5*np.pi*x0)\",\n        \"reasoning\": \"localized Gaussian bump multiplied by a higher frequency cosine to introduce localized, oscillatory behavior\"\n      },\n      {\n        \"term\": \"1/(1 + 100*(x0 - 0.7)**2) * np.sin(2*np.pi*x0)\",\n        \"reasoning\": \"rational bump localized near x0=0.7 multiplied by a moderate frequency sine wave\"\n      }\n    ],\n    \"pair_reasoning\": \"Multiscale and localized shapes for f, with automatic fitting of g.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

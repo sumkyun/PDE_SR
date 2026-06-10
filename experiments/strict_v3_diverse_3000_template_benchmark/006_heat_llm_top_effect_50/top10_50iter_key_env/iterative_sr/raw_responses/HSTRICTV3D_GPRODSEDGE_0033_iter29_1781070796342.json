@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPRODSEDGE_0033",
+  "iteration": 29,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(2.0*np.pi*x0)\", \"reasoning\": \"global fourier, captures oscillatory behavior\"},\n      {\"term\": \"np.tanh(10.0*(x0 - 0.5))\", \"reasoning\": \"smooth step, captures localized transition\"},\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"localized gaussian, captures sharp bump\"}\n    ],\n    \"pair_reasoning\": \"combination of global fourier and localized shapes\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"low frequency fourier\"},\n      {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"localized quadratic bump centered at 0.5\"},\n      {\"term\": \"np.tanh(20.0*(x0 - 0.75))\", \"reasoning\": \"sharp localized step towards right boundary\"}\n    ],\n    \"pair_reasoning\": \"mixed global and localized shapes with varying characteristics\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"global fourier, phase shifted from sine\"},\n      {\"term\": \"np.exp(-((x0 - 0.25)/0.1)**2)\", \"reasoning\": \"localized gaussian bump to the left\"},\n      {\"term\": \"np.tanh(10.0*(x0 - 0.25))\", \"reasoning\": \"localized smooth step to the left\"}\n    ],\n    \"pair_reasoning\": \"localized features offset from center, combined with fourier\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

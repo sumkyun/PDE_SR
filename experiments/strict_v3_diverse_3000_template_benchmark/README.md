@@ -37,6 +37,7 @@ The generated data directory is ignored by git and can be regenerated from the c
 - `003_heat_symbol_parameter_match/003_HEAT_SYMBOL_PARAMETER_MATCH.md`: heat symbol/parameter diagnostic.
 - `004_heat_counterfactual_visual_compare/004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md`: heat `f(x)` vs `f=0` counterfactual visual report.
 - `005_heat_f_recovery_nmse_le_1e-6_visuals/005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md`: heat low-NMSE `f` recovery visual report.
+- `006_heat_llm_top_effect_50/top10_50iter_key_env/006_HEAT_LLM_TOP_EFFECT_50_SYMBOLIC_RESULT.md`: actual key-backed LLM 50-evolution symbolic/parameter result for the top-10 strongest heat counterfactual cases.
 
 ## Acceptance summary
 
@@ -243,6 +244,42 @@ Spot-check summary:
 - OOD diff RMS range: `2.7866e-02` to `1.7836e+00`
 - OOD max absolute difference range: `1.1363e-01` to `5.2581e+00`
 
+## Heat top-effect LLM 50-evolution symbolic result
+
+Runner script: `experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_runner.py`
+
+Report script: `experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_report.py`
+
+Main report: `experiments/strict_v3_diverse_3000_template_benchmark/006_heat_llm_top_effect_50/top10_50iter_key_env/006_HEAT_LLM_TOP_EFFECT_50_SYMBOLIC_RESULT.md`
+
+This is the actual OpenRouter/LLM run, not a report-only budget label. The runner maps `.env` key `KEY` to `OPENROUTER_API_KEY` before importing the existing strict-v2 iterative SR runtime. Secrets are not written to the run artifacts.
+
+Configuration:
+
+- Cases: strongest 10 heat rows from `004_heat_counterfactual_visual_compare/heat_counterfactual_visual_compare_rows.json`
+- Model: `google/gemini-2.5-flash-lite`
+- `evolution_num`: 50
+- Candidate equations per iteration: 3
+- Prompt variant: `shape_v2`
+
+LLM execution status:
+
+- Row count: 10
+- LLM success: 10
+- Fallback / credential blocked / parse error / validation error / runtime error rows: 0
+
+Symbol/parameter result, scoring only true `f` vs LLM best `f` primitive symbols and internal parameters:
+
+- Clean exact-ish symbolic+parameter matches: 0/10
+- All true symbol classes present: 4/10
+- All true atom parameters matched: 0/10
+- Atom parameter recall = 1: 0/10
+- Atom parameter recall >= `5.0000e-01`: 1/10
+- Symbol-class recall = 1: 4/10
+- Symbol-class recall >= `5.0000e-01`: 5/10
+
+Interpretation: this top-effect heat subset is visibly and numerically distinguishable from `f=0`, and all 10 rows ran through the LLM loop successfully, but the current prompt/search still does **not** recover the exact forcing formula. It often lands on numerically plausible surrogate shapes; internal parameters such as Gaussian center/sigma, rational center/width, trig frequency, step location/sharpness, and polynomial powers are mostly wrong.
+
 ## Verification commands run
 
 ```bash
@@ -276,6 +313,27 @@ uv run --with numpy --with matplotlib python \
 uv run --with reportlab --with pillow python \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare_pdf.py
 
+/home/sum/miniconda3/bin/conda run -n pdesr python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_runner.py \
+  --top-count 1 \
+  --evolution-num 1 \
+  --run-id smoke_1iter_keycheck \
+  --timeout 180 \
+  --max-retries 1
+
+/home/sum/miniconda3/bin/conda run -n pdesr python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_runner.py \
+  --top-count 10 \
+  --evolution-num 50 \
+  --run-id top10_50iter_key_env \
+  --timeout 180 \
+  --max-retries 1 \
+  --prompt-variant shape_v2
+
+/home/sum/miniconda3/bin/conda run -n pdesr python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_report.py \
+  --run-dir experiments/strict_v3_diverse_3000_template_benchmark/006_heat_llm_top_effect_50/top10_50iter_key_env
+
 uv run python -m py_compile \
   gen_data/generate_strict_v3_diverse_candidates.py \
   gen_data/generate_strict_benchmarks.py \
@@ -286,6 +344,8 @@ uv run python -m py_compile \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare_pdf.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_runner.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_report.py \
   experiments/strict_v3_diverse_3000_template_benchmark/make_wave_disjoint_candidates.py \
   experiments/strict_v3_diverse_3000_template_benchmark/replay_wave_quota_rejects.py \
   experiments/strict_v3_diverse_3000_template_benchmark/merge_wave_quota_supplement.py \

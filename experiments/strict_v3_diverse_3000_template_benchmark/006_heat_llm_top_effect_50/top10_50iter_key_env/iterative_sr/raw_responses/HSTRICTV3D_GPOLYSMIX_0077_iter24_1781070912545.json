@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 24,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.sin(2 * np.pi * x0)\", \"reasoning\": \"Fourier basis term for diverse spatial frequencies.\"},\n    {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"Quadratic polynomial centered at 0.5, exploring polynomial shapes.\"},\n    {\"term\": \"np.tanh(50 * (x0 - 0.7))\", \"reasoning\": \"Smooth step function, localized near the right boundary.\"}\n  ], \"pair_reasoning\": \"Mix of global Fourier, centered polynomial, and localized smooth step functions to cover diverse spatial features.\"}\n]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

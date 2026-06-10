@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
+  "iteration": 9,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"np.exp(-((x0 - 0.2)**2) / 0.1) * np.cos(6 * np.pi * x0)\",\n        \"reasoning\": \"Localized Gaussian bump multiplied by a cosine for multiscale behavior.\"\n      },\n      {\n        \"term\": \"np.tanh(30 * (x0 - 0.7)) * np.sin(3 * np.pi * x0)\",\n        \"reasoning\": \"Smooth step function multiplied by a sine for localized oscillatory behavior.\"\n      },\n      {\n        \"term\": \"1 / (1 + 10 * (x0 - 0.5)**2) + np.cos(4 * np.pi * x0)\",\n        \"reasoning\": \"Rational bump combined with a cosine for a mix of localized and global features.\"\n      }\n    ],\n    \"pair_reasoning\": \"Proposed terms include localized Gaussian and rational bumps, smooth steps, and higher frequency cosine/sine components, reflecting the multiscale_hybrid forcing family hint and aiming to capture diverse spatial features.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

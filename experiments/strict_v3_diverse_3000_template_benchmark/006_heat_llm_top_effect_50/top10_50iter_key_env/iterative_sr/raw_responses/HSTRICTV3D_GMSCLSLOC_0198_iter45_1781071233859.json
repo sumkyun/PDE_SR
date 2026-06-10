@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
+  "iteration": 45,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-50.0 * (x0 - 0.5)**2)\", \"reasoning\": \"localized Gaussian bump\"},\n      {\"term\": \"np.sin(2.0 * np.pi * x0)\", \"reasoning\": \"global Fourier sine\"},\n      {\"term\": \"(x0 - 0.8)**3\", \"reasoning\": \"localized polynomial cubic\"}\n    ],\n    \"pair_reasoning\": \"Mixed candidate with localized Gaussian, global Fourier sine, and localized polynomial terms.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"1.0 / (1.0 + 50.0 * (x0 - 0.5)**2)\", \"reasoning\": \"localized rational bump\"},\n      {\"term\": \"np.cos(np.pi * x0)\", \"reasoning\": \"global Fourier cosine\"},\n      {\"term\": \"np.tanh(20.0 * (x0 - 0.3))\", \"reasoning\": \"localized smooth step\"}\n    ],\n    \"pair_reasoning\": \"Mixed candidate with localized rational bump, global Fourier cosine, and localized smooth step.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(3.0 * np.pi * x0)\", \"reasoning\": \"global Fourier sine\"},\n      {\"term\": \"np.exp(-20.0 * (x0 - 0.7)**2)\", \"reasoning\": \"localized Gaussian bump\"},\n      {\"term\": \"(x0 - 0.2)**2\", \"reasoning\": \"localized polynomial quadratic\"}\n    ],\n    \"pair_reasoning\": \"Mixed candidate with global Fourier sine, localized Gaussian bump, and localized polynomial quadratic.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
+  "iteration": 46,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-100.0 * (x0 - 0.3)**2)\", \"reasoning\": \"localized gaussian bump, different center than previous\"},\n    {\"term\": \"np.sin(4.0 * np.pi * x0)\", \"reasoning\": \"higher frequency fourier term than previous\"},\n    {\"term\": \"1.0 / (1.0 + 50.0 * (x0 - 0.7)**2)\", \"reasoning\": \"rational bump, different center and width than previous\"}\n  ], \"pair_reasoning\": \"mixed global and localized terms, diverse shapes\"}\n]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

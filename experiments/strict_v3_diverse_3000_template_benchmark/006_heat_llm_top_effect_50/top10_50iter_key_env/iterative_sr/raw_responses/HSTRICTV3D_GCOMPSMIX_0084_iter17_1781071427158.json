@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
+  "iteration": 17,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.2)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.cos(5*np.pi*x0)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Mixed global and localized terms including Fourier and Gaussian shapes.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.cos(3*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Combination of smooth step, Fourier, and polynomial terms.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.3) / 0.1)**2) * np.sin(4*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.cos(6*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"(x0 - 0.7)**3\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Localized Gaussian-trig product, Fourier, and localized polynomial terms.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

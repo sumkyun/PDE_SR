@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
+  "iteration": 37,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-100.0 * (x0 - 0.5)**2)\", \"reasoning\": \"boundary_layer hint, localized bump shape\"},\n      {\"term\": \"np.sin(6.0 * np.pi * x0)\", \"reasoning\": \"high frequency Fourier term for local oscillations\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"global polynomial term for smooth variation\"}\n    ],\n    \"pair_reasoning\": \"Localized bump with high frequency sine and a global polynomial for diverse representation.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(50.0 * (x0 - 0.3))\", \"reasoning\": \"smooth step function, localized\"},\n      {\"term\": \"np.exp(-50.0 * (x0 - 0.7)**2)\", \"reasoning\": \"localized Gaussian bump\"},\n      {\"term\": \"np.cos(4.0 * np.pi * x0)\", \"reasoning\": \"medium frequency Fourier term\"}\n    ],\n    \"pair_reasoning\": \"Combination of a smooth step, a localized Gaussian, and a Fourier term.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-200.0 * (x0 - 0.2)**2) * np.sin(4.0 * np.pi * x0)\", \"reasoning\": \"localized Gaussian product with sine\"},\n      {\"term\": \"np.exp(-200.0 * (x0 - 0.8)**2) * np.cos(4.0 * np.pi * x0)\", \"reasoning\": \"localized Gaussian product with cosine\"},\n      {\"term\": \"x0**3\", \"reasoning\": \"global polynomial term\"}\n    ],\n    \"pair_reasoning\": \"Localized Gaussian products with Fourier terms, combined with a cubic polynomial.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

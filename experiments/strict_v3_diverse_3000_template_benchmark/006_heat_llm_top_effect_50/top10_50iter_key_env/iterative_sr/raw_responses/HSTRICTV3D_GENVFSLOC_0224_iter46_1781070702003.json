@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 46,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.5)**2) / 0.01)\",\n          \"reasoning\": \"localized_wave_packet hint and previous success with Gaussian shape\"\n        },\n        {\n          \"term\": \"np.sin(4*np.pi*x0)\",\n          \"reasoning\": \"adding a higher frequency harmonic for diversity\"\n        }\n      ],\n      \"pair_reasoning\": \"combination of localized Gaussian and a sine wave for shape diversity\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(50*(x0 - 0.5))\",\n          \"reasoning\": \"smooth step function for localized feature\"\n        },\n        {\n          \"term\": \"np.cos(3*np.pi*x0)\",\n          \"reasoning\": \"global sinusoidal component for diversity\"\n        }\n      ],\n      \"pair_reasoning\": \"mixed approach with a smooth step and a cosine\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"1/(1 + 100*(x0 - 0.5)**2)\",\n          \"reasoning\": \"rational bump function for localized feature\"\n        },\n        {\n          \"term\": \"(x0 - 0.5)**3\",\n          \"reasoning\": \"a cubic polynomial centered at 0.5 for shape diversity\"\n        }\n      ],\n      \"pair_reasoning\": \"using rational and polynomial shapes for localized and global components\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

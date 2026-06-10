@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 23,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.cos(2 * np.pi * x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"(x0 - 0.5)**5\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.5) / 0.2)**2)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"mix of global cosine, higher-order polynomial, and localized Gaussian bumps, diversifies from previous attempt\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(3 * np.pi * x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"(x0 - 0.5)**4\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(20 * (x0 - 0.3))\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"mix of global sine, polynomial, and localized tanh step function\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.cos(np.pi * x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"(x0 - 0.5)**2\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.8) / 0.1)**2) * np.cos(2 * np.pi * x0)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"mix of global cosine, polynomial, and a localized product of Gaussian and cosine\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

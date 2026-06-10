@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPRODSEDGE_0033",
+  "iteration": 49,
+  "raw_content": "[\n  {\"f\":[{\"term\":\"np.exp(-((x0 - 0.2)/0.1)**2)\",\"reasoning\":\"Gaussian bump centered at 0.2 with width 0.1.\"},{\"term\":\"x0**3\",\"reasoning\":\"Cubic polynomial term.\"},{\"term\":\"np.tanh(30*(x0 - 0.8))\",\"reasoning\":\"Smooth step function at x0=0.8.\"}],\"pair_reasoning\":\"Previous attempt polynomial, Gaussian, and tanh terms with good performance.\"}\n]",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

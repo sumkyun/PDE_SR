@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
+  "iteration": 1,
+  "raw_content": "{\"ode_pairs\":[{\"f\":[{\"term\":\"np.sin(3*np.pi*x0)\",\"reasoning\":\"basis\"}],\"pair_reasoning\":\"nested_trig_modulation\"}]}",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

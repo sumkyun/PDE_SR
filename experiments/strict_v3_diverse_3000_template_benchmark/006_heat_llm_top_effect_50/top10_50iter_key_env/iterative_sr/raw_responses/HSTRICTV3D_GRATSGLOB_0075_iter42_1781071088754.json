@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GRATSGLOB_0075",
+  "iteration": 42,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.exp(-100*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}\n    ], \"pair_reasoning\": \"Continuing with terms from previous successful attempt, slightly adjusted.\"},\n  {\"f\": [\n    {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(10*(x0 - 0.5))\", \"reasoning\": \"basis\"},\n    {\"term\": \"1/(1 + 100*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}\n    ], \"pair_reasoning\": \"Introducing higher frequency sine, a gentler tanh step, and a rational bump.\"},\n  {\"f\": [\n    {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.exp(-50*(x0 - 0.25)**2)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.exp(-50*(x0 - 0.75)**2)\", \"reasoning\": \"basis\"}\n    ], \"pair_reasoning\": \"Using cosine and two localized Gaussian bumps at different positions.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 35,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\", \"reasoning\": \"localized_wave_packet\"},\n    {\"term\": \"np.exp(-((x0 - 0.7) / 0.05)**2)\", \"reasoning\": \"localized_wave_packet\"},\n    {\"term\": \"np.sin(6*np.pi*x0)\", \"reasoning\": \"global_wave\"}\n  ], \"pair_reasoning\": \"Localized wave packets with a global wave component to capture diverse spatial features of the unknown forcing term.\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(50*(x0 - 0.4))\", \"reasoning\": \"smooth_step\"},\n    {\"term\": \"np.tanh(50*(x0 - 0.6))\", \"reasoning\": \"smooth_step\"},\n    {\"term\": \"np.exp(-((x0 - 0.2) / 0.1)**2)\", \"reasoning\": \"localized_wave_packet\"}\n  ], \"pair_reasoning\": \"Combination of smooth step functions and a localized wave packet to represent a potentially more complex forcing profile.\"},\n  {\"f\": [\n    {\"term\": \"x0**2\", \"reasoning\": \"polynomial\"},\n    {\"term\": \"x0**3\", \"reasoning\": \"polynomial\"},\n    {\"term\": \"np.exp(-((x0 - 0.5) / 0.08)**2)\", \"reasoning\": \"localized_wave_packet\"}\n  ], \"pair_reasoning\": \"Polynomial terms combined with a localized wave packet, exploring a different spectral content for the forcing.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

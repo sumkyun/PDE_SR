@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
+  "iteration": 4,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.5)/0.15)**2) * np.sin(2*np.pi*x0)\", \"reasoning\": \"Localized gaussian multiplied by a localized sin for multiscale behavior. The gaussian width controls localization and the sin frequency provides the scale within the localized region.\"},\n    {\"term\": \"np.tanh(30*(x0 - 0.5)) * np.cos(2*np.pi*x0)\", \"reasoning\": \"A smooth step function combined with a cosine term. The tanh provides a global transition and the cosine adds oscillations, creating a hybrid multiscale effect.\"},\n    {\"term\": \"1/(1 + 20*(x0 - 0.7)**2) * np.sin(np.pi*x0)\", \"reasoning\": \"A rational bump shape localized around x0=0.7, multiplied by a low-frequency sine wave. This creates a localized, smooth perturbation with a global oscillation component.\"}\n  ], \"pair_reasoning\": \"Proposing a variety of localized and global multiscale terms, combining smooth transitions, bumps, and oscillatory functions to capture the diverse forcing behavior.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

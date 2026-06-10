@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 22,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.2)**2) * np.cos(2 * np.pi * x0)\", \"reasoning\": \"localized bump with oscillation\"},\n      {\"term\": \"1 / (1 + 20 * (x0 - 0.5)**2)\", \"reasoning\": \"centered rational bump\"},\n      {\"term\": \"np.sin(3 * np.pi * x0)\", \"reasoning\": \"higher frequency sine wave\"}\n    ],\n    \"pair_reasoning\": \"combining localized and global terms, varying frequencies and shapes\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(20 * (x0 - 0.7))\", \"reasoning\": \"smooth step function\"},\n      {\"term\": \"np.exp(-((x0 - 0.2) / 0.1)**2)\", \"reasoning\": \"localized Gaussian bump\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"polynomial term\"}\n    ],\n    \"pair_reasoning\": \"exploring step and polynomial functions alongside a localized bump\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.cos(4 * np.pi * x0)\", \"reasoning\": \"high frequency cosine\"},\n      {\"term\": \"(x0 - 0.5)**3\", \"reasoning\": \"centered cubic polynomial\"},\n      {\"term\": \"np.exp(-((x0 - 0.8) / 0.1)**2) * np.sin(np.pi * x0)\", \"reasoning\": \"localized product with sine\"}\n    ],\n    \"pair_reasoning\": \"using higher frequency oscillations and localized products with polynomials\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

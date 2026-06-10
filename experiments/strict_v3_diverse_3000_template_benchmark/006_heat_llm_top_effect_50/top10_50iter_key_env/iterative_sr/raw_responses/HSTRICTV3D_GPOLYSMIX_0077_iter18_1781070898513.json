@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 18,
+  "raw_content": "{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-400*(x0 - 0.5)**2)\", \"reasoning\": \"Gaussian bump centered at 0.5, localized in shape.\"}, {\"term\": \"(x0 - 0.5)**3\", \"reasoning\": \"Centered cubic polynomial, global shape.\"}, {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"High-frequency sine wave, global shape.\"}], \"pair_reasoning\": \"Candidate 1: a localized Gaussian bump, a centered cubic polynomial, and a higher-frequency sine wave to capture diverse spatial features.\"}, {\"f\": [{\"term\": \"np.tanh(20*(x0 - 0.7))\", \"reasoning\": \"Smooth step function, localized shape near x0=0.7.\"}, {\"term\": \"np.cos(3*np.pi*x0)\", \"reasoning\": \"Third harmonic cosine, global shape.\"}, {\"term\": \"x0**4\", \"reasoning\": \"Fourth-degree polynomial, global shape that is flat near x0=0.\"}], \"pair_reasoning\": \"Candidate 2: a localized tanh step, a third harmonic cosine, and a global quartic polynomial.\"}, {\"f\": [{\"term\": \"np.exp(-400*(x0 - 0.2)**2) * np.sin(np.pi*x0)\", \"reasoning\": \"Localized Gaussian multiplied by a sine wave, mixed shape.\"}, {\"term\": \"(x0 - 0.2)**2\", \"reasoning\": \"Shifted quadratic polynomial, global shape.\"}, {\"term\": \"np.tanh(30*(x0 - 0.5))\", \"reasoning\": \"Smooth step function, localized shape near x0=0.5.\"}], \"pair_reasoning\": \"Candidate 3: a product of a localized Gaussian and a sine wave, a shifted quadratic, and a localized tanh step.\"}]}",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

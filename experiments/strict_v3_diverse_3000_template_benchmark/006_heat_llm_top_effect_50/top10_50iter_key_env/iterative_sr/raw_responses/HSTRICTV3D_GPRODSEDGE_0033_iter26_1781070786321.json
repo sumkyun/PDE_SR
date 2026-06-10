@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPRODSEDGE_0033",
+  "iteration": 26,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(2.0*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.tanh(20.0*(x0 - 0.5))\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"Refined Fourier and Tanh components from previous attempt, removing negligible Gaussian.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"(x0 - 0.5)**2\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"Introduced polynomial and Gaussian localized terms, while retaining a low-frequency Fourier.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(3.0*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.tanh(10.0*(x0 - 0.5))\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.cos(np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"Mixed Fourier terms with a Tanh step, exploring higher frequency sin and cosine.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

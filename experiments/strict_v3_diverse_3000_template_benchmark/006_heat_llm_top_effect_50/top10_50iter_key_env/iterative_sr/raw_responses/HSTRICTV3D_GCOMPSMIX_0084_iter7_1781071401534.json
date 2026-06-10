@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
+  "iteration": 7,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [{\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"basis\"}, {\"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"Attempt to refine previous strong performing combination of trigonometric, tanh, and Gaussian terms, potentially with different frequencies or locations if supported by shape-diverse search.\"},\n  {\"f\": [{\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"basis\"}, {\"term\": \"np.exp(-((x0 - 0.75) / 0.2)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"Introduce a quadratic polynomial term and a shifted, wider Gaussian alongside a fundamental sine wave, exploring different localized and global shapes.\"},\n  {\"f\": [{\"term\": \"np.cos(3*np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"np.tanh(10*(x0 - 0.2))\", \"reasoning\": \"basis\"}, {\"term\": \"1/(1 + 50*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"Explore a higher frequency cosine, a tanh step shifted from the center, and a rational bump function to diversify the basis shapes from previous attempts and focus on localized features.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

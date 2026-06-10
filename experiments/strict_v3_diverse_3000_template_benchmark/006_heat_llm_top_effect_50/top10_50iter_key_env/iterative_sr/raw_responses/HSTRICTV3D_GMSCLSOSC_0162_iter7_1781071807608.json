@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
+  "iteration": 7,
+  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-((x0 - 0.3)**2) / 0.05) * np.cos(6 * np.pi * x0)\", \"reasoning\": \"Localized Gaussian product with higher frequency cosine.\"}, {\"term\": \"np.tanh(40 * (x0 - 0.5)) * np.sin(3 * np.pi * x0)\", \"reasoning\": \"Smooth step multiplied by a sine term.\"}, {\"term\": \"1 / (1 + 10 * (x0 - 0.7)**2) + np.cos(2 * np.pi * x0)\", \"reasoning\": \"Rational bump combined with a global cosine.\"}], \"pair_reasoning\": \"Multiscale, hybrid functional forms incorporating localized and global components with varying frequencies and shapes.\"}]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

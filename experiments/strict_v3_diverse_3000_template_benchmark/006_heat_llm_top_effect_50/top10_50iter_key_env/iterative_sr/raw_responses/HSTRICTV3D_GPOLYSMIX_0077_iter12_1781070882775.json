@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 12,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-100 * ((x0 - 0.5)**2))\",\n          \"reasoning\": \"gaussian bump centered at 0.5\"\n        },\n        {\n          \"term\": \"(x0 - 0.5)**2\",\n          \"reasoning\": \"centered quadratic polynomial\"\n        }\n      ],\n      \"pair_reasoning\": \"Localized gaussian bump and centered quadratic polynomial.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"sinusoidal term\"\n        },\n        {\n          \"term\": \"np.cos(3*np.pi*x0)\",\n          \"reasoning\": \"cosinusoidal term\"\n        }\n      ],\n      \"pair_reasoning\": \"Combination of sinusoidal terms with different frequencies.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(20*(x0-0.5))\",\n          \"reasoning\": \"smooth step function centered at 0.5\"\n        },\n        {\n          \"term\": \"x0\",\n          \"reasoning\": \"linear term\"\n        }\n      ],\n      \"pair_reasoning\": \"A smooth step function combined with a linear term.\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

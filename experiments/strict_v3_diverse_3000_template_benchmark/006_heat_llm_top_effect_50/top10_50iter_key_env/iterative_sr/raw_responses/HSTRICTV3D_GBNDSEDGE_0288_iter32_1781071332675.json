@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
+  "iteration": 32,
+  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-((x0 - 0.5) / 0.05)**2)\", \"reasoning\": \"boundary_layer, localized Gaussian bump\"}], \"pair_reasoning\": \"Candidate 1 focuses on a localized Gaussian bump, relevant to boundary layer phenomena.\"}, {\"f\": [{\"term\": \"np.sin(2 * np.pi * x0)\", \"reasoning\": \"global, oscillatory term\"}, {\"term\": \"x0**2\", \"reasoning\": \"global, polynomial term\"}], \"pair_reasoning\": \"Candidate 2 includes a higher frequency sine wave and a quadratic term.\"}, {\"f\": [{\"term\": \"np.tanh(50 * (x0 - 0.5))\", \"reasoning\": \"smooth step, boundary layer approximation\"}], \"pair_reasoning\": \"Candidate 3 explores a smooth step function, which can approximate boundary layer behavior.\"}]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

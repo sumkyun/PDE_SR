@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
+  "iteration": 50,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.tanh(40*(x0 - 0.5))\", \"reasoning\": \"localized | boundary_layer\"},\n    {\"term\": \"np.exp(-((x0 - 0.8)**2)/0.01)\", \"reasoning\": \"localized | boundary_layer\"},\n    {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"global | boundary_layer\"}\n  ], \"pair_reasoning\": \"Diverse shapes including tanh step, Gaussian bump, and sinusoid to capture boundary layer effects and global oscillations.\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"localized | boundary_layer\"},\n    {\"term\": \"np.exp(-((x0 - 0.2)**2)/0.01)\", \"reasoning\": \"localized | boundary_layer\"},\n    {\"term\": \"np.sin(4*np.pi*x0)\", \"reasoning\": \"global | boundary_layer\"}\n  ], \"pair_reasoning\": \"Similar to candidate 1, but with different parameters for localized features and higher frequency global sinusoid.\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(30*(x0 - 0.5))\", \"reasoning\": \"localized | boundary_layer\"},\n    {\"term\": \"np.exp(-((x0 - 0.6)**2)/0.005)\", \"reasoning\": \"localized | boundary_layer\"},\n    {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"global | boundary_layer\"}\n  ], \"pair_reasoning\": \"Introduces a cosine term and a narrower Gaussian bump, exploring different global and localized profiles for the boundary layer.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

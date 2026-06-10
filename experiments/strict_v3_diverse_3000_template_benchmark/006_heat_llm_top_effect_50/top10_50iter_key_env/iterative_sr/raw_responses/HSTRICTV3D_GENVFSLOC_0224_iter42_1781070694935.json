@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 42,
+  "raw_content": "{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.5)**2) / 0.01)\", \"reasoning\": \"localized_wave_packet shape hint, localized bumps are good for this.\"}\n  ], \"pair_reasoning\": \"localized bump\"},\n  {\"f\": [\n    {\"term\": \"np.cos(4 * np.pi * x0)\", \"reasoning\": \"global oscillatory component.\"}\n  ], \"pair_reasoning\": \"global oscillator\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(50 * (x0 - 0.75))\", \"reasoning\": \"smooth step function, can capture sharp changes.\"}\n  ], \"pair_reasoning\": \"smooth step\"}\n]}",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

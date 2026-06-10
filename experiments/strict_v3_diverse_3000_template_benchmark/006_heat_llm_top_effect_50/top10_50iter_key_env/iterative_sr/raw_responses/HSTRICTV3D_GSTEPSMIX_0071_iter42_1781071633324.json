@@ -1,0 +1,10 @@
+{
+  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
+  "iteration": 42,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [{\"term\": \"np.tanh(30*(x0 - 0.3))\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"np.exp(-((x0 - 0.2) / 0.1)**2)\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"x0**2\", \"reasoning\": \"smooth_step_combo\"}], \"pair_reasoning\": \"smooth_step_combo, polynomial\"},\n  {\"f\": [{\"term\": \"np.sin(4*np.pi*x0)\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"np.exp(-((x0 - 0.7) / 0.15)**2)\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"(x0-0.5)**3\", \"reasoning\": \"smooth_step_combo\"}], \"pair_reasoning\": \"smooth_step_combo, polynomial\"},\n  {\"f\": [{\"term\": \"np.tanh(15*(x0 - 0.6))\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"5*x0\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"np.exp(-((x0 - 0.1) / 0.2)**2)\", \"reasoning\": \"smooth_step_combo\"}], \"pair_reasoning\": \"smooth_step_combo, polynomial, fourier\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 2,
+  "validation_errors": [
+    "'5*x0': top-level numeric fitted coefficient is not allowed"
+  ]
+}

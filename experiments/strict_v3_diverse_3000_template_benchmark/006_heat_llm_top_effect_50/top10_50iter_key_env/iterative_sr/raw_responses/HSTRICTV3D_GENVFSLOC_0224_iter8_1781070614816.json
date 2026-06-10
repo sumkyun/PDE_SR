@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 8,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-50.0*(x0 - 0.5)**2) * np.cos(4.0*np.pi*x0)\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"np.tanh(20.0*(x0 - 0.5))\", \"reasoning\": \"smooth_step\"},\n      {\"term\": \"1.0 / (1.0 + 50.0*(x0 - 0.5)**2)\", \"reasoning\": \"rational_bump\"}\n    ],\n    \"pair_reasoning\": \"Previous fit was good, attempting to refine with similar shapes but different coefficients implicitly avoided.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-100.0*(x0 - 0.5)**2) * np.sin(2.0*np.pi*x0)\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"(x0 - 0.5)**3\", \"reasoning\": \"polynomial_bump\"},\n      {\"term\": \"np.tanh(30.0*(x0 - 0.3)) - np.tanh(30.0*(x0 - 0.7))\", \"reasoning\": \"double_smooth_step\"}\n    ],\n    \"pair_reasoning\": \"Introducing a polynomial and a double step to explore different localized behaviors.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-75.0*((x0 - 0.4)/0.1)**2)\", \"reasoning\": \"gaussian_bump\"},\n      {\"term\": \"np.cos(5.0*np.pi*x0)\", \"reasoning\": \"fourier_term\"},\n      {\"term\": \"np.tanh(50.0*(x0 - 0.6))\", \"reasoning\": \"smooth_step\"}\n    ],\n    \"pair_reasoning\": \"Mixing a localized Gaussian with a higher frequency Fourier term and a smooth step.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

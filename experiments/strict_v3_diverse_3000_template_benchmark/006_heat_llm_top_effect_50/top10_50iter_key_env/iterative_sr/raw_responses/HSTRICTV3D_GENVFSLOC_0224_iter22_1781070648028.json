@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 22,
+  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-50.0 * (x0 - 0.5)**2)\", \"reasoning\": \"localized_wave_packet shape\"}, {\"term\": \"np.sin(10.0 * np.pi * x0)\", \"reasoning\": \"harmonic component\"}, {\"term\": \"np.tanh(50.0 * (x0 - 0.3))\", \"reasoning\": \"smooth step component\"}], \"pair_reasoning\": \"Mixed shapes to capture localized wave packet and harmonic components, differing from previous attempt by adjusting coefficients and term emphasis.\"}, {\"f\": [{\"term\": \"np.exp(-100.0 * (x0 - 0.6)**2)\", \"reasoning\": \"localized Gaussian bump\"}, {\"term\": \"x0**2\", \"reasoning\": \"polynomial component\"}, {\"term\": \"np.cos(4.0 * np.pi * x0)\", \"reasoning\": \"higher frequency harmonic\"}], \"pair_reasoning\": \"Introducing a different localized Gaussian and polynomial term, moving away from pure tanh.\"}, {\"f\": [{\"term\": \"np.exp(-75.0 * (x0 - 0.4)**2) * np.cos(6.0 * np.pi * x0)\", \"reasoning\": \"localized modulated wave\"}, {\"term\": \"np.tanh(30.0 * (x0 - 0.7))\", \"reasoning\": \"global smooth step\"}], \"pair_reasoning\": \"Proposal with a product of localized and smooth global shapes, exploring a different combination.\"}]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

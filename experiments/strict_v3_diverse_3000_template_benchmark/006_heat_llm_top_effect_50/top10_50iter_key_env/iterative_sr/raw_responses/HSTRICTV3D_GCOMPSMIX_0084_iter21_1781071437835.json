@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
+  "iteration": 21,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(3*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.5)**2) / 0.05**2)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.cos(5*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"mix of Fourier and localized Gaussian\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.25)**2) / 0.03**2)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.75)**2) / 0.03**2)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.cos(9*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"two localized Gaussians and Fourier terms\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(7*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.tanh(50*(x0 - 0.5))\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.cos(3*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"mix of Fourier and smooth step\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

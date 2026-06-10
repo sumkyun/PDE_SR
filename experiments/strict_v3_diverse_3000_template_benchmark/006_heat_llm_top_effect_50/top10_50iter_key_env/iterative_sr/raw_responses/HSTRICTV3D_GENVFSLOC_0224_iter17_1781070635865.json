@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 17,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-100.0 * (x0 - 0.2)**2) * np.sin(4.0 * np.pi * x0)\",\n          \"reasoning\": \"localized_wave_packet shape hint, localized product of Gaussian and Fourier\"\n        },\n        {\n          \"term\": \"np.exp(-100.0 * (x0 - 0.8)**2) * np.cos(6.0 * np.pi * x0)\",\n          \"reasoning\": \"localized_wave_packet shape hint, localized product of Gaussian and Fourier\"\n        },\n        {\n          \"term\": \"np.tanh(20.0 * (x0 - 0.5)) * np.exp(-10.0 * (x0 - 0.5)**2)\",\n          \"reasoning\": \"localized_wave_packet shape hint, localized product of tanh step and Gaussian\"\n        }\n      ],\n      \"pair_reasoning\": \"Proposed three localized_wave_packet based forcing terms, diversifying from the previous trigonometric and Gaussian combination, and adhering to the shape-diverse strategy by including localized products.\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

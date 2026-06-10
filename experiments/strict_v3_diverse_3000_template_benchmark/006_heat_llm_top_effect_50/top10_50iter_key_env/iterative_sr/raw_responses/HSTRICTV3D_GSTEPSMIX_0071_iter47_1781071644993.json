@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
+  "iteration": 47,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(50*(x0 - 0.5))\",\n          \"reasoning\": \"smooth_step_combo shape hint. Localized smooth transition, fits the 'diverse' requirement.\"\n        }\n      ],\n      \"pair_reasoning\": \"The previous attempt used a rational bump. This attempt uses a tanh step function, which is a smooth step, aligning with the 'smooth_step_combo' hint and providing a different localized shape.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\",\n          \"reasoning\": \"smooth_step_combo shape hint. Gaussian bump provides localized behavior.\"\n        }\n      ],\n      \"pair_reasoning\": \"This candidate uses a Gaussian bump, another localized shape from the 'smooth_step_combo' hint, offering a different profile than the previous rational bump or the tanh step.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.cos(2*np.pi*x0)\",\n          \"reasoning\": \"smooth_step_combo shape hint. Global oscillatory behavior.\"\n        },\n        {\n          \"term\": \"np.tanh(20*(x0 - 0.3))\",\n          \"reasoning\": \"smooth_step_combo shape hint. Localized smooth transition.\"\n        }\n      ],\n      \"pair_reasoning\": \"This candidate combines a global cosine term with a localized tanh step, exploring a mix of shapes as suggested by the 'diverse' requirement and 'smooth_step_combo' hint.\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

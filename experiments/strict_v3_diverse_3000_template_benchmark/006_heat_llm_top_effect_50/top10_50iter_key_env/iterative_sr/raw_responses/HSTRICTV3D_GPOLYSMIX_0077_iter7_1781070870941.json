@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 7,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(20*(x0 - 0.5))\",\n          \"reasoning\": \"smooth step at center\"\n        },\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"higher frequency sin wave\"\n        },\n        {\n          \"term\": \"(x0 - 0.5)**4\",\n          \"reasoning\": \"localized polynomial centered at 0.5\"\n        }\n      ],\n      \"pair_reasoning\": \"combines smooth step, oscillatory, and localized polynomial terms.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\",\n          \"reasoning\": \"localized Gaussian bump\"\n        },\n        {\n          \"term\": \"np.cos(np.pi*x0)\",\n          \"reasoning\": \"global cosine term\"\n        },\n        {\n          \"term\": \"np.tanh(10*x0)\",\n          \"reasoning\": \"smooth step near left boundary\"\n        }\n      ],\n      \"pair_reasoning\": \"mixes a localized feature with global and boundary-leaning terms.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"(x0 - 0.5)**2\",\n          \"reasoning\": \"centered quadratic polynomial\"\n        },\n        {\n          \"term\": \"np.sin(3*np.pi*x0)\",\n          \"reasoning\": \"higher frequency sin wave\"\n        },\n        {\n          \"term\": \"1/(1 + 100*(x0 - 0.5)**2)\",\n          \"reasoning\": \"localized rational bump\"\n        }\n      ],\n      \"pair_reasoning\": \"uses a polynomial, a higher frequency sine, and a rational bump for localized features.\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

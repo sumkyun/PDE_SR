@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
+  "iteration": 3,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.sin(2*np.pi*x0) * np.exp(-((x0 - 0.5)/0.2)**2)\", \"reasoning\": \"localized hybrid gaussian-sin\"},\n    {\"term\": \"np.tanh(20*(x0 - 0.3))*np.cos(4*np.pi*x0)\", \"reasoning\": \"hybrid tanh-cos\"},\n    {\"term\": \"1/(1 + 50*(x0 - 0.8)**2)*np.sin(np.pi*x0)\", \"reasoning\": \"localized rational-sin\"}\n  ], \"pair_reasoning\": \"multiscale hybrid shape diverse\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

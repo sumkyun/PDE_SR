@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 17,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(20*(x0 - 0.7))\", \"reasoning\": \"basis\"},\n    {\"term\": \"(x0 - 0.5)**3\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"A mix of global oscillatory, sharp step, and polynomial shape variations.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.6)/0.1)**2)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"x0**2\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"Combines a localized Gaussian bump with global cosine and polynomial terms.\"},\n  {\"f\": [\n    {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(20*(x0 - 0.3))\", \"reasoning\": \"basis\"},\n    {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"Includes higher frequency sine, a different localized tanh step, and a quadratic polynomial.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

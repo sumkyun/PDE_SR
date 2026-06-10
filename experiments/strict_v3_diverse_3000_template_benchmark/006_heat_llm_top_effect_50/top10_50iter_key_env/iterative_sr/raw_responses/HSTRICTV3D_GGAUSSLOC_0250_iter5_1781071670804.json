@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
+  "iteration": 5,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"1/(1 + 20*(x0 - 0.5)**2)\", \"reasoning\": \"rational bump at center, different from previous attempt's center gaussian\"},\n    {\"term\": \"np.cos(3*np.pi*x0)\", \"reasoning\": \"higher frequency Fourier term, diversifying from lower frequency in previous attempt\"},\n    {\"term\": \"np.exp(-(x0 - 0.8)**2 / 0.005)\", \"reasoning\": \"localized Gaussian bump, diversifying from product used in previous attempt\"}\n  ], \"pair_reasoning\": \"mixed global and localized terms, diversifying basis shapes from previous attempt\"}\n]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

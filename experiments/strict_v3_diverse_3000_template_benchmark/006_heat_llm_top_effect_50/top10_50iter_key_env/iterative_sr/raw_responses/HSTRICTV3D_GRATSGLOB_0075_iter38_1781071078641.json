@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GRATSGLOB_0075",
+  "iteration": 38,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [{\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"basis\"}, {\"term\": \"np.exp(-100*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"The previous attempt found a good fit with a combination of sine, tanh, and Gaussian terms. We will propose this combination again.\"},\n  {\"f\": [{\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"np.tanh(10*(x0 - 0.75))\", \"reasoning\": \"basis\"}, {\"term\": \"1/(1 + 50*(x0 - 0.25)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"Introducing higher frequency sine, a shifted tanh, and a rational bump to explore different spatial variations.\"},\n  {\"f\": [{\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"basis\"}, {\"term\": \"np.exp(-50*(x0 - 0.5)**2)*np.sin(np.pi*x0)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"Exploring cosine, a quadratic term, and a localized Gaussian-modulated sine wave to cover diverse shapes.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

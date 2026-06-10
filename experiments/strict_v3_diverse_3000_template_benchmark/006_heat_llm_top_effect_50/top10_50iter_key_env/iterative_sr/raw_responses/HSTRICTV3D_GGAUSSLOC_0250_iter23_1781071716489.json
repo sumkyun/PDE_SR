@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
+  "iteration": 23,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.25)/0.1)**2)\",\n          \"reasoning\": \"localized Gaussian bump\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.75)/0.1)**2)\",\n          \"reasoning\": \"localized Gaussian bump\"\n        }\n      ],\n      \"pair_reasoning\": \"Gaussian mixture with distinct peaks\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"1/(1 + 100*(x0 - 0.5)**2)\",\n          \"reasoning\": \"rational bump centered at 0.5\"\n        },\n        {\n          \"term\": \"np.sin(3*np.pi*x0)\",\n          \"reasoning\": \"Fourier mode to capture oscillatory behavior\"\n        }\n      ],\n      \"pair_reasoning\": \"combination of a localized bump and a global oscillatory term\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(50*(x0 - 0.3)) - np.tanh(50*(x0 - 0.7))\",\n          \"reasoning\": \"difference of two smooth steps creating a localized bump\"\n        },\n        {\n          \"term\": \"np.cos(2*np.pi*x0)\",\n          \"reasoning\": \"Fourier mode for broader spatial coverage\"\n        }\n      ],\n      \"pair_reasoning\": \"smooth step difference for localization combined with a global cosine term\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

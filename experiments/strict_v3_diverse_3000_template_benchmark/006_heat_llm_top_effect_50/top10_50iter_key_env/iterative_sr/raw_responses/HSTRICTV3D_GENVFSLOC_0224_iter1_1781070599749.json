@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 1,
+  "raw_content": "{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-500*(x0 - 0.5)**2)\", \"reasoning\": \"localized_wave_packet\"}], \"pair_reasoning\": \"localized Gaussian bump to capture the effect_id and effect_ood metrics.\"}, {\"f\": [{\"term\": \"np.tanh(100*(x0 - 0.2)) - np.tanh(100*(x0 - 0.8))\", \"reasoning\": \"localized_wave_packet\"}], \"pair_reasoning\": \"difference of two tanh functions to create a localized bump, aiming to match the forced-vs-zero effect.\"}, {\"f\": [{\"term\": \"np.exp(-500*(x0 - 0.5)**2) * np.sin(10*np.pi*x0)\", \"reasoning\": \"localized_wave_packet\"}], \"pair_reasoning\": \"product of a Gaussian and a sine wave to capture oscillatory behavior within a localized region, addressing the diversity requirements and specific effect metrics.\"}]}",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

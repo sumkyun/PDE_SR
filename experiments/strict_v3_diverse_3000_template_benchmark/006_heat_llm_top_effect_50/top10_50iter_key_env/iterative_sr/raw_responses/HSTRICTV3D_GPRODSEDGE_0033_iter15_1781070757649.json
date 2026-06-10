@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPRODSEDGE_0033",
+  "iteration": 15,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(1.0*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.sin(2.0*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(10.0*(x0 - 0.5))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Mixed global and localized shapes for diverse coverage.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"x0**3\", \"reasoning\": \"basis\"},\n      {\"term\": \"(x0 - 0.7)**3\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.cos(3.0*np.pi*x0)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Polynomials and a higher frequency cosine for localized and global behavior.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(20.0*(x0 - 0.3))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(20.0*(x0 - 0.7))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.sin(1.0*np.pi*x0)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Two localized smooth steps combined with a global sine.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
+  "iteration": 9,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(20*(x0 - 0.5))\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"The previous attempt had a good mix of global and localized terms. This candidate refines the coefficients and keeps the successful shapes.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.sin(3*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.7) / 0.05)**2)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Introducing higher frequency sine waves and a more localized Gaussian bump to explore different spatial modulations.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(15*(x0 - 0.5))\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"1/(1 + 50*(x0 - 0.2)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.cos(2*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Exploring a smooth step function, a rational bump, and a cosine term to capture diverse forcing profiles.\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPRODSEDGE_0033",
+  "iteration": 41,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.cos(2.0*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(30.0*(x0 - 0.75))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Mixed global and localized terms, including cosine and tanh for potential oscillatory and step-like behavior, and a Gaussian bump for localized effects.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"x0**3\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.sin(4.0*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"1.0/(1.0 + 100.0*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"A combination of polynomial, higher-frequency Fourier, and a rational bump term to capture more complex spatial variations.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(20.0*(x0 - 0.5)) * np.exp(-((x0 - 0.5)/0.2)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Includes a low-frequency cosine, a localized quadratic, and a product of tanh and Gaussian for a sharp but smooth localized feature.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

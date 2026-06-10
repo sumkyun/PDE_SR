@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
+  "iteration": 20,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.25)**2) / 0.01)\", \"reasoning\": \"localized gaussian bump at x0=0.25\"},\n      {\"term\": \"np.cos(3 * np.pi * x0)\", \"reasoning\": \"global cosine wave with moderate frequency\"},\n      {\"term\": \"1 / (1 + 100 * (x0 - 0.75)**2)\", \"reasoning\": \"localized rational bump at x0=0.75\"}\n    ],\n    \"pair_reasoning\": \"mix of localized bumps and a global cosine wave, differing from previous attempt by removing coefficients and focusing on basis term structures.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)**2) / 0.02)\", \"reasoning\": \"localized gaussian bump centered in the domain\"},\n      {\"term\": \"np.sin(4 * np.pi * x0)\", \"reasoning\": \"global sine wave with higher frequency than previous\"},\n      {\"term\": \"np.tanh(50 * (x0 - 0.2))\", \"reasoning\": \"smooth step function localized near the left boundary\"}\n    ],\n    \"pair_reasoning\": \"introduces a tanh step and a higher frequency sine, along with a Gaussian bump centered in the domain.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"x0**2\", \"reasoning\": \"quadratic polynomial term\"},\n      {\"term\": \"np.exp(-((x0 - 0.75)**2) / 0.01)\", \"reasoning\": \"localized gaussian bump at x0=0.75\"},\n      {\"term\": \"np.cos(np.pi * x0)\", \"reasoning\": \"global cosine wave with lower frequency\"}\n    ],\n    \"pair_reasoning\": \"includes a simple polynomial term and a lower frequency cosine, diversifying from previous attempts with different global basis functions.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

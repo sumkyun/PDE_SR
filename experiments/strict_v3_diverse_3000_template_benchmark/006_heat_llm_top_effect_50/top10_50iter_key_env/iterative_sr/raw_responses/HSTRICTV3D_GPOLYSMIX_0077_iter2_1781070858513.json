@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 2,
+  "raw_content": "{\"ode_pairs\": [{\"f\": [{\"term\": \"1/(1 + 500*(x0 - 0.5)**2)\", \"reasoning\": \"rational bump, continuing previous localized shape success, but trying to simplify form\"}, {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"gaussian bump, continuing previous localized shape success, but trying to simplify form\"}], \"pair_reasoning\": \"localized bumps\"}, {\"f\": [{\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"fourier term, exploring different frequency\"}, {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"fourier term, exploring different frequency\"}, {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"polynomial term, localized around center\"}], \"pair_reasoning\": \"mixed global and localized terms\"}, {\"f\": [{\"term\": \"np.tanh(50*(x0 - 0.5))\", \"reasoning\": \"smooth step function, exploring non-polynomial/Fourier shapes\"}, {\"term\": \"np.exp(-((x0 - 0.5)/0.2)**2)\", \"reasoning\": \"gaussian bump, different width from previous attempt\"}], \"pair_reasoning\": \"smooth step and localized bump\"}]}",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

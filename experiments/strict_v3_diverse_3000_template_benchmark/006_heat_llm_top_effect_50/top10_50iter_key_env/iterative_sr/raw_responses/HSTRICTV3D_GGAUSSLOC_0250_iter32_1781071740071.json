@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
+  "iteration": 32,
+  "raw_content": "[\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)**2) / 0.01)\", \"reasoning\": \"Gaussian bump localized at the center\"}\n    ],\n    \"pair_reasoning\": \"Localized Gaussian bump centered at x0=0.5\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(50 * (x0 - 0.3)) - np.tanh(50 * (x0 - 0.7))\", \"reasoning\": \"Smooth step function creating a localized bump\"}\n    ],\n    \"pair_reasoning\": \"Two tanh steps creating a localized, smooth bump between x0=0.3 and x0=0.7\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"Higher frequency sine wave for spatial variation\"}\n    ],\n    \"pair_reasoning\": \"A higher frequency sine wave to capture more complex spatial patterns.\"\n  }\n]",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

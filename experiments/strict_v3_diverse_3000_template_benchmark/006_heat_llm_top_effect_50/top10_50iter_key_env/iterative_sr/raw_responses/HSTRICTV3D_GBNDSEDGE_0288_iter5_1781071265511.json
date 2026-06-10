@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
+  "iteration": 5,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [{\"term\": \"np.exp(-50.0*(x0 - 0.5)**2)\", \"reasoning\": \"localized bumps (boundary_layer hint)\"}], \"pair_reasoning\": \"boundary_layer hint\"},\n  {\"f\": [{\"term\": \"np.sin(3.0*np.pi*x0)\", \"reasoning\": \"global oscillations (GBND)\"}, {\"term\": \"np.tanh(20.0*(x0 - 0.2))\", \"reasoning\": \"smooth step (SEDGE hint)\"}], \"pair_reasoning\": \"mixed global and step\"},\n  {\"f\": [{\"term\": \"1.0/(1.0 + 5.0*(x0 - 0.7)**2)\", \"reasoning\": \"rational bump (SEDGE hint)\"}, {\"term\": \"np.cos(2.0*np.pi*x0)\", \"reasoning\": \"global oscillations (GBND)\"}], \"pair_reasoning\": \"mixed rational and global\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

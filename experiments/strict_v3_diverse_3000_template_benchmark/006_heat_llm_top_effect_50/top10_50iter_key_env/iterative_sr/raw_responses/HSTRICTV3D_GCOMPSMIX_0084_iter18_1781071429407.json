@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
+  "iteration": 18,
+  "raw_content": "{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.exp(-((x0 - 0.5) / 0.15)**2)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.cos(5*np.pi*x0)\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"nested_trig_modulation - mixing higher frequency sine and cosine with a localized Gaussian bump for diverse shape representation.\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.exp(-((x0 - 0.25) / 0.1)**2)\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"nested_trig_modulation - combining a smooth step function with a sine wave and a localized Gaussian for shape diversity.\"},\n  {\"f\": [\n    {\"term\": \"x0\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.exp(-((x0 - 0.75) / 0.1)**2)\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"nested_trig_modulation - exploring a linear term, a cosine, and a localized Gaussian to capture different spatial behaviors.\"}\n]}",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

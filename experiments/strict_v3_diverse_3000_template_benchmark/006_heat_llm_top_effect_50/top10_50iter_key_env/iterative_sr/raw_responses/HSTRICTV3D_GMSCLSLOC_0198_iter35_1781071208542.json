@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
+  "iteration": 35,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-200.0 * (x0 - 0.3)**2)\", \"reasoning\": \"localized bump, different width and center from previous\"}\n  ], \"pair_reasoning\": \"localized bump basis\"},\n  {\"f\": [\n    {\"term\": \"np.sin(2.0 * np.pi * x0)\", \"reasoning\": \"global oscillation, same as previous\"}\n  ], \"pair_reasoning\": \"global oscillation basis\"},\n  {\"f\": [\n    {\"term\": \"(x0 - 0.7)**3\", \"reasoning\": \"polynomial term, different power from previous\"}\n  ], \"pair_reasoning\": \"polynomial basis\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

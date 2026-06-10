@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
+  "iteration": 26,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.7) / 0.1)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Previous attempt performed well but can be improved by exploring other basis families.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(10*(x0 - 0.5))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.3) / 0.2)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Exploring cosine instead of sine and slightly adjusting tanh and gaussian parameters.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"1/(1 + 100*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Introducing higher frequency sine waves and a rational bump function for diversity.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

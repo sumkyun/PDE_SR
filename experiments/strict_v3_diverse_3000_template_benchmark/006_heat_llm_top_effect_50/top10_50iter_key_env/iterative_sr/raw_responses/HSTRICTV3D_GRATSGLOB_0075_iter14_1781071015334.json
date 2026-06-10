@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GRATSGLOB_0075",
+  "iteration": 14,
+  "raw_content": "```json\n[\n  {\"f\":[{\"term\":\"np.exp(-((x0 - 0.5) / 0.2)**2)\",\"reasoning\":\"Gaussian bump centered at 0.5\"}],\"pair_reasoning\":\"Localized Gaussian bump\"},\n  {\"f\":[{\"term\":\"1 / (1 + 20 * (x0 - 0.5)**2)\",\"reasoning\":\"Rational bump centered at 0.5\"}],\"pair_reasoning\":\"Localized rational bump\"},\n  {\"f\":[{\"term\":\"np.sin(2 * np.pi * x0)\",\"reasoning\":\"High-frequency sine wave\"}],\"pair_reasoning\":\"Global oscillatory term\"}\n]\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

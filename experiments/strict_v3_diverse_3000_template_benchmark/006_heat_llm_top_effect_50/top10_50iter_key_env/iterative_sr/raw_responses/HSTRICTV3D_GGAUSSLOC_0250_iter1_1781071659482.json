@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
+  "iteration": 1,
+  "raw_content": "{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-((x0 - 0.5) / 0.15)**2)\", \"reasoning\": \"gaussian_mixture\"}, {\"term\": \"np.sin(2 * np.pi * x0)\", \"reasoning\": \"gaussian_mixture\"}, {\"term\": \"np.cos(np.pi * x0)\", \"reasoning\": \"gaussian_mixture\"}], \"pair_reasoning\": \"A mixed approach combining a localized Gaussian bump with oscillatory terms to capture diverse spatial features.\"}, {\"f\": [{\"term\": \"np.exp(-((x0 - 0.3) / 0.2)**2) * np.sin(3 * np.pi * x0)\", \"reasoning\": \"gaussian_mixture\"}, {\"term\": \"np.tanh(10 * (x0 - 0.7))\", \"reasoning\": \"gaussian_mixture\"}], \"pair_reasoning\": \"A localized Gaussian-modulated sine wave paired with a smooth step function to represent potentially abrupt changes.\"}, {\"f\": [{\"term\": \"1 / (1 + 50 * (x0 - 0.5)**2)\", \"reasoning\": \"gaussian_mixture\"}, {\"term\": \"x0**3\", \"reasoning\": \"gaussian_mixture\"}, {\"term\": \"np.sin(5 * np.pi * x0)\", \"reasoning\": \"gaussian_mixture\"}], \"pair_reasoning\": \"A rational bump function, a cubic polynomial, and a higher-frequency sine wave to explore a wider range of spatial variations.\"}]}",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

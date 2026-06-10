@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GRATSGLOB_0075",
+  "iteration": 15,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\",\n          \"reasoning\": \"Localized Gaussian bump, inspired by previous successful Gaussian term but with narrower width for sharper localization.\"\n        },\n        {\n          \"term\": \"np.tanh(10*(x0 - 0.3)) - np.tanh(10*(x0 - 0.7))\",\n          \"reasoning\": \"Difference of two tanh functions to create a localized smooth bump, exploring smooth step shapes.\"\n        },\n        {\n          \"term\": \"1 / (1 + 50*(x0 - 0.5)**2)\",\n          \"reasoning\": \"Rational function creating a localized bump, diversifying shape from Gaussian and tanh.\"\n        }\n      ],\n      \"pair_reasoning\": \"Diverse shapes including localized Gaussian, smooth step difference, and rational bump are proposed to capture the unknown forcing.\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

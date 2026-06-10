@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 34,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"np.tanh(50.0 * (x0 - 0.6))\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"np.tanh(50.0 * (x0 - 0.4))\", \"reasoning\": \"localized_wave_packet\"}\n    ],\n    \"pair_reasoning\": \"Previous attempt provided good MSE for g and a strong localized wave packet structure for f. Keeping these terms.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.05)**2)\", \"reasoning\": \"localized_wave_packet with narrower width\"},\n      {\"term\": \"np.exp(-((x0 - 0.3) / 0.1)**2)\", \"reasoning\": \"localized_wave_packet at a different location\"},\n      {\"term\": \"np.tanh(50.0 * (x0 - 0.7))\", \"reasoning\": \"smooth step at another location\"}\n    ],\n    \"pair_reasoning\": \"Exploring variations of the localized wave packet theme by changing width and location of Gaussian bumps and adding another smooth step.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(2 * np.pi * x0)\", \"reasoning\": \"global oscillatory component\"},\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2) * np.sin(np.pi * x0)\", \"reasoning\": \"localized modulated oscillation\"},\n      {\"term\": \"1.0 / (1.0 + 100.0 * (x0 - 0.2)**2)\", \"reasoning\": \"rational bump localized feature\"}\n    ],\n    \"pair_reasoning\": \"Introducing a global oscillatory component and a product of localized shapes, alongside a rational bump to diversify the functional form.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

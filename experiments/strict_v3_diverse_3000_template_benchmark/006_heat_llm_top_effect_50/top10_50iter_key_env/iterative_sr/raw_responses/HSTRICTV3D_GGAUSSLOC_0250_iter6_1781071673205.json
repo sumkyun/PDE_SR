@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
+  "iteration": 6,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-(x0 - 0.25)**2 / 0.01)\", \"reasoning\": \"localized gaussian bump\"},\n      {\"term\": \"np.exp(-(x0 - 0.75)**2 / 0.01)\", \"reasoning\": \"localized gaussian bump\"},\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"global fourier term\"}\n    ],\n    \"pair_reasoning\": \"Diverse forcing includes two localized gaussian bumps and a global fourier term to capture different spatial features.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"1/(1 + 20*(x0 - 0.5)**2)\", \"reasoning\": \"localized rational bump\"},\n      {\"term\": \"np.sin(4*np.pi*x0)\", \"reasoning\": \"global fourier term\"}\n    ],\n    \"pair_reasoning\": \"A localized rational bump combined with a higher frequency global fourier term.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(50*(x0 - 0.3))\", \"reasoning\": \"smooth step function\"},\n      {\"term\": \"np.tanh(50*(x0 - 0.7))\", \"reasoning\": \"smooth step function\"},\n      {\"term\": \"np.exp(-(x0 - 0.5)**2 / 0.02)\", \"reasoning\": \"localized gaussian bump\"}\n    ],\n    \"pair_reasoning\": \"Two smooth step functions and a central gaussian bump for a complex localized forcing profile.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

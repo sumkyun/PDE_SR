@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 4,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-50.0*((x0 - 0.7)**2))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(20.0*(x0 - 0.3))\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Previous attempt focused on localized shapes. Trying a mix of global and localized shapes.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-100.0*((x0 - 0.5)**2))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Exploring a Gaussian bump, a different global sin frequency, and a polynomial term.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(15.0*(x0 - 0.4))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-80.0*((x0 - 0.2)**2))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"(x0-0.5)**3\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Introducing a different tanh step, another Gaussian, a cosine, and a cubic polynomial to cover more shape diversity.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

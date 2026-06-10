@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 31,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\", \"reasoning\": \"localized_wave_packet hint, Gaussian bump shape\"},\n      {\"term\": \"np.tanh(50.0 * (x0 - 0.6))\", \"reasoning\": \"smooth step shape, near right boundary\"},\n      {\"term\": \"np.tanh(50.0 * (x0 - 0.4))\", \"reasoning\": \"smooth step shape, near left boundary\"}\n    ],\n    \"pair_reasoning\": \"Localized Gaussian bump with two smooth steps, aiming for diverse spatial localization.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"1.0 / (1.0 + 100.0 * (x0 - 0.5)**2)\", \"reasoning\": \"localized_wave_packet hint, rational bump shape\"},\n      {\"term\": \"np.sin(6.0*np.pi*x0)\", \"reasoning\": \"global Fourier term, higher frequency\"}\n    ],\n    \"pair_reasoning\": \"Rational bump for localization, combined with a higher frequency sine wave for diversity.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.15)**2)\", \"reasoning\": \"localized_wave_packet hint, broader Gaussian bump shape\"},\n      {\"term\": \"np.sin(2.0*np.pi*x0)\", \"reasoning\": \"global Fourier term, moderate frequency\"}\n    ],\n    \"pair_reasoning\": \"Broader localized Gaussian bump and a moderate frequency sine wave, exploring different spatial scales.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

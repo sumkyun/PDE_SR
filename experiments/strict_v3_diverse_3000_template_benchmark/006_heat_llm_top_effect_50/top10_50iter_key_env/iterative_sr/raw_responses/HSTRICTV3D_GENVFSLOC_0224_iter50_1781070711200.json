@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 50,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.75)**2) / 0.02)\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"np.sin(3 * np.pi * x0)\", \"reasoning\": \"global_wave\"},\n      {\"term\": \"(x0 - 0.25)**2\", \"reasoning\": \"polynomial_localization\"}\n    ],\n    \"pair_reasoning\": \"Localized wave packet, global wave, and polynomial localization to capture diverse spatial features.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.25)**2) / 0.01)\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"np.cos(5 * np.pi * x0)\", \"reasoning\": \"global_wave\"},\n      {\"term\": \"1 / (1 + 100 * (x0 - 0.75)**2)\", \"reasoning\": \"rational_bump\"}\n    ],\n    \"pair_reasoning\": \"Localized wave packet, global wave, and rational bump for diverse spatial response.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"smooth_step\"},\n      {\"term\": \"np.sin(np.pi * x0)\", \"reasoning\": \"global_wave\"},\n      {\"term\": \"np.exp(-((x0 - 0.5)**2) / 0.05)\", \"reasoning\": \"localized_wave_packet\"}\n    ],\n    \"pair_reasoning\": \"Smooth step, global wave, and localized wave packet to explore different forcing profiles.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

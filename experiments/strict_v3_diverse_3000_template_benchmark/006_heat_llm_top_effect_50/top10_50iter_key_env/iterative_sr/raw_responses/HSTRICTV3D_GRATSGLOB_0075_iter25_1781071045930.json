@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GRATSGLOB_0075",
+  "iteration": 25,
+  "raw_content": "```json\n[\n  {\"f\":[{\"term\":\"1 / (1 + 100 * (x0 - 0.5)**2)\",\"reasoning\":\"rational_mixture, localized peak at x0=0.5\"}],\"pair_reasoning\":\"Global rational bump with a localized feature.\"},\n  {\"f\":[{\"term\":\"np.tanh(20 * (x0 - 0.7))\",\"reasoning\":\"smooth_step, localized transition near x0=0.7\"}],\"pair_reasoning\":\"Smooth localized step function.\"},\n  {\"f\":[{\"term\":\"np.exp(-((x0 - 0.2) / 0.1)**2)\",\"reasoning\":\"gaussian_bump, localized peak at x0=0.2\"}],\"pair_reasoning\":\"Localized Gaussian bump.\"}\n]\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
+  "iteration": 46,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [{\"term\": \"np.tanh(30*(x0 - 0.5))\", \"reasoning\": \"smooth_step_combo based on previous tanh, adjusted steepness and center, trying to capture a localized change. This diversifies from the previous linear polynomial term.\"}], \"pair_reasoning\": \"smooth_step_combo, GSTEP, SMIX\"}\n], \"ode_pairs\": [\n  {\"f\": [{\"term\": \"np.exp(-100*(x0 - 0.5)**2)\", \"reasoning\": \"smooth_step_combo, proposing a Gaussian bump localized around x0=0.5. This is a different shape from the tanh and polynomials and addresses the localized nature of the forcing.\"}], \"pair_reasoning\": \"smooth_step_combo, GSTEP, SMIX\"}\n], \"ode_pairs\": [\n  {\"f\": [{\"term\": \"1/(1 + 50*(x0 - 0.5)**2)\", \"reasoning\": \"smooth_step_combo, introducing a rational smooth term to capture a localized effect, different from previous attempts and diversifying basis shapes.\"}], \"pair_reasoning\": \"smooth_step_combo, GSTEP, SMIX\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

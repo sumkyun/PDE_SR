@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
+  "iteration": 31,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.2) / 0.05)**2)\", \"reasoning\": \"boundary_layer hint, localized bump near left boundary\"},\n      {\"term\": \"np.exp(-((x0 - 0.8) / 0.05)**2)\", \"reasoning\": \"boundary_layer hint, localized bump near right boundary\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"polynomial term to capture global behavior\"}\n    ],\n    \"pair_reasoning\": \"Combination of localized Gaussian bumps inspired by the boundary_layer hint and a polynomial term to capture broader spatial variations.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(100*(x0 - 0.2))\", \"reasoning\": \"smooth step function near left boundary, boundary_layer hint\"},\n      {\"term\": \"np.tanh(100*(x0 - 0.8))\", \"reasoning\": \"smooth step function near right boundary, boundary_layer hint\"},\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"Fourier term to add oscillatory behavior\"}\n    ],\n    \"pair_reasoning\": \"Uses smooth step functions to approximate boundary layer behavior and a Fourier mode for global variation.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\", \"reasoning\": \"localized bump around the center of the domain\"},\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"global sinusoidal term\"},\n      {\"term\": \"x0\", \"reasoning\": \"linear term to capture monotonic behavior\"}\n    ],\n    \"pair_reasoning\": \"Mixed approach with a central localized bump, a global sine wave, and a linear trend.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

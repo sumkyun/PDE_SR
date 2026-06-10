@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GRATSGLOB_0075",
+  "iteration": 37,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.exp(-100*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"mixed shape diversity\"},\n  {\"f\": [\n    {\"term\": \"x0**2\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"1/(1 + 50*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"polynomial and rational bump\"},\n  {\"f\": [\n    {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(10*(x0-0.25))\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(10*(x0-0.75))\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"localized tanh steps\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

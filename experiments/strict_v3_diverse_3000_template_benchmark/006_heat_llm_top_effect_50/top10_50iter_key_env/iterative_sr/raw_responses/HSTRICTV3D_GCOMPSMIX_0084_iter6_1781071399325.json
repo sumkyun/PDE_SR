@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
+  "iteration": 6,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(2 * np.pi * x0)\",\n          \"reasoning\": \"forcing family hint: nested_trig_modulation, diversity buckets: grammar=GCOMP. Fourier term with a higher frequency to explore diversity.\"\n        },\n        {\n          \"term\": \"np.tanh(20 * (x0 - 0.5))\",\n          \"reasoning\": \"forcing family hint: nested_trig_modulation, diversity buckets: grammar=GCOMP. Smooth step function to introduce non-linearity and explore different function shapes.\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\",\n          \"reasoning\": \"forcing family hint: nested_trig_modulation, diversity buckets: shape=SMIX. Localized Gaussian bump, exploring shape diversity and localized forcing.\"\n        }\n      ],\n      \"pair_reasoning\": \"Combining Fourier, smooth step, and localized Gaussian shapes to address the nested_trig_modulation hint and shape diversity.\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

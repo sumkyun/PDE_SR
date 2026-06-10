@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
+  "iteration": 12,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-1000*(x0 - 0.5)**2)\", \"reasoning\": \"boundary_layer hint, localized Gaussian bump centered at 0.5\"},\n    {\"term\": \"np.cos(4*np.pi*x0)\", \"reasoning\": \"global Fourier term, different frequency than previous\"},\n    {\"term\": \"x0**3\", \"reasoning\": \"polynomial term, different power than previous\"}\n  ], \"pair_reasoning\": \"Proposes a sharp boundary layer feature, a higher frequency cosine, and a cubic polynomial.\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(100*(x0 - 0.5))\", \"reasoning\": \"boundary_layer hint, smooth step function modeling interface\"},\n    {\"term\": \"np.sin(5*np.pi*x0)\", \"reasoning\": \"global Fourier term, different frequency than previous\"},\n    {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"localized polynomial centered at 0.5\"}\n  ], \"pair_reasoning\": \"Uses a smooth step for boundary layer, a higher frequency sine, and a centered quadratic.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-500*(x0 - 0.2)**2)\", \"reasoning\": \"localized Gaussian bump, shifted from previous center\"},\n    {\"term\": \"np.exp(-500*(x0 - 0.8)**2)\", \"reasoning\": \"localized Gaussian bump, shifted from previous center\"},\n    {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"global Fourier term, lower frequency than previous\"},\n    {\"term\": \"x0\", \"reasoning\": \"simple linear polynomial\"}\n  ], \"pair_reasoning\": \"Includes two localized Gaussian bumps at different positions, a lower frequency cosine, and a linear term.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

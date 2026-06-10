@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 1,
+  "raw_content": "{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-100.0 * (x0 - 0.5)**2.0)\", \"reasoning\": \"localized_wave_packet shape hint, Gaussian bump shape.\"}], \"pair_reasoning\": \"Localized Gaussian bump for f.\"}, {\"f\": [{\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"Fourier basis term.\"}], \"pair_reasoning\": \"Fourier basis term for f.\"}, {\"f\": [{\"term\": \"np.tanh(20.0 * (x0 - 0.5))\", \"reasoning\": \"Smooth step shape for localized forcing.\"}], \"pair_reasoning\": \"Smooth step transition for localized forcing.\"}]}",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

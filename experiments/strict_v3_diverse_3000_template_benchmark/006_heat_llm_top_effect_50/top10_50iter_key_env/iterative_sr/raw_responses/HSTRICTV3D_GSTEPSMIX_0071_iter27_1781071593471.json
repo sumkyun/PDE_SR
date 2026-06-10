@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
+  "iteration": 27,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [{\"term\": \"np.tanh(20 * (x0 - 0.3))\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"np.exp(-((x0 - 0.5) / 0.15)**2)\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"np.cos(4 * np.pi * x0)\", \"reasoning\": \"smooth_step_combo\"}], \"pair_reasoning\": \"A combination of a smooth step, a Gaussian bump, and a higher frequency cosine term to capture diverse spatial features.\"},\n  {\"f\": [{\"term\": \"np.tanh(30 * (x0 - 0.7))\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"x0**3\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"np.sin(2 * np.pi * x0)\", \"reasoning\": \"smooth_step_combo\"}], \"pair_reasoning\": \"A mix of a steep tanh step, a cubic polynomial, and a mid-frequency sine wave for varied spatial effects.\"},\n  {\"f\": [{\"term\": \"np.exp(-((x0 - 0.2) / 0.1)**2)\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"np.tanh(15 * (x0 - 0.8))\", \"reasoning\": \"smooth_step_combo\"}, {\"term\": \"np.cos(np.pi * x0)\", \"reasoning\": \"smooth_step_combo\"}], \"pair_reasoning\": \"A localized Gaussian, a gentler tanh step, and a low-frequency cosine to explore different scales and localization.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

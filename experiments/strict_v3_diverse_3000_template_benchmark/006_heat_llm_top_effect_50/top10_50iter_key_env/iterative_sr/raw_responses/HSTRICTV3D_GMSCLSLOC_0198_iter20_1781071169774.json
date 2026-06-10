@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
+  "iteration": 20,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [{\"term\": \"np.sin(2.0*np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"np.tanh(10.0*(x0 - 0.7))\", \"reasoning\": \"basis\"}, {\"term\": \"np.exp(-200.0*(x0 - 0.2)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"Mixed global and localized terms, varying Gaussian width.\"},\n  {\"f\": [{\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"basis\"}, {\"term\": \"np.exp(-50.0*(x0 - 0.8)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"Combines global cosine with a localized parabola and Gaussian.\"},\n  {\"f\": [{\"term\": \"np.sin(3.0*np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"np.tanh(20.0*(x0 - 0.3))\", \"reasoning\": \"basis\"}, {\"term\": \"1.0/(1.0 + 100.0*(x0 - 0.4)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"Alternates Fourier with different smooth step and rational bump shapes.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

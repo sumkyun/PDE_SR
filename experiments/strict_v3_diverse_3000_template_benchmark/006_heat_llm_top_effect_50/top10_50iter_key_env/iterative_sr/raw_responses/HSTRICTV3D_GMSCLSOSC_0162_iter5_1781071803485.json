@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
+  "iteration": 5,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2) * np.sin(4*np.pi*x0)\"},\n      {\"term\": \"np.tanh(20*(x0 - 0.5)) * np.cos(2*np.pi*x0)\"},\n      {\"term\": \"1/(1 + 30*(x0 - 0.75)**2) * np.sin(np.pi*x0)\"}\n    ],\n    \"pair_reasoning\": \"Localized Gaussian bump multiplied by a higher frequency sine, a smooth step multiplied by a lower frequency cosine, and a rational bump multiplied by a fundamental sine. This combination covers localized and oscillatory behaviors.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(3*np.pi*x0)\"},\n      {\"term\": \"(x0 - 0.5)**2 * np.cos(np.pi*x0)\"},\n      {\"term\": \"np.exp(-((x0 - 0.7)/0.15)**2)\"}\n    ],\n    \"pair_reasoning\": \"A mid-frequency sine term, a localized polynomial-trigonometric product, and a localized Gaussian bump. This provides a mix of global and localized components with different frequency characteristics.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(50*(x0 - 0.5))\"},\n      {\"term\": \"np.exp(-((x0 - 0.25)/0.1)**2) * np.cos(6*np.pi*x0)\"},\n      {\"term\": \"1/(1 + 10*(x0 - 0.5)**2)\"}\n    ],\n    \"pair_reasoning\": \"A sharp smooth step, a highly localized Gaussian multiplied by a high-frequency cosine, and a broad rational bump. This candidate emphasizes sharp transitions and highly localized, high-frequency oscillations.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

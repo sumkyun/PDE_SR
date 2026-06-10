@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPRODSEDGE_0033",
+  "iteration": 50,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.2)**2)\", \"reasoning\": \"localized bump\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"polynomial\"},\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"Fourier term\"}\n    ],\n    \"pair_reasoning\": \"Localized bump, polynomial, and Fourier term for shape diversity.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(20*(x0 - 0.3))\", \"reasoning\": \"smooth step\"},\n      {\"term\": \"np.exp(-((x0 - 0.7)/0.1)**2)\", \"reasoning\": \"Gaussian bump\"},\n      {\"term\": \"x0\", \"reasoning\": \"polynomial\"}\n    ],\n    \"pair_reasoning\": \"Smooth step, Gaussian bump, and polynomial for varied localized and global contributions.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.3)**2) * np.cos(2*np.pi*x0)\", \"reasoning\": \"localized product\"},\n      {\"term\": \"x0**3\", \"reasoning\": \"polynomial\"},\n      {\"term\": \"np.tanh(15*(x0 - 0.6))\", \"reasoning\": \"smooth step\"}\n    ],\n    \"pair_reasoning\": \"Product of localized Gaussian and cosine, polynomial, and smooth step to capture complex patterns.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

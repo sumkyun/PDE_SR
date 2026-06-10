@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
+  "iteration": 44,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.tanh(50.0*(x0 - 0.5))\", \"reasoning\": \"boundary_layer\"},\n    {\"term\": \"np.sin(2.0*np.pi*x0)\", \"reasoning\": \"global_shape\"},\n    {\"term\": \"x0**3\", \"reasoning\": \"polynomial_shape\"}\n  ], \"pair_reasoning\": \"Localized tanh for boundary layer, sin for global oscillation, and cubic for non-linearity capture.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"localized_gaussian\"},\n    {\"term\": \"np.cos(4.0*np.pi*x0)\", \"reasoning\": \"global_shape\"},\n    {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"localized_polynomial\"}\n  ], \"pair_reasoning\": \"Gaussian for localized effect, cosine for oscillation, and squared term for localized parabolic behavior.\"},\n  {\"f\": [\n    {\"term\": \"1/(1 + 50.0*(x0 - 0.5)**2)\", \"reasoning\": \"rational_bump\"},\n    {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"global_shape\"},\n    {\"term\": \"x0**2\", \"reasoning\": \"polynomial_shape\"}\n  ], \"pair_reasoning\": \"Rational bump for localized feature, simple sine for low frequency, and quadratic for polynomial trend.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

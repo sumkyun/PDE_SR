@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
+  "iteration": 33,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.25)**2) / 0.01)\",\n          \"reasoning\": \"localized gaussian bump\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.75)**2) / 0.01)\",\n          \"reasoning\": \"localized gaussian bump\"\n        }\n      ],\n      \"pair_reasoning\": \"Gaussian mixture structure suggested by hints and diversity buckets, with two localized bumps to capture potential split forcing.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.5)**2) / 0.005)\",\n          \"reasoning\": \"narrower localized gaussian bump\"\n        },\n        {\n          \"term\": \"np.sin(4*np.pi*x0)\",\n          \"reasoning\": \"high frequency fourier term\"\n        }\n      ],\n      \"pair_reasoning\": \"Combination of a sharper localized feature and a higher frequency oscillatory term to explore diverse forcing structures.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(20*(x0 - 0.3))\",\n          \"reasoning\": \"smooth step function\"\n        },\n        {\n          \"term\": \"np.tanh(20*(x0 - 0.7))\",\n          \"reasoning\": \"smooth step function\"\n        }\n      ],\n      \"pair_reasoning\": \"Using smooth step functions to approximate potential piecewise constant or step-like forcing components, consistent with a mixture.\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

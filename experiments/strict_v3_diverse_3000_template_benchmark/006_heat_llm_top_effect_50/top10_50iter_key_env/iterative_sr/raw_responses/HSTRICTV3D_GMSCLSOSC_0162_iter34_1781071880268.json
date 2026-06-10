@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
+  "iteration": 34,
+  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.tanh(20.0*(x0 - 0.7))\", \"reasoning\": \"smooth step localized, differing from previous attempt's tanh placement and scaling\"}, {\"term\": \"np.exp(-((x0 - 0.3)/0.1)**2)\", \"reasoning\": \"localized Gaussian bump, not present in previous attempts\"}, {\"term\": \"np.cos(6.0*np.pi*x0)\", \"reasoning\": \"higher frequency cosine, differing from previous attempt's frequency\"}], \"pair_reasoning\": \"mixed strategy with localized and global terms, diversifying from previous Fourier-heavy approach\"} Dwarf\"}\n]}\n```",
+  "parse_ok": false,
+  "valid_pair_count": 0,
+  "validation_errors": []
+}

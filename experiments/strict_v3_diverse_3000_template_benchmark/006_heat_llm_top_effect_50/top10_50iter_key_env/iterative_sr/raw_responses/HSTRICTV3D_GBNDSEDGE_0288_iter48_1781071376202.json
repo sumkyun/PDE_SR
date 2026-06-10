@@ -1,0 +1,10 @@
+{
+  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
+  "iteration": 48,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.3)**2)/0.02)\", \"reasoning\": \"boundary_layer shape, localized bump near boundary\"},\n    {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"global sinusoidal variation\"},\n    {\"term\": \"x0**2\", \"reasoning\": \"polynomial term\"}\n  ], \"pair_reasoning\": \"Combination of a localized Gaussian bump, a global cosine wave, and a quadratic polynomial to capture diverse spatial features, inspired by the boundary_layer hint and previous attempt.\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(10*(x0 - 0.5))\", \"reasoning\": \"smooth step function, captures transition\"},\n    {\"term\": \"np.exp(-((x0 - 0.8)**2)/0.01)\", \"reasoning\": \"localized Gaussian bump, near another boundary\"},\n    {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"higher frequency global oscillation\"}\n  ], \"pair_reasoning\": \"Employs a smooth step and a localized Gaussian, along with a higher frequency sine wave, to represent a different spatial profile than the first candidate, exploring localized and global behaviors.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.1)**2)/0.01)\", \"reasoning\": \"localized Gaussian bump, near the other boundary\"},\n    {\"term\": \"x0**3 - x0\", \"reasoning\": \"cubic polynomial with negative linear term, introduces non-monotonicity\"},\n    {\"term\": \"np.ones_like(x0)\", \"reasoning\": \"constant background forcing\"}\n  ], \"pair_reasoning\": \"This candidate includes two localized Gaussian bumps and a cubic polynomial with a subtracted linear term, aiming to capture localized effects and a more complex global trend, deviating from simple sinusoidal forms.\"}\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 2,
+  "validation_errors": [
+    "'np.ones_like(x0)': np.ones_like is not allowed"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 45,
+  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"x0**3\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Previous attempt shape diversity.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(50*(x0-0.5))\", \"reasoning\": \"basis\"},\n      {\"term\": \"1/(1 + 50*(x0-0.75)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Localized shape diversity.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.25) / 0.1)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Frequency and localized diversity.\"\n  }\n]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}

@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GENVFSLOC_0224",
+  "iteration": 48,
+  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-((x0 - 0.5)**2) / 0.01)\", \"reasoning\": \"localized_wave_packet hint, shifted Gaussian bump\"}, {\"term\": \"np.sin(8 * np.pi * x0)\", \"reasoning\": \"Fourier component, potential for wave-like behavior\"}, {\"term\": \"x0**2\", \"reasoning\": \"Polynomial term, contributes to spatial variation\"}], \"pair_reasoning\": \"Combines a localized bump, a high-frequency sine wave, and a polynomial for diverse spatial coverage.\"}], \"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-((x0 - 0.2)**2) / 0.05)\", \"reasoning\": \"Localized wave-packet shape, shifted Gaussian bump\"}, {\"term\": \"np.exp(-((x0 - 0.8)**2) / 0.05)\", \"reasoning\": \"Second localized wave-packet shape, shifted Gaussian bump\"}, {\"term\": \"np.sin(10 * np.pi * x0)\", \"reasoning\": \"Higher frequency Fourier term for wave dynamics\"}], \"pair_reasoning\": \"Two distinct localized Gaussian bumps with a higher frequency sine wave to capture complex wave packet dynamics.\"}], \"ode_pairs\": [{\"f\": [{\"term\": \"np.tanh(50*(x0-0.5))\", \"reasoning\": \"Smooth step function, localized transition\"}, {\"term\": \"np.sin(5 * np.pi * x0)\", \"reasoning\": \"Moderate frequency Fourier component\"}, {\"term\": \"np.exp(-((x0 - 0.5)**2) / 0.02)\", \"reasoning\": \"Localized Gaussian bump, complements the step function\"}], \"pair_reasoning\": \"Mixes a sharp localized transition with a sine wave and a Gaussian bump for diverse forcing.\"}]}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 1,
+  "validation_errors": []
+}

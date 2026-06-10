@@ -1,0 +1,8 @@
+{
+  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
+  "iteration": 48,
+  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"basis\"},\n        {\"term\": \"x0**2\", \"reasoning\": \"basis\"},\n        {\"term\": \"np.sin(5*np.pi*x0)\", \"reasoning\": \"basis\"}\n      ],\n      \"pair_reasoning\": \"A localized tanh step, a polynomial, and a higher-frequency sine wave to capture diverse spatial features.\"\n    },\n    {\n      \"f\": [\n        {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"basis\"},\n        {\"term\": \"x0**3\", \"reasoning\": \"basis\"}\n      ],\n      \"pair_reasoning\": \"A localized Gaussian bump and a cubic polynomial for localized and smooth global behavior.\"\n    },\n    {\n      \"f\": [\n        {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n        {\"term\": \"(x0-0.5)**2\", \"reasoning\": \"basis\"},\n        {\"term\": \"np.tanh(30*(x0 - 0.2))\", \"reasoning\": \"basis\"},\n        {\"term\": \"np.tanh(30*(x0 - 0.8))\", \"reasoning\": \"basis\"}\n      ],\n      \"pair_reasoning\": \"A cosine function, a shifted quadratic polynomial, and two tanh steps to represent oscillations, curvature, and localized gradients.\"\n    }\n  ]\n}\n```",
+  "parse_ok": true,
+  "valid_pair_count": 3,
+  "validation_errors": []
+}
