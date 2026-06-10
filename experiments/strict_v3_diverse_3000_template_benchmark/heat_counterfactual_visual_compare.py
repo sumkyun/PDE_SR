@@ -58,6 +58,11 @@ def fmt(value: float | int | None, digits: int = 4) -> str:
     return f"{float(value):.{digits}f}"
 
 
+def md_inline_code(value: object) -> str:
+    text = str(value).replace("`", "\\`")
+    return f"`{text}`"
+
+
 def select_cases(accepted: list[dict[str, Any]], count: int) -> list[dict[str, Any]]:
     by_name = {row["name"]: row for row in accepted}
     selected: list[dict[str, Any]] = []
@@ -313,6 +318,7 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
                 f"- effect_id / effect_ood / late_ood: `{fmt(row['effect_rel_id'], 4)}` / `{fmt(row['effect_rel_ood'], 4)}` / `{fmt(row['effect_rel_late_ood'], 4)}`",
                 f"- OOD diff RMS / max abs diff: `{fmt(row['diff_rms_ood'], 4)}` / `{fmt(row['diff_max_abs_ood'], 4)}`",
                 f"- initial-condition mismatch check, max |U_f(0)-U_0(0)|: `{row['initial_max_abs_mismatch']:.2e}`",
+                f"- scaled `f(x)`: {md_inline_code(row['scaled_f_expr'])}",
                 "",
                 f"![{row['name']}]({row['image']})",
                 "",
