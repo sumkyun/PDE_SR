@@ -53,7 +53,7 @@ def configure_matplotlib_korean_font() -> None:
 def fmt(value: float | int | None, digits: int = 6) -> str:
     if value is None:
         return "n/a"
-    return f"{float(value):.{digits}g}"
+    return f"{float(value):.{digits}e}"
 
 
 def md_table_cell(value: object) -> str:
@@ -70,19 +70,18 @@ def readable_formula(expr: object) -> str:
     )
     if leading_product:
         a, b, body = leading_product.groups()
-        text = f"({float(a) * float(b):.10g})*({body})"
+        text = f"({float(a) * float(b):.2f})*({body})"
 
-    number = re.compile(r"(?<![A-Za-z_0-9.])\d+(?:\.\d+)?(?:e[-+]?\d+)?", re.IGNORECASE)
+    number = re.compile(r"(?<![A-Za-z_0-9.])-?\d+(?:\.\d+)?(?:e[-+]?\d+)?", re.IGNORECASE)
 
     def repl(match: re.Match[str]) -> str:
+        # Keep structural integer powers readable, e.g. ``(x - 0.50)**4``.
+        # Other numeric literals in displayed formulas are user-facing
+        # constants/parameters and should be rounded to two decimals.
+        if match.start() >= 2 and text[match.start() - 2 : match.start()] == "**":
+            return match.group(0)
         token = match.group(0)
-        if "." not in token and "e" not in token.lower():
-            return token
         value = float(token)
-        if 0 < abs(value) < 0.001:
-            return f"{value:.2e}"
-        if 0 < abs(value) < 0.01:
-            return f"{value:.3g}"
         return f"{value:.2f}"
 
     return number.sub(repl, text)
@@ -202,8 +201,8 @@ def plot_case(row: dict[str, Any], xs: np.ndarray, true_f: np.ndarray, pred_f: n
 
     fig.suptitle(
         (
-            f"{row['name']} | NMSE={row_nmse:.3g}, sqrt(NMSE)={math.sqrt(row_nmse or 0.0):.3g}, "
-            f"corr={row_corr:.6f}"
+            f"{row['name']} | NMSE={fmt(row_nmse, 3)}, sqrt(NMSE)={fmt(math.sqrt(row_nmse or 0.0), 3)}, "
+            f"corr={fmt(row_corr, 4)}"
         ),
         fontsize=13,
     )
@@ -229,6 +228,9 @@ def write_report(
     data_root: Path,
 ) -> None:
     images_dir = output_dir / "images"
+    images_dir.mkdir(parents=True, exist_ok=True)
+    for stale in images_dir.glob("*_true_vs_proposal.png"):
+        stale.unlink()
     report_rows: list[dict[str, Any]] = []
 
     for idx, row in enumerate(selected, start=1):
@@ -239,6 +241,7 @@ def write_report(
         metrics = plot_case(row, xs, true_f, pred_f, images_dir / image_name)
         proposal_with_intercept = proposal_expr_with_intercept(intercept, selected_terms)
         selected_terms_text = " ; ".join(str(term["expr"]) for term in selected_terms)
+        selected_terms_display = " ; ".join(readable_formula(str(term["expr"])) for term in selected_terms)
         report_rows.append(
             {
                 "rank": idx,
@@ -255,6 +258,7 @@ def write_report(
                 "missing_required_structure": row.get("missing_required_structure", ""),
                 "missing_symbols": row.get("missing_symbols", ""),
                 "selected_terms": selected_terms_text,
+                "selected_terms_display": selected_terms_display,
                 "true_f_expr": row["true_f_expr"],
                 "proposal_expr_without_intercept_from_source": row["proposal_expr"],
                 "proposal_intercept": intercept,
@@ -280,18 +284,19 @@ def write_report(
     md: list[str] = [
         "# Heat f 복원: NMSE <= 1e-6 케이스 전체 그래프",
         "",
-        f"이 보고서는 `{source_rows_path}`에서 `dictionary_nmse_vs_true <= {threshold:g}`인 케이스만 전부 모아 그린 것입니다.",
+        f"이 보고서는 `{source_rows_path}`에서 `dictionary_nmse_vs_true <= {threshold:.4e}`인 케이스만 전부 모아 그린 것입니다.",
         "",
         f"- 선택된 케이스: {len(report_rows)} / 300",
         f"- 데이터 위치: `{data_root}`",
         "- 그림: 파란 실선은 정답 `f(x)`, 주황 점선은 dictionary proposal의 `f(x)`입니다.",
         "- 아래 오차 그래프는 `proposal - true`입니다.",
         "- 주의: 원본 `heat_symbol_structure_rows.json`의 `proposal_expr` 문자열에는 least-squares 절편(intercept)이 빠져 있습니다. 이 보고서는 dictionary fit을 재실행해서 절편까지 포함한 실제 예측값을 그렸습니다.",
+        "- 수식 안의 숫자는 표시용으로 소수 둘째 자리까지 반올림했고, 수치 지표는 scientific notation으로 적었습니다.",
         "",
         "## 지표 뜻",
         "",
         "- `NMSE`: `sum((f_pred - f_true)^2) / sum(f_true^2)`입니다. raw MSE가 아니라 정규화된 오차입니다.",
-        "- `sqrt(NMSE)`: 정규화 RMSE처럼 읽으면 됩니다. 예를 들어 `1e-6`이면 RMS 오차가 정답 RMS의 약 `0.1%` 수준입니다.",
+        "- `sqrt(NMSE)`: 정규화 RMSE처럼 읽으면 됩니다. 예를 들어 NMSE가 `1.0000e-06`이면 RMS 오차가 정답 RMS의 약 `1.0000e-03` 수준입니다.",
         "- `corr`: 정답 `f(x)`와 제안 `f(x)`의 상관계수입니다. 모양이 비슷하면 높지만, 수식 심볼/파라미터가 맞았다는 뜻은 아닙니다.",
         "- `structure recall`, `symbol recall`: 수식 구조/심볼이 얼마나 포함됐는지 보는 진단값입니다. 숫자 그래프가 좋아도 이 값이 낮으면 수식 복원은 실패한 것입니다.",
         "",
@@ -355,7 +360,7 @@ def write_report(
                 "선택된 dictionary terms:",
                 "",
                 "```text",
-                wrap_formula(str(row["selected_terms"]), width=160),
+                wrap_formula(str(row["selected_terms_display"]), width=160),
                 "```",
                 "",
             ]

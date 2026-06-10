@@ -32,7 +32,7 @@ from reportlab.platypus import (
 def fmt(value: float | int | None, digits: int = 4) -> str:
     if value is None:
         return "n/a"
-    return f"{float(value):.{digits}g}"
+    return f"{float(value):.{digits}e}"
 
 
 def font_paths() -> tuple[Path, Path]:

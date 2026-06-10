@@ -26,18 +26,7 @@ from gen_data.strict_counterfactual import (  # noqa: E402
 )
 
 
-PREFERRED_GRAMMARS = [
-    "GSTEP",
-    "GSQRT",
-    "GENVF",
-    "GPROD",
-    "GGAUS",
-    "GCOMP",
-    "GFOUR",
-    "GRAT",
-    "GBND",
-    "GCHIRP",
-]
+EFFECT_SCORE_KEYS = ("effect_rel_ood", "effect_rel_late_ood", "effect_final_rel_ood")
 
 
 def find_korean_font() -> Path | None:
@@ -81,7 +70,7 @@ def load_grid_csv(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 def fmt(value: float | int | None, digits: int = 4) -> str:
     if value is None:
         return "n/a"
-    return f"{float(value):.{digits}f}"
+    return f"{float(value):.{digits}e}"
 
 
 def md_inline_code(value: object) -> str:
@@ -107,51 +96,54 @@ def readable_formula(expr: object) -> str:
     )
     if leading_product:
         a, b, body = leading_product.groups()
-        text = f"({float(a) * float(b):.10g})*({body})"
+        text = f"({float(a) * float(b):.2f})*({body})"
 
-    number = re.compile(r"(?<![A-Za-z_])[-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?", re.IGNORECASE)
+    number = re.compile(r"(?<![A-Za-z_0-9.])-?\d+(?:\.\d+)?(?:e[-+]?\d+)?", re.IGNORECASE)
 
     def repl(match: re.Match[str]) -> str:
+        # Keep structural integer powers readable, e.g. ``(x - 0.50)**4``.
+        # Other numeric literals in displayed formulas are user-facing
+        # constants/parameters and should be rounded to two decimals.
+        if match.start() >= 2 and text[match.start() - 2 : match.start()] == "**":
+            return match.group(0)
         token = match.group(0)
-        if "." not in token and "e" not in token.lower():
-            return token
         value = float(token)
-        if 0 < abs(value) < 0.01:
-            return f"{value:.3g}"
         return f"{value:.2f}"
 
     return number.sub(repl, text)
 
 
-def select_cases(accepted: list[dict[str, Any]], count: int) -> list[dict[str, Any]]:
-    by_name = {row["name"]: row for row in accepted}
-    selected: list[dict[str, Any]] = []
-    selected_names: set[str] = set()
+def effect_score(row: dict[str, Any]) -> float:
+    """Score how strongly the saved forced heat solution differs from f=0."""
 
-    for grammar in PREFERRED_GRAMMARS:
-        candidates = [
-            row
-            for row in accepted
-            if str((row.get("diversity") or {}).get("grammar_bucket")) == grammar
-        ]
-        if not candidates:
-            continue
-        # Pick a strong visible example from each grammar family.
-        row = max(candidates, key=lambda item: float(item.get("effect_rel_ood") or 0.0))
-        selected.append(row)
-        selected_names.add(str(row["name"]))
-        if len(selected) >= count:
-            return selected
+    return float(sum(float(row.get(key) or 0.0) for key in EFFECT_SCORE_KEYS))
 
-    # Fallback: fill by strongest OOD effect while preserving deterministic order.
-    remaining = sorted(
-        (row for row in accepted if str(row["name"]) not in selected_names),
-        key=lambda item: (-float(item.get("effect_rel_ood") or 0.0), str(item["name"])),
+
+def select_cases(accepted: list[dict[str, Any]], count: int, evolution_num: int) -> list[dict[str, Any]]:
+    """Review the top ``evolution_num`` effect candidates and report the strongest.
+
+    This report is not an external LLM evolution run.  The user-facing
+    ``evolution_num`` is recorded as the selection budget: rank all 300 heat
+    cases by forced-vs-zero effect, review the top N, then draw the top
+    ``count`` cases from that reviewed pool.
+    """
+
+    reviewed_count = max(int(evolution_num), int(count))
+    ranked = sorted(
+        accepted,
+        key=lambda item: (-effect_score(item), -float(item.get("effect_rel_ood") or 0.0), str(item["name"])),
     )
-    for row in remaining:
-        selected.append(by_name[str(row["name"])])
+    selected: list[dict[str, Any]] = []
+    for rank, row in enumerate(ranked[:reviewed_count], start=1):
         if len(selected) >= count:
             break
+        annotated = dict(row)
+        annotated["selection_rank"] = rank
+        annotated["selection_score"] = effect_score(row)
+        annotated["candidate_review_count"] = reviewed_count
+        annotated["evolution_num"] = int(evolution_num)
+        annotated["selection_policy"] = "top_effect_score_from_evolution_budget"
+        selected.append(annotated)
     return selected
 
 
@@ -249,9 +241,9 @@ def make_plot(
     fig.colorbar(im2, ax=axes[1, 0], shrink=0.85)
     fig.suptitle(
         (
-            f"{name} | ID 차이={metrics['effect_rel_id']:.3f}, "
-            f"전체 차이={metrics['effect_rel_ood']:.3f}, "
-            f"후반 차이={metrics['effect_rel_late_ood']:.3f}"
+            f"{name} | ID 차이={fmt(metrics['effect_rel_id'], 2)}, "
+            f"전체 차이={fmt(metrics['effect_rel_ood'], 2)}, "
+            f"후반 차이={fmt(metrics['effect_rel_late_ood'], 2)}"
         ),
         fontsize=13,
     )
@@ -289,6 +281,11 @@ def analyze_case(row: dict[str, Any], data_root: Path, images_dir: Path) -> dict
     shape_features = raw.get("shape_features") or {}
     stored_metrics = generation.get("effect_metrics") or {}
     return {
+        "selection_rank": row.get("selection_rank"),
+        "selection_score": row.get("selection_score"),
+        "candidate_review_count": row.get("candidate_review_count"),
+        "evolution_num": row.get("evolution_num"),
+        "selection_policy": row.get("selection_policy"),
         "name": name,
         "candidate_id": row.get("candidate_id"),
         "family": row.get("candidate_family"),
@@ -331,7 +328,12 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
     md = [
         "# Heat 데이터: f(x)를 넣었을 때와 f=0일 때의 차이 비교",
         "",
-        "이 문서는 생성된 heat 데이터 300개 중 10개를 골라, 실제로 외력 함수 `f(x)`가 해(solution)를 얼마나 바꾸는지 눈으로 확인하기 위한 보고서입니다.",
+        "이 문서는 생성된 heat 데이터 300개를 `f(x)≠0` 해와 `f(x)=0` counterfactual 해의 차이로 정렬한 뒤, 차이가 가장 극심한 케이스를 골라 눈으로 확인하기 위한 보고서입니다.",
+        "",
+        f"- 진화/검토 예산: `{int(results[0].get('evolution_num') or len(results))}`",
+        f"- 실제 검토 후보 수: `{int(results[0].get('candidate_review_count') or len(results))}` / 300",
+        f"- 최종 그림 수: `{len(results)}`",
+        "- 선택 점수: `effect_ood + late_ood + final_ood`입니다. 즉 전체 시간, 후반 시간, 마지막 시간에서 `U_f`와 `U_0`가 크게 갈라지는 케이스를 우선했습니다.",
         "",
         "비교 방법은 단순합니다. 같은 초기조건, 같은 경계조건, 같은 PDE 설정을 그대로 두고, 아래 두 경우만 비교했습니다.",
         "",
@@ -370,36 +372,38 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
         "| 지표 | 뜻 | 어떻게 해석하면 되는가 |",
         "| --- | --- | --- |",
         "| `f_rms` | 외력 함수 `f(x)`의 평균적인 크기입니다. RMS는 root mean square입니다. | 값이 클수록 외력 자체의 크기가 큽니다. 단, 해가 얼마나 달라지는지는 PDE/경계/위치에 따라 달라질 수 있습니다. |",
-        "| `effect_id` | 학습/기본 시간 구간인 `t ∈ [0, 1]`에서 `U_f`와 `U_0`의 상대 차이입니다. | 0이면 차이가 없고, 클수록 외력이 초반 해를 많이 바꿉니다. 이 데이터 생성에서는 최소 0.30 이상을 요구했습니다. |",
-        "| `effect_ood` | 전체 시간 구간 `t ∈ [0, 10]`에서 `U_f`와 `U_0`의 상대 차이입니다. | OOD는 더 긴 시간까지 본다는 뜻입니다. 값이 1 근처거나 그 이상이면 두 해가 매우 다르다고 보면 됩니다. |",
-        "| `late_ood` | OOD 구간의 후반부에서 본 상대 차이입니다. | 시간이 지난 뒤에도 외력 효과가 사라지지 않는지 보는 지표입니다. 이 데이터 생성에서는 최소 0.25 이상을 요구했습니다. |",
+        "| `effect_id` | 학습/기본 시간 구간인 `t ∈ [0, 1]`에서 `U_f`와 `U_0`의 상대 차이입니다. | `0.0000e+00`이면 차이가 없고, 클수록 외력이 초반 해를 많이 바꿉니다. 이 데이터 생성에서는 최소 `3.0000e-01` 이상을 요구했습니다. |",
+        "| `effect_ood` | 전체 시간 구간 `t ∈ [0, 10]`에서 `U_f`와 `U_0`의 상대 차이입니다. | OOD는 더 긴 시간까지 본다는 뜻입니다. 값이 `1.0000e+00` 근처거나 그 이상이면 두 해가 매우 다르다고 보면 됩니다. |",
+        "| `late_ood` | OOD 구간의 후반부에서 본 상대 차이입니다. | 시간이 지난 뒤에도 외력 효과가 사라지지 않는지 보는 지표입니다. 이 데이터 생성에서는 최소 `2.5000e-01` 이상을 요구했습니다. |",
         "| `final_ood` | 마지막 시간 slice, 즉 `t=10`에서만 본 상대 차이입니다. | 마지막 순간에 두 해가 얼마나 다른지 보여줍니다. |",
         "| `diff_rms_ood` | 전체 시간 구간에서 `U_f - U_0` 차이의 RMS 크기입니다. | 해 값 단위로 본 평균적인 차이입니다. |",
         "| `max_abs_diff` | 전체 시간 구간에서 `|U_f - U_0|`의 최댓값입니다. | 가장 크게 벌어진 지점의 차이입니다. |",
-        "| `initial-condition mismatch` | `t=0`에서 두 해가 같은 초기조건에서 시작했는지 확인한 값입니다. | `1e-15` 수준이면 수치 오차만 있고 같은 초기조건이라고 보면 됩니다. |",
+        "| `initial-condition mismatch` | `t=0`에서 두 해가 같은 초기조건에서 시작했는지 확인한 값입니다. | `1.0000e-15` 수준이면 수치 오차만 있고 같은 초기조건이라고 보면 됩니다. |",
         "",
-        "상대 차이 지표들은 모두 대략 `||U_f - U_0|| / max(||U_f||, ||U_0||)` 형태입니다. 그래서 0이면 동일, 0.3이면 꽤 보이는 차이, 1 근처 이상이면 두 해가 매우 다르다는 식으로 읽으면 됩니다.",
+        "상대 차이 지표들은 모두 대략 `||U_f - U_0|| / max(||U_f||, ||U_0||)` 형태입니다. 그래서 `0.0000e+00`이면 동일, `3.0000e-01`이면 꽤 보이는 차이, `1.0000e+00` 근처 이상이면 두 해가 매우 다르다는 식으로 읽으면 됩니다.",
         "",
         "## 수치 요약",
         "",
-        "| 케이스 | 함수 종류 | 버킷 | f RMS | ID 차이 | 전체 차이 | 후반 차이 | 마지막 차이 | 평균 차이 | 최대 차이 | 그림 |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        "| 순위 | 케이스 | 함수 종류 | 버킷 | 선택 점수 | f RMS | ID 차이 | 전체 차이 | 후반 차이 | 마지막 차이 | 평균 차이 | 최대 차이 | 그림 |",
+        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for row in results:
         md.append(
             "| "
             + " | ".join(
                 [
+                    str(row["selection_rank"]),
                     md_table_cell(row["name"]),
                     md_table_cell(row["family"]),
                     md_table_cell(f"{row['grammar_bucket']}/{row['shape_bucket']}"),
-                    fmt(row["f_rms"], 3),
-                    fmt(row["effect_rel_id"], 3),
-                    fmt(row["effect_rel_ood"], 3),
-                    fmt(row["effect_rel_late_ood"], 3),
-                    fmt(row["effect_final_rel_ood"], 3),
-                    fmt(row["diff_rms_ood"], 3),
-                    fmt(row["diff_max_abs_ood"], 3),
+                    fmt(row["selection_score"], 4),
+                    fmt(row["f_rms"], 4),
+                    fmt(row["effect_rel_id"], 4),
+                    fmt(row["effect_rel_ood"], 4),
+                    fmt(row["effect_rel_late_ood"], 4),
+                    fmt(row["effect_final_rel_ood"], 4),
+                    fmt(row["diff_rms_ood"], 4),
+                    fmt(row["diff_max_abs_ood"], 4),
                     f"[png]({row['image']})",
                 ]
             )
@@ -417,11 +421,12 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
             [
                 f"### {row['name']} — {row['family']} ({row['grammar_bucket']}/{row['shape_bucket']})",
                 "",
-                f"- 외력 스케일 배수: `{fmt(row['f_scale'], 1)}`",
+                f"- 선택 순위 / 선택 점수: `{row['selection_rank']}` / `{fmt(row['selection_score'], 4)}`",
+                f"- 외력 스케일 배수: `{fmt(row['f_scale'], 4)}`",
                 f"- 외력 RMS 크기: `{fmt(row['f_rms'], 4)}`",
                 f"- ID 차이 / 전체 OOD 차이 / 후반 OOD 차이: `{fmt(row['effect_rel_id'], 4)}` / `{fmt(row['effect_rel_ood'], 4)}` / `{fmt(row['effect_rel_late_ood'], 4)}`",
                 f"- 전체 구간 평균 차이 / 최대 차이: `{fmt(row['diff_rms_ood'], 4)}` / `{fmt(row['diff_max_abs_ood'], 4)}`",
-                f"- 초기조건 동일성 확인, max |U_f(0)-U_0(0)|: `{row['initial_max_abs_mismatch']:.2e}`",
+                f"- 초기조건 동일성 확인, max |U_f(0)-U_0(0)|: `{fmt(row['initial_max_abs_mismatch'], 4)}`",
                 f"- 실제 사용한 `f(x)` 식(표시용 반올림): {md_inline_code(row['display_f_expr'])}",
                 "",
                 f"![{row['name']}]({row['image']})",
@@ -450,14 +455,23 @@ def main() -> None:
         default=Path("experiments/strict_v3_diverse_3000_template_benchmark/004_heat_counterfactual_visual_compare"),
     )
     ap.add_argument("--count", type=int, default=10)
+    ap.add_argument(
+        "--evolution-num",
+        type=int,
+        default=50,
+        help="Effect-ranked candidate review budget; top count cases are drawn from the top N.",
+    )
     args = ap.parse_args()
 
     accepted = json.loads((args.data_root / "accepted.json").read_text(encoding="utf-8"))
-    selected = select_cases(accepted, count=int(args.count))
+    selected = select_cases(accepted, count=int(args.count), evolution_num=int(args.evolution_num))
     if len(selected) != int(args.count):
         raise ValueError(f"requested {args.count} cases but selected {len(selected)}")
     images_dir = args.output_dir / "images"
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    images_dir.mkdir(parents=True, exist_ok=True)
+    for stale_image in images_dir.glob("*_uf_vs_u0.png"):
+        stale_image.unlink()
     results = [analyze_case(row, args.data_root, images_dir) for row in selected]
     write_outputs(results, args.output_dir, args.data_root)
     print(json.dumps(results, ensure_ascii=False, indent=2, allow_nan=False))

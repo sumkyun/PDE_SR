@@ -32,7 +32,7 @@ from reportlab.platypus import (
 def fmt(value: float | int | None, digits: int = 3) -> str:
     if value is None:
         return "n/a"
-    return f"{float(value):.{digits}f}"
+    return f"{float(value):.{digits}e}"
 
 
 def font_paths() -> tuple[Path, Path]:
@@ -162,6 +162,8 @@ def numeric_summary_table(rows: list[dict[str, Any]], font_name: str) -> Table:
         "케이스",
         "함수 종류",
         "버킷",
+        "순위",
+        "선택 점수",
         "f RMS",
         "ID 차이",
         "전체 차이",
@@ -176,19 +178,21 @@ def numeric_summary_table(rows: list[dict[str, Any]], font_name: str) -> Table:
                 str(row["name"]).replace("HSTRICTV3D_", ""),
                 str(row["family"]),
                 f"{row['grammar_bucket']}/{row['shape_bucket']}",
-                fmt(row["f_rms"]),
-                fmt(row["effect_rel_id"]),
-                fmt(row["effect_rel_ood"]),
-                fmt(row["effect_rel_late_ood"]),
-                fmt(row["effect_final_rel_ood"]),
-                fmt(row["diff_rms_ood"]),
-                fmt(row["diff_max_abs_ood"]),
+                str(row.get("selection_rank") or ""),
+                fmt(row.get("selection_score"), 3),
+                fmt(row["f_rms"], 3),
+                fmt(row["effect_rel_id"], 3),
+                fmt(row["effect_rel_ood"], 3),
+                fmt(row["effect_rel_late_ood"], 3),
+                fmt(row["effect_final_rel_ood"], 3),
+                fmt(row["diff_rms_ood"], 3),
+                fmt(row["diff_max_abs_ood"], 3),
             ]
         )
     table = Table(
         data,
         repeatRows=1,
-        colWidths=[35 * mm, 30 * mm, 23 * mm, 17 * mm, 18 * mm, 19 * mm, 18 * mm, 17 * mm, 20 * mm, 20 * mm],
+        colWidths=[32 * mm, 27 * mm, 20 * mm, 10 * mm, 18 * mm, 17 * mm, 17 * mm, 18 * mm, 17 * mm, 17 * mm, 19 * mm, 19 * mm],
     )
     table.setStyle(
         TableStyle(
@@ -237,6 +241,10 @@ def build_pdf(report_dir: Path, output: Path) -> None:
         ),
         para(
             styles,
+            f"선택 방식: 300개를 effect_ood + late_ood + final_ood로 정렬하고, 진화/검토 예산 {int(rows[0].get('evolution_num') or len(rows))}개 후보 중 최상위 {len(rows)}개를 그렸습니다.",
+        ),
+        para(
+            styles,
             "같은 초기조건, 같은 경계조건, 같은 PDE 설정에서 외력만 두 가지로 바꿔 비교했습니다: <b>U_f</b>는 외력 f(x)를 넣은 원래 해이고, <b>U_0</b>는 외력을 0으로 제거해 다시 계산한 비교용 해입니다.",
         ),
         Spacer(1, 4),
@@ -258,13 +266,13 @@ def build_pdf(report_dir: Path, output: Path) -> None:
         Spacer(1, 4),
         para(styles, "지표 뜻", "Heading1"),
         para(styles, "• f RMS: 외력 함수 f(x)의 평균적인 크기입니다. RMS는 root mean square입니다.", "Body"),
-        para(styles, "• ID 차이(effect_id): 기본 시간 구간 t ∈ [0, 1]에서 U_f와 U_0가 얼마나 다른지 본 상대 차이입니다. 이 데이터는 최소 0.30 이상을 요구했습니다.", "Body"),
-        para(styles, "• 전체 차이(effect_ood): 전체 시간 구간 t ∈ [0, 10]에서 본 상대 차이입니다. 값이 1 근처거나 그 이상이면 두 해가 매우 다릅니다.", "Body"),
+        para(styles, "• ID 차이(effect_id): 기본 시간 구간 t ∈ [0, 1]에서 U_f와 U_0가 얼마나 다른지 본 상대 차이입니다. 이 데이터는 최소 3.0000e-01 이상을 요구했습니다.", "Body"),
+        para(styles, "• 전체 차이(effect_ood): 전체 시간 구간 t ∈ [0, 10]에서 본 상대 차이입니다. 값이 1.0000e+00 근처거나 그 이상이면 두 해가 매우 다릅니다.", "Body"),
         para(styles, "• 후반 차이(late_ood): 긴 시간 구간의 후반부에서 본 상대 차이입니다. 시간이 지난 뒤에도 외력 효과가 남아있는지 확인합니다.", "Body"),
         para(styles, "• 마지막 차이(final_ood): 마지막 시간 t=10에서만 본 상대 차이입니다.", "Body"),
         para(styles, "• 평균 차이(diff_rms_ood): 전체 시간 구간에서 U_f - U_0 차이의 RMS 크기입니다.", "Body"),
         para(styles, "• 최대 차이(max_abs_diff): 전체 시간 구간에서 가장 크게 벌어진 지점의 차이입니다.", "Body"),
-        para(styles, "상대 차이 지표는 대략 ||U_f - U_0|| / max(||U_f||, ||U_0||) 형태입니다. 0이면 같고, 커질수록 외력 때문에 해가 많이 달라진 것입니다.", "Body"),
+        para(styles, "상대 차이 지표는 대략 ||U_f - U_0|| / max(||U_f||, ||U_0||) 형태입니다. 0.0000e+00이면 같고, 커질수록 외력 때문에 해가 많이 달라진 것입니다.", "Body"),
         Spacer(1, 6),
         para(styles, "수치 요약", "Heading1"),
         numeric_summary_table(rows, font_name),
@@ -275,7 +283,8 @@ def build_pdf(report_dir: Path, output: Path) -> None:
         story.extend(
             [
                 para(styles, f"{idx}. {row['name']} — {row['family']} ({row['grammar_bucket']}/{row['shape_bucket']})", "Heading1"),
-                para(styles, f"• 외력 스케일 배수: {fmt(row['f_scale'], 1)}", "Small"),
+                para(styles, f"• 선택 순위 / 선택 점수: {row.get('selection_rank')} / {fmt(row.get('selection_score'), 4)}", "Small"),
+                para(styles, f"• 외력 스케일 배수: {fmt(row['f_scale'], 4)}", "Small"),
                 para(styles, f"• 외력 RMS 크기: {fmt(row['f_rms'], 4)}", "Small"),
                 para(
                     styles,
@@ -290,7 +299,7 @@ def build_pdf(report_dir: Path, output: Path) -> None:
                 ),
                 para(
                     styles,
-                    f"• 초기조건 동일성 확인 max |U_f(0)-U_0(0)|: {float(row['initial_max_abs_mismatch']):.2e}",
+                    f"• 초기조건 동일성 확인 max |U_f(0)-U_0(0)|: {fmt(row['initial_max_abs_mismatch'], 4)}",
                     "Small",
                 ),
                 para(styles, "실제 사용한 f(x) 식(표시용 반올림):", "Small"),

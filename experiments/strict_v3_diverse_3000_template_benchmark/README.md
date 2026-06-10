@@ -230,17 +230,18 @@ Visual report: `experiments/strict_v3_diverse_3000_template_benchmark/004_heat_c
 
 PDF report: `experiments/strict_v3_diverse_3000_template_benchmark/004_heat_counterfactual_visual_compare/004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf`
 
-This regenerates the same-IC/BC/PDE `f=0` counterfactual for 10 accepted heat cases sampled from distinct grammar buckets and compares it against the saved `f≠0` solution over the full OOD window `t ∈ [0, 10]`. The Markdown, plot labels, and PDF are written in Korean for first-time readers and include plain-language explanations of `U_f`, `U_0`, `f(x)`, ID/OOD windows, and each numeric metric.
+This regenerates the same-IC/BC/PDE `f=0` counterfactual for the strongest heat cases and compares it against the saved `f≠0` solution over the full OOD window `t ∈ [0, 10]`. The selection ranks all 300 heat cases by `effect_ood + late_ood + final_ood`, reviews the top 50 candidates, and reports the top 10. The Markdown, plot labels, and PDF are written in Korean for first-time readers and include plain-language explanations of `U_f`, `U_0`, `f(x)`, ID/OOD windows, and each numeric metric. Formula constants are displayed to two decimal places; non-formula numeric metrics use scientific notation.
 
 Spot-check summary:
 
-- Sampled cases: 10/300 heat cases
-- All 10 use the same initial condition for `U_f` and regenerated `U_0` (`max |U_f(0)-U_0(0)|` around `1e-15`)
-- Recomputed effect_id range: 0.306 to 0.550
-- Recomputed effect_ood range: 1.200 to 1.700
-- Recomputed late_ood range: 1.284 to 1.679
-- OOD diff RMS range: 0.028 to 1.784
-- OOD max absolute difference range: 0.114 to 5.258
+- Reported cases: 10/300 heat cases, selected from the top-50 effect-ranked candidate pool.
+- All 10 use the same initial condition for `U_f` and regenerated `U_0` (`max |U_f(0)-U_0(0)|` range `2.2204e-16` to `8.3267e-16`)
+- Selection-score range: `4.1542e+00` to `4.9437e+00`
+- Recomputed effect_id range: `3.0515e-01` to `5.2995e-01`
+- Recomputed effect_ood range: `1.3359e+00` to `1.7003e+00`
+- Recomputed late_ood range: `1.3871e+00` to `1.6787e+00`
+- OOD diff RMS range: `2.7866e-02` to `1.7836e+00`
+- OOD max absolute difference range: `1.1363e-01` to `5.2581e+00`
 
 ## Verification commands run
 
@@ -269,7 +270,8 @@ uv run python \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py
 
 uv run --with numpy --with matplotlib python \
-  experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare.py
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare.py \
+  --evolution-num 50
 
 uv run --with reportlab --with pillow python \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare_pdf.py
