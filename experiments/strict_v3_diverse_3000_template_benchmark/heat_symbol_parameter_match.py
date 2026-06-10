@@ -503,7 +503,7 @@ def analyze(rows_path: Path, output_dir: Path) -> dict[str, Any]:
             "- `heat_symbol_parameter_rows.json`: same content with parsed atom JSON.",
         ]
     )
-    (output_dir / "HEAT_SYMBOL_PARAMETER_MATCH.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (output_dir / "030_HEAT_SYMBOL_PARAMETER_MATCH.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return result
 
 

@@ -234,7 +234,7 @@ def audit(root: Path, output_dir: Path, sample_count: int, top_k: int) -> dict[s
         "",
         "Interpretation: SR-target audit should be near exact; dictionary baseline is intentionally blind and only a lower-bound, not the final LLM symbolic result.",
     ]
-    (output_dir / "HEAT_RECOVERY_AUDIT.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (output_dir / "001_HEAT_RECOVERY_AUDIT.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return result
 
 

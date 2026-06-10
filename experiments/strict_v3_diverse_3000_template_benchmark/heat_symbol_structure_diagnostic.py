@@ -315,7 +315,7 @@ def diagnostic(root: Path, output_dir: Path, top_k: int) -> dict[str, Any]:
             "- `heat_symbol_structure_rows.json`: same content as JSON.",
         ]
     )
-    (output_dir / "HEAT_SYMBOL_STRUCTURE_DIAGNOSTIC.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (output_dir / "020_HEAT_SYMBOL_STRUCTURE_DIAGNOSTIC.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return result
 
 

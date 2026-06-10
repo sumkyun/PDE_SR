@@ -368,10 +368,11 @@ def write_report(
             "- `heat_f_recovery_nmse_le_1e-6_rows.csv`: 선택된 30개 케이스의 수치/수식/이미지 경로.",
             "- `heat_f_recovery_nmse_le_1e-6_rows.json`: 같은 내용의 JSON.",
             "- `images/*.png`: 케이스별 정답 f(x) vs proposal f(x) 그래프.",
+            "- `050_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.pdf`: 이 보고서를 PDF로 묶은 파일입니다.",
         ]
     )
 
-    (output_dir / "HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md").write_text(
+    (output_dir / "050_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md").write_text(
         "\n".join(md) + "\n",
         encoding="utf-8",
     )
@@ -421,7 +422,7 @@ def main() -> None:
                 "threshold": float(args.threshold),
                 "selected": len(selected),
                 "output_dir": str(args.output_dir),
-                "markdown": str(args.output_dir / "HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md"),
+                "markdown": str(args.output_dir / "050_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md"),
             },
             ensure_ascii=False,
             indent=2,

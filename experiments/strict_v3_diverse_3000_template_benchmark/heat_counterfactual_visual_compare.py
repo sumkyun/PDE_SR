@@ -435,10 +435,10 @@ def write_outputs(results: list[dict[str, Any]], output_dir: Path, data_root: Pa
             "- `heat_counterfactual_visual_compare_rows.csv`: 케이스별 수치값 표입니다.",
             "- `heat_counterfactual_visual_compare_rows.json`: 같은 내용과 수식을 JSON으로 저장한 파일입니다.",
             "- `images/*.png`: 케이스별 비교 그림입니다.",
-            "- `HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf`: 이 보고서를 PDF로 묶은 파일입니다.",
+            "- `040_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf`: 이 보고서를 PDF로 묶은 파일입니다.",
         ]
     )
-    (output_dir / "HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (output_dir / "040_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
 def main() -> None:
