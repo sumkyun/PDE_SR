@@ -1,0 +1,415 @@
+{
+  "source_rows": "experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json",
+  "rows": 300,
+  "tolerances": {
+    "linear_amplitude_coefficients": "not compared; dictionary proposals can use different extra bases",
+    "trig_frequency": "exact integer/floating equality",
+    "trig_phase_abs": 0.15,
+    "gaussian_center_abs": 0.06,
+    "gaussian_sigma_ratio": 1.75,
+    "boundary_sigma_ratio": 1.75,
+    "rational_center_abs": 0.06,
+    "rational_width_ratio": 2.0,
+    "step_center_abs": 0.06,
+    "step_sharpness_ratio": 2.0,
+    "polynomial_center_abs": 0.1,
+    "sqrt_kind": "exact"
+  },
+  "status_counts": {
+    "partial_parameter_match": 19,
+    "symbol_or_parameter_miss": 123,
+    "symbols_present_params_miss": 121,
+    "true_params_match_with_extra_atoms": 37
+  },
+  "all_symbol_classes_present": 158,
+  "all_parameters_matched": 37,
+  "clean_exactish_match": 0,
+  "rows_with_extra_proposal_atoms": 300,
+  "extra_proposal_atoms_total": 3214,
+  "extra_proposal_atoms_median": 11.0,
+  "atom_parameter_recall_eq_1": 37,
+  "atom_parameter_recall_ge_0_8": 37,
+  "atom_parameter_recall_ge_0_5": 89,
+  "symbol_class_recall_eq_1": 158,
+  "symbol_class_recall_ge_0_8": 158,
+  "symbol_class_recall_ge_0_5": 232,
+  "by_atom_class": {
+    "boundary": {
+      "true": 19,
+      "matched": 13,
+      "recall": 0.6842105263157895
+    },
+    "chirp": {
+      "true": 14,
+      "matched": 0,
+      "recall": 0.0
+    },
+    "gaussian": {
+      "true": 154,
+      "matched": 62,
+      "recall": 0.4025974025974026
+    },
+    "nested_trig": {
+      "true": 23,
+      "matched": 0,
+      "recall": 0.0
+    },
+    "polynomial": {
+      "true": 131,
+      "matched": 3,
+      "recall": 0.022900763358778626
+    },
+    "rational": {
+      "true": 111,
+      "matched": 27,
+      "recall": 0.24324324324324326
+    },
+    "sqrt": {
+      "true": 32,
+      "matched": 0,
+      "recall": 0.0
+    },
+    "step": {
+      "true": 107,
+      "matched": 24,
+      "recall": 0.22429906542056074
+    },
+    "trig": {
+      "true": 291,
+      "matched": 117,
+      "recall": 0.4020618556701031
+    }
+  },
+  "by_family": {
+    "boundary_layer": {
+      "true_params_match_with_extra_atoms": 4,
+      "symbols_present_params_miss": 3,
+      "partial_parameter_match": 3,
+      "symbol_or_parameter_miss": 2
+    },
+    "chirp_phase": {
+      "symbols_present_params_miss": 8,
+      "partial_parameter_match": 3,
+      "symbol_or_parameter_miss": 3
+    },
+    "fourier_combo": {
+      "symbols_present_params_miss": 18,
+      "true_params_match_with_extra_atoms": 10
+    },
+    "gaussian_mixture": {
+      "symbol_or_parameter_miss": 8,
+      "symbols_present_params_miss": 20,
+      "true_params_match_with_extra_atoms": 4,
+      "partial_parameter_match": 1
+    },
+    "localized_wave_packet": {
+      "true_params_match_with_extra_atoms": 7,
+      "partial_parameter_match": 7,
+      "symbols_present_params_miss": 1,
+      "symbol_or_parameter_miss": 11
+    },
+    "multiscale_hybrid": {
+      "symbols_present_params_miss": 19,
+      "symbol_or_parameter_miss": 15,
+      "partial_parameter_match": 1
+    },
+    "nested_trig_modulation": {
+      "symbol_or_parameter_miss": 23
+    },
+    "poly_centered": {
+      "symbols_present_params_miss": 8,
+      "symbol_or_parameter_miss": 6
+    },
+    "product_poly_fourier": {
+      "symbol_or_parameter_miss": 17,
+      "partial_parameter_match": 2,
+      "symbols_present_params_miss": 1
+    },
+    "rational_mixture": {
+      "symbols_present_params_miss": 22,
+      "true_params_match_with_extra_atoms": 8,
+      "symbol_or_parameter_miss": 5
+    },
+    "smooth_step_combo": {
+      "symbols_present_params_miss": 21,
+      "symbol_or_parameter_miss": 16,
+      "true_params_match_with_extra_atoms": 4
+    },
+    "sqrt_boundary_mix": {
+      "symbol_or_parameter_miss": 17,
+      "partial_parameter_match": 2
+    }
+  },
+  "worst_rows": [
+    {
+      "name": "HSTRICTV3D_GSQRTSGLOB_0002",
+      "family": "sqrt_boundary_mix",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "sqrt",
+      "missing_atoms": "sqrt(kind=both) ; sqrt(kind=left)"
+    },
+    {
+      "name": "HSTRICTV3D_GSTEPSLOC_0006",
+      "family": "smooth_step_combo",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "step",
+      "missing_atoms": "step(center=0.30146649,sharpness=38.294118) ; step(center=0.50215096,sharpness=44.364988)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSGLOB_0008",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=5.0,inner_amp=0.78959863,inner_fn=cos,inner_k=1.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSMIX_0010",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig,polynomial",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=6.0,inner_amp=0.20412115,inner_fn=cos,inner_k=4.0) ; polynomial(center=0.5,power=2.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GSQRTSGLOB_0019",
+      "family": "sqrt_boundary_mix",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "sqrt",
+      "missing_atoms": "sqrt(kind=right)"
+    },
+    {
+      "name": "HSTRICTV3D_GPOLYSEDGE_0020",
+      "family": "poly_centered",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "polynomial",
+      "missing_atoms": "polynomial(center=0.5,power=4.0) ; polynomial(center=0.5,power=7.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSMIX_0025",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig,polynomial",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=7.0,inner_amp=0.74296723,inner_fn=sin,inner_k=7.0) ; polynomial(center=0.5,power=2.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSGLOB_0036",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=2.0,inner_amp=1.0429537,inner_fn=cos,inner_k=2.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GPOLYSGLOB_0037",
+      "family": "poly_centered",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "polynomial",
+      "missing_atoms": "polynomial(center=0.5,power=2.0) ; polynomial(center=0.5,power=3.0) ; polynomial(center=0.5,power=7.0) ; polynomial(center=0.5,power=1.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSMIX_0051",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig",
+      "missing_atoms": "nested_trig(outer_fn=cos,outer_k=3.0,inner_amp=0.60769464,inner_fn=cos,inner_k=5.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GSTEPSMIX_0055",
+      "family": "smooth_step_combo",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "step",
+      "missing_atoms": "step(center=0.28373097,sharpness=44.959016) ; step(center=0.65396299,sharpness=52.901505)"
+    },
+    {
+      "name": "HSTRICTV3D_GSQRTSGLOB_0061",
+      "family": "sqrt_boundary_mix",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "sqrt",
+      "missing_atoms": "sqrt(kind=both) ; sqrt(kind=left)"
+    },
+    {
+      "name": "HSTRICTV3D_GRATSMIX_0068",
+      "family": "rational_mixture",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "rational",
+      "missing_atoms": "rational(width=8.0340264,center=0.20695708) ; rational(width=120.78444,center=0.69583094) ; rational(width=113.07547,center=0.8397368) ; rational(width=42.401569,center=0.56202125)"
+    },
+    {
+      "name": "HSTRICTV3D_GPOLYSMIX_0077",
+      "family": "poly_centered",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "polynomial",
+      "missing_atoms": "polynomial(center=0.5,power=2.0) ; polynomial(center=0.5,power=4.0) ; polynomial(center=0.5,power=5.0) ; polynomial(center=0.5,power=1.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GRATSLOC_0081",
+      "family": "rational_mixture",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "rational",
+      "missing_atoms": "rational(width=126.36938,center=0.39847292) ; rational(width=39.380457,center=0.16611604)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSMIX_0084",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig,polynomial",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=6.0,inner_amp=0.3125208,inner_fn=cos,inner_k=5.0) ; polynomial(center=0.5,power=2.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSMIX_0085",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=8.0,inner_amp=0.28530533,inner_fn=sin,inner_k=1.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GSTEPSLOC_0095",
+      "family": "smooth_step_combo",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "step",
+      "missing_atoms": "step(center=0.68512309,sharpness=26.718382) ; step(center=0.79491838,sharpness=43.363979)"
+    },
+    {
+      "name": "HSTRICTV3D_GSTEPSMIX_0096",
+      "family": "smooth_step_combo",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "step",
+      "missing_atoms": "step(center=0.33002378,sharpness=57.617427) ; step(center=0.79428173,sharpness=27.414398)"
+    },
+    {
+      "name": "HSTRICTV3D_GPOLYSEDGE_0099",
+      "family": "poly_centered",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "polynomial",
+      "missing_atoms": "polynomial(center=0.5,power=5.0) ; polynomial(center=0.5,power=6.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GSTEPSLOC_0111",
+      "family": "smooth_step_combo",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "step",
+      "missing_atoms": "step(center=0.65112238,sharpness=30.925833) ; step(center=0.74118906,sharpness=9.5963664)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSGLOB_0124",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=4.0,inner_amp=0.77061117,inner_fn=cos,inner_k=5.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GSTEPSLOC_0125",
+      "family": "smooth_step_combo",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "step",
+      "missing_atoms": "step(center=0.21208486,sharpness=29.839787) ; step(center=0.26794554,sharpness=37.320456)"
+    },
+    {
+      "name": "HSTRICTV3D_GRATSGLOB_0126",
+      "family": "rational_mixture",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "rational",
+      "missing_atoms": "rational(width=20.684134,center=0.43536815) ; rational(width=8.2575365,center=0.25084069) ; rational(width=89.909986,center=0.39186887)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSGLOB_0128",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=2.0,inner_amp=0.21471246,inner_fn=cos,inner_k=4.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GBNDSEDGE_0129",
+      "family": "boundary_layer",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "boundary",
+      "missing_atoms": "boundary(side=right,sigma=0.22643403)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSMIX_0132",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig,polynomial",
+      "missing_atoms": "nested_trig(outer_fn=cos,outer_k=6.0,inner_amp=0.18087585,inner_fn=sin,inner_k=2.0) ; polynomial(center=0.5,power=2.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GSTEPSMIX_0133",
+      "family": "smooth_step_combo",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "step",
+      "missing_atoms": "step(center=0.23100143,sharpness=15.228635) ; step(center=0.51838868,sharpness=65.079261)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSGLOB_0150",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=2.0,inner_amp=0.63399021,inner_fn=cos,inner_k=8.0)"
+    },
+    {
+      "name": "HSTRICTV3D_GCOMPSMIX_0152",
+      "family": "nested_trig_modulation",
+      "status": "symbol_or_parameter_miss",
+      "atom_parameter_recall": 0.0,
+      "symbol_class_recall": 0.0,
+      "missing_symbol_classes": "nested_trig,polynomial",
+      "missing_atoms": "nested_trig(outer_fn=sin,outer_k=7.0,inner_amp=1.0094031,inner_fn=sin,inner_k=2.0) ; polynomial(center=0.5,power=2.0)"
+    }
+  ]
+}

@@ -169,6 +169,47 @@ Row-level files:
 - `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.csv`
 - `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json`
 
+## Heat symbol/parameter-only diagnostic
+
+Diagnostic script: `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py`
+
+This diagnostic does **not** score NMSE or correlation. It parses each true heat forcing formula and blind dictionary proposal into primitive symbolic atoms, then checks only whether the proposal has matching symbols and near-matching internal symbolic parameters: frequency, phase, center, sigma, rational width, step sharpness, polynomial degree, and sqrt side/kind. Linear amplitude coefficients are not scored because the blind dictionary proposal often uses extra basis atoms; direct coefficient comparison is only meaningful after the symbolic basis is aligned.
+
+Results over all 300 heat cases:
+
+- All true symbol classes present: 158/300
+- All true symbol/parameter atoms matched: 37/300
+- Clean exact-ish match with no extra proposal atoms: 0/300
+- Rows with extra proposal atoms: 300/300
+- Extra proposal atoms total: 3214
+- Extra proposal atoms median per row: 11
+- Atom parameter recall = 1.0: 37/300
+- Atom parameter recall >= 0.5: 89/300
+
+Per-atom matched/true counts:
+
+| atom class | matched / true |
+| --- | ---: |
+| boundary | 13/19 |
+| chirp | 0/14 |
+| gaussian | 62/154 |
+| nested_trig | 0/23 |
+| polynomial | 3/131 |
+| rational | 27/111 |
+| sqrt | 0/32 |
+| step | 24/107 |
+| trig | 117/291 |
+
+Conclusion: the current blind dictionary proposal can often include coarse symbol classes, but it is **not** recovering the exact formula skeleton plus parameters. The hardest misses are `sqrt`, `nested_trig`, `chirp`, polynomial structure, rational widths/centers, and step locations/sharpness.
+
+Detailed diagnostic: `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/HEAT_SYMBOL_PARAMETER_MATCH.md`
+
+Row-level files:
+
+- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/heat_symbol_parameter_rows.csv`
+- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/heat_symbol_parameter_rows.json`
+- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/heat_symbol_parameter_summary.json`
+
 ## Verification commands run
 
 ```bash
@@ -186,11 +227,15 @@ uv run --with numpy --with pandas python \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py \
   --top-k 12
 
+uv run python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py
+
 uv run python -m py_compile \
   gen_data/generate_strict_v3_diverse_candidates.py \
   gen_data/generate_strict_benchmarks.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py \
   experiments/strict_v3_diverse_3000_template_benchmark/make_wave_disjoint_candidates.py \
   experiments/strict_v3_diverse_3000_template_benchmark/replay_wave_quota_rejects.py \
   experiments/strict_v3_diverse_3000_template_benchmark/merge_wave_quota_supplement.py \
