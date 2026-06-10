@@ -38,6 +38,7 @@ The generated data directory is ignored by git and can be regenerated from the c
 - `004_heat_counterfactual_visual_compare/004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md`: heat `f(x)` vs `f=0` counterfactual visual report.
 - `005_heat_f_recovery_nmse_le_1e-6_visuals/005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md`: heat low-NMSE `f` recovery visual report.
 - `006_heat_llm_top_effect_50/top10_50iter_key_env/006_HEAT_LLM_TOP_EFFECT_50_SYMBOLIC_RESULT.md`: actual key-backed LLM 50-evolution symbolic/parameter result for the top-10 strongest heat counterfactual cases.
+- `007_heat_llm_single_case_log_deep_dive/007_HEAT_LLM_SINGLE_CASE_LOG_DEEP_DIVE_HSTRICTV3D_GSTEPSMIX_0071.md`: one-case 50-log deep dive for feedback validity, MSE/NMSE behavior, and formula-match failure causes.
 
 ## Acceptance summary
 
@@ -280,6 +281,24 @@ Symbol/parameter result, scoring only true `f` vs LLM best `f` primitive symbols
 
 Interpretation: this top-effect heat subset is visibly and numerically distinguishable from `f=0`, and all 10 rows ran through the LLM loop successfully, but the current prompt/search still does **not** recover the exact forcing formula. It often lands on numerically plausible surrogate shapes; internal parameters such as Gaussian center/sigma, rational center/width, trig frequency, step location/sharpness, and polynomial powers are mostly wrong.
 
+## Single-case LLM log deep dive
+
+Deep-dive script: `experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_single_case_log_deep_dive.py`
+
+Main report: `experiments/strict_v3_diverse_3000_template_benchmark/007_heat_llm_single_case_log_deep_dive/007_HEAT_LLM_SINGLE_CASE_LOG_DEEP_DIVE_HSTRICTV3D_GSTEPSMIX_0071.md`
+
+This analyzes exactly one case, `HSTRICTV3D_GSTEPSMIX_0071`, across all 50 local LLM iteration logs.
+
+Key findings:
+
+- The feedback MSE numbers were internally valid: prompt previous-MSE mismatches were 0/49 transitions.
+- Global-best improvements happened only at iterations `[1, 2, 7, 20, 21, 49]`.
+- The longest no-improvement window was 27 iterations, from 22 through 48.
+- Final forward-solve OOD NMSE was `1.5440e-03`, but directly recomputed final `f`-vs-true NMSE was `3.7279e-02`.
+- The final proposal matched one step-like atom but missed the second true step and used broad rational/trig surrogate terms.
+
+Interpretation: the failure is not a key/API issue and not a corrupted feedback-number issue. The scalar feedback is too weak for formula identity: it gives only the previous selected MSE and formula, not residual-localization or parameter-direction information. The heat equation also smooths forcing errors, so a numerically plausible surrogate can score well in forward `u` NMSE while still failing symbolic/parameter recovery.
+
 ## Verification commands run
 
 ```bash
@@ -334,6 +353,9 @@ uv run --with reportlab --with pillow python \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_report.py \
   --run-dir experiments/strict_v3_diverse_3000_template_benchmark/006_heat_llm_top_effect_50/top10_50iter_key_env
 
+/home/sum/miniconda3/bin/conda run -n pdesr python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_single_case_log_deep_dive.py
+
 uv run python -m py_compile \
   gen_data/generate_strict_v3_diverse_candidates.py \
   gen_data/generate_strict_benchmarks.py \
@@ -346,6 +368,7 @@ uv run python -m py_compile \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare_pdf.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_runner.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_report.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_llm_single_case_log_deep_dive.py \
   experiments/strict_v3_diverse_3000_template_benchmark/make_wave_disjoint_candidates.py \
   experiments/strict_v3_diverse_3000_template_benchmark/replay_wave_quota_rejects.py \
   experiments/strict_v3_diverse_3000_template_benchmark/merge_wave_quota_supplement.py \
