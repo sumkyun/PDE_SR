@@ -142,6 +142,10 @@ Results over all 300 heat cases:
 
 Detailed audit: `experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit/HEAT_RECOVERY_AUDIT.md`
 
+Low-NMSE visual report: `experiments/strict_v3_diverse_3000_template_benchmark/heat_f_recovery_nmse_le_1e-6_visuals/HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md`
+
+This plots all 30/300 rows with dictionary `NMSE <= 1e-6` as true `f(x)` vs dictionary proposal `f(x)`, with residual plots. The source structure diagnostic stores `proposal_expr` without the least-squares intercept, so this visual report replays the dictionary fit and includes the intercept before plotting.
+
 ## Heat symbol/structure diagnostic
 
 Diagnostic script: `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py`
@@ -245,6 +249,9 @@ uv run --with numpy --with pandas python \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py \
   --top-k 12
 
+uv run --with numpy --with pandas --with matplotlib python \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_f_recovery_low_nmse_visuals.py
+
 uv run python \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py
 
@@ -259,6 +266,7 @@ uv run python -m py_compile \
   gen_data/generate_strict_benchmarks.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic.py \
+  experiments/strict_v3_diverse_3000_template_benchmark/heat_f_recovery_low_nmse_visuals.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare.py \
   experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare_pdf.py \
