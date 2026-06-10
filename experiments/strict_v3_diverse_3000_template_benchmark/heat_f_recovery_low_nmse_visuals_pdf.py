@@ -190,7 +190,7 @@ def summary_table(rows: list[dict[str, Any]], font_name: str) -> Table:
 
 def build_pdf(report_dir: Path, output: Path) -> None:
     rows_path = report_dir / "heat_f_recovery_nmse_le_1e-6_rows.json"
-    markdown_path = report_dir / "050_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md"
+    markdown_path = report_dir / "005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md"
     rows: list[dict[str, Any]] = json.loads(rows_path.read_text(encoding="utf-8"))
 
     font_name = register_korean_fonts()
@@ -271,12 +271,12 @@ def main() -> None:
         type=Path,
         default=Path(
             "experiments/strict_v3_diverse_3000_template_benchmark/"
-            "heat_f_recovery_nmse_le_1e-6_visuals"
+            "005_heat_f_recovery_nmse_le_1e-6_visuals"
         ),
     )
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
-    output = args.output or args.report_dir / "050_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.pdf"
+    output = args.output or args.report_dir / "005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.pdf"
     build_pdf(args.report_dir, output)
     print(output)
 

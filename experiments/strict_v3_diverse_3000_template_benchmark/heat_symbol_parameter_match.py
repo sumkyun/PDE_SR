@@ -503,7 +503,7 @@ def analyze(rows_path: Path, output_dir: Path) -> dict[str, Any]:
             "- `heat_symbol_parameter_rows.json`: same content with parsed atom JSON.",
         ]
     )
-    (output_dir / "030_HEAT_SYMBOL_PARAMETER_MATCH.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (output_dir / "003_HEAT_SYMBOL_PARAMETER_MATCH.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return result
 
 
@@ -513,13 +513,13 @@ def main() -> None:
         "--rows",
         type=Path,
         default=Path(
-            "experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json"
+            "experiments/strict_v3_diverse_3000_template_benchmark/002_heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json"
         ),
     )
     ap.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match"),
+        default=Path("experiments/strict_v3_diverse_3000_template_benchmark/003_heat_symbol_parameter_match"),
     )
     args = ap.parse_args()
     result = analyze(args.rows, args.output_dir)

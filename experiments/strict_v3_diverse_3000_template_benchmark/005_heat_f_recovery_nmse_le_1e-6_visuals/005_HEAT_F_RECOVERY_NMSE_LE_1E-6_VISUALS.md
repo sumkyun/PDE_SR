@@ -1,6 +1,6 @@
 # Heat f 복원: NMSE <= 1e-6 케이스 전체 그래프
 
-이 보고서는 `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json`에서 `dictionary_nmse_vs_true <= 1e-06`인 케이스만 전부 모아 그린 것입니다.
+이 보고서는 `experiments/strict_v3_diverse_3000_template_benchmark/002_heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json`에서 `dictionary_nmse_vs_true <= 1e-06`인 케이스만 전부 모아 그린 것입니다.
 
 - 선택된 케이스: 30 / 300
 - 데이터 위치: `data/benchmarks/strict_v3_diverse_300x2/heat`
@@ -1088,4 +1088,4 @@ np.cos(2*np.pi*x0)*(np.exp(-(x0/0.2)**2)+np.exp(-((1-x0)/0.2)**2)) ; np.sin(1*np
 - `heat_f_recovery_nmse_le_1e-6_rows.csv`: 선택된 30개 케이스의 수치/수식/이미지 경로.
 - `heat_f_recovery_nmse_le_1e-6_rows.json`: 같은 내용의 JSON.
 - `images/*.png`: 케이스별 정답 f(x) vs proposal f(x) 그래프.
-- `050_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.pdf`: 이 보고서를 PDF로 묶은 파일입니다.
+- `005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.pdf`: 이 보고서를 PDF로 묶은 파일입니다.

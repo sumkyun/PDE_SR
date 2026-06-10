@@ -315,7 +315,7 @@ def diagnostic(root: Path, output_dir: Path, top_k: int) -> dict[str, Any]:
             "- `heat_symbol_structure_rows.json`: same content as JSON.",
         ]
     )
-    (output_dir / "020_HEAT_SYMBOL_STRUCTURE_DIAGNOSTIC.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (output_dir / "002_HEAT_SYMBOL_STRUCTURE_DIAGNOSTIC.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return result
 
 
@@ -325,7 +325,7 @@ def main() -> None:
     ap.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic"),
+        default=Path("experiments/strict_v3_diverse_3000_template_benchmark/002_heat_symbol_structure_diagnostic"),
     )
     ap.add_argument("--top-k", type=int, default=12)
     args = ap.parse_args()

@@ -209,7 +209,7 @@ def numeric_summary_table(rows: list[dict[str, Any]], font_name: str) -> Table:
 
 def build_pdf(report_dir: Path, output: Path) -> None:
     rows_path = report_dir / "heat_counterfactual_visual_compare_rows.json"
-    markdown_path = report_dir / "040_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md"
+    markdown_path = report_dir / "004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md"
     rows: list[dict[str, Any]] = json.loads(rows_path.read_text(encoding="utf-8"))
 
     font_name = register_korean_fonts()
@@ -317,11 +317,11 @@ def main() -> None:
     parser.add_argument(
         "--report-dir",
         type=Path,
-        default=Path("experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare"),
+        default=Path("experiments/strict_v3_diverse_3000_template_benchmark/004_heat_counterfactual_visual_compare"),
     )
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
-    output = args.output or args.report_dir / "040_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf"
+    output = args.output or args.report_dir / "004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf"
     build_pdf(args.report_dir, output)
     print(output)
 

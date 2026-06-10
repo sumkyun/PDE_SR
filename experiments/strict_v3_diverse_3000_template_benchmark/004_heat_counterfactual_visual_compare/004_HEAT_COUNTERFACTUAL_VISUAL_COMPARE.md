@@ -181,4 +181,4 @@
 - `heat_counterfactual_visual_compare_rows.csv`: 케이스별 수치값 표입니다.
 - `heat_counterfactual_visual_compare_rows.json`: 같은 내용과 수식을 JSON으로 저장한 파일입니다.
 - `images/*.png`: 케이스별 비교 그림입니다.
-- `040_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf`: 이 보고서를 PDF로 묶은 파일입니다.
+- `004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf`: 이 보고서를 PDF로 묶은 파일입니다.

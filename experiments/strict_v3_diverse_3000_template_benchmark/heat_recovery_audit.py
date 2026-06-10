@@ -241,7 +241,7 @@ def audit(root: Path, output_dir: Path, sample_count: int, top_k: int) -> dict[s
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, default=Path("data/benchmarks/strict_v3_diverse_300x2/heat"))
-    ap.add_argument("--output-dir", type=Path, default=Path("experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit"))
+    ap.add_argument("--output-dir", type=Path, default=Path("experiments/strict_v3_diverse_3000_template_benchmark/001_heat_recovery_audit"))
     ap.add_argument("--sample-count", type=int, default=60)
     ap.add_argument("--top-k", type=int, default=12)
     args = ap.parse_args()

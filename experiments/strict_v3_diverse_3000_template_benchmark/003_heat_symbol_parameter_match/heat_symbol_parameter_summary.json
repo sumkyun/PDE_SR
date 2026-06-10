@@ -1,5 +1,5 @@
 {
-  "source_rows": "experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json",
+  "source_rows": "experiments/strict_v3_diverse_3000_template_benchmark/002_heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json",
   "rows": 300,
   "tolerances": {
     "linear_amplitude_coefficients": "not compared; dictionary proposals can use different extra bases",

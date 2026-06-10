@@ -32,11 +32,11 @@ The generated data directory is ignored by git and can be regenerated from the c
 
 ## Report reading order
 
-- `001_...`: heat `f` recoverability audit.
-- `020_...`: heat symbol/structure diagnostic.
-- `030_...`: heat symbol/parameter diagnostic.
-- `040_...`: heat `f(x)` vs `f=0` counterfactual visual report.
-- `050_...`: heat low-NMSE `f` recovery visual report.
+- `001_heat_recovery_audit/001_HEAT_RECOVERY_AUDIT.md`: heat `f` recoverability audit.
+- `002_heat_symbol_structure_diagnostic/002_HEAT_SYMBOL_STRUCTURE_DIAGNOSTIC.md`: heat symbol/structure diagnostic.
+- `003_heat_symbol_parameter_match/003_HEAT_SYMBOL_PARAMETER_MATCH.md`: heat symbol/parameter diagnostic.
+- `004_heat_counterfactual_visual_compare/004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md`: heat `f(x)` vs `f=0` counterfactual visual report.
+- `005_heat_f_recovery_nmse_le_1e-6_visuals/005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md`: heat low-NMSE `f` recovery visual report.
 
 ## Acceptance summary
 
@@ -148,11 +148,11 @@ Results over all 300 heat cases:
   - NMSE median: `0.0026`
   - NMSE p90: `0.0928`
 
-Detailed audit: `experiments/strict_v3_diverse_3000_template_benchmark/heat_recovery_audit/001_HEAT_RECOVERY_AUDIT.md`
+Detailed audit: `experiments/strict_v3_diverse_3000_template_benchmark/001_heat_recovery_audit/001_HEAT_RECOVERY_AUDIT.md`
 
-Low-NMSE visual report: `experiments/strict_v3_diverse_3000_template_benchmark/heat_f_recovery_nmse_le_1e-6_visuals/050_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md`
+Low-NMSE visual report: `experiments/strict_v3_diverse_3000_template_benchmark/005_heat_f_recovery_nmse_le_1e-6_visuals/005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.md`
 
-Low-NMSE visual PDF: `experiments/strict_v3_diverse_3000_template_benchmark/heat_f_recovery_nmse_le_1e-6_visuals/050_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.pdf`
+Low-NMSE visual PDF: `experiments/strict_v3_diverse_3000_template_benchmark/005_heat_f_recovery_nmse_le_1e-6_visuals/005_HEAT_F_RECOVERY_NMSE_LE_1E-6_VISUALS.pdf`
 
 This plots all 30/300 rows with dictionary `NMSE <= 1e-6` as true `f(x)` vs dictionary proposal `f(x)`, with residual plots. The source structure diagnostic stores `proposal_expr` without the least-squares intercept, so this visual report replays the dictionary fit and includes the intercept before plotting.
 
@@ -176,12 +176,12 @@ Results over all 300 heat cases:
 
 Main misses are expected blind-dictionary gaps rather than PDE data invisibility: `sqrt`, nested/multiscale composition labels, and some rational/boundary cases are numerically approximated well but not symbolically recovered.
 
-Detailed diagnostic: `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/020_HEAT_SYMBOL_STRUCTURE_DIAGNOSTIC.md`
+Detailed diagnostic: `experiments/strict_v3_diverse_3000_template_benchmark/002_heat_symbol_structure_diagnostic/002_HEAT_SYMBOL_STRUCTURE_DIAGNOSTIC.md`
 
 Row-level files:
 
-- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.csv`
-- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json`
+- `experiments/strict_v3_diverse_3000_template_benchmark/002_heat_symbol_structure_diagnostic/heat_symbol_structure_rows.csv`
+- `experiments/strict_v3_diverse_3000_template_benchmark/002_heat_symbol_structure_diagnostic/heat_symbol_structure_rows.json`
 
 ## Heat symbol/parameter-only diagnostic
 
@@ -216,19 +216,19 @@ Per-atom matched/true counts:
 
 Conclusion: the current blind dictionary proposal can often include coarse symbol classes, but it is **not** recovering the exact formula skeleton plus parameters. The hardest misses are `sqrt`, `nested_trig`, `chirp`, polynomial structure, rational widths/centers, and step locations/sharpness.
 
-Detailed diagnostic: `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/030_HEAT_SYMBOL_PARAMETER_MATCH.md`
+Detailed diagnostic: `experiments/strict_v3_diverse_3000_template_benchmark/003_heat_symbol_parameter_match/003_HEAT_SYMBOL_PARAMETER_MATCH.md`
 
 Row-level files:
 
-- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/heat_symbol_parameter_rows.csv`
-- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/heat_symbol_parameter_rows.json`
-- `experiments/strict_v3_diverse_3000_template_benchmark/heat_symbol_parameter_match/heat_symbol_parameter_summary.json`
+- `experiments/strict_v3_diverse_3000_template_benchmark/003_heat_symbol_parameter_match/heat_symbol_parameter_rows.csv`
+- `experiments/strict_v3_diverse_3000_template_benchmark/003_heat_symbol_parameter_match/heat_symbol_parameter_rows.json`
+- `experiments/strict_v3_diverse_3000_template_benchmark/003_heat_symbol_parameter_match/heat_symbol_parameter_summary.json`
 
 ## Heat f-vs-zero visual spot check
 
-Visual report: `experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare/040_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md`
+Visual report: `experiments/strict_v3_diverse_3000_template_benchmark/004_heat_counterfactual_visual_compare/004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.md`
 
-PDF report: `experiments/strict_v3_diverse_3000_template_benchmark/heat_counterfactual_visual_compare/040_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf`
+PDF report: `experiments/strict_v3_diverse_3000_template_benchmark/004_heat_counterfactual_visual_compare/004_HEAT_COUNTERFACTUAL_VISUAL_COMPARE.pdf`
 
 This regenerates the same-IC/BC/PDE `f=0` counterfactual for 10 accepted heat cases sampled from distinct grammar buckets and compares it against the saved `f≠0` solution over the full OOD window `t ∈ [0, 10]`. The Markdown, plot labels, and PDF are written in Korean for first-time readers and include plain-language explanations of `U_f`, `U_0`, `f(x)`, ID/OOD windows, and each numeric metric.
 
