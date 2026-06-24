@@ -1,8 +1,13 @@
 experiment: 06_large_pde
-active_dataset: datas/data_1
+active_dataset: data/01_high_resolution_id01
+included_datasets:
+  - data/01_high_resolution_id01
+  - data/02_validation_06_24
+  - data/03_validation_06_24_regenerated
+  - data/04_validation_06_24_g
 reference_only:
-  - path: datas/code_example
-    reason: "Generation-pattern reference only; forcing coefficients differ from active data_1."
+  - path: references/code_example
+    reason: "Generation-pattern reference only; forcing coefficients differ from active data/01_high_resolution_id01."
 
 problem:
   id: ID_01
@@ -29,19 +34,19 @@ problem:
 
 files:
   - role: u
-    path: datas/data_1/2D/ID_01/u.csv
+    path: data/01_high_resolution_id01/2D/ID_01/u.csv
     size_bytes: 25738173
   - role: u_t
-    path: datas/data_1/2D/ID_01/u_t.csv
+    path: data/01_high_resolution_id01/2D/ID_01/u_t.csv
     size_bytes: 25776609
   - role: u_x
-    path: datas/data_1/2D/ID_01/u_x.csv
+    path: data/01_high_resolution_id01/2D/ID_01/u_x.csv
     size_bytes: 25689448
   - role: u_xx
-    path: datas/data_1/2D/ID_01/u_xx.csv
+    path: data/01_high_resolution_id01/2D/ID_01/u_xx.csv
     size_bytes: 25586349
   - role: metadata
-    path: datas/data_1/json/ID_01.json
+    path: data/01_high_resolution_id01/json/ID_01.json
     size_bytes: 1612
 
 leakage_policy:

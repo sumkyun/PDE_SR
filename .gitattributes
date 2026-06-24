@@ -1,0 +1,2 @@
+# Keep committed experiment data reviewable by path/size, not giant line diffs.
+experiments/06_large_pde/data/**/*.csv -diff

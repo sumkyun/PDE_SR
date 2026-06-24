@@ -1,7 +1,8 @@
 __pycache__/
 *.py[cod]
-# Keep large/canonical experiment data referenced in place, not tracked here.
-datas/
+
+# Reference-only generator copy; not active experiment data.
+references/code_example/
 
 # Generated experiment outputs are ignored, but keep the placeholder.
 outputs/*

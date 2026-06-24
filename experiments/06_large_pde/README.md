@@ -8,15 +8,14 @@ Recover the spatial forcing term `f(x)` from a high-resolution PDE trace without
 
 ## Active dataset
 
-Use only this dataset for the active experiment:
+The experiment package now carries its data under `data/` with numbered dataset folders:
 
-- `datas/data_1/2D/ID_01/u.csv`
-- `datas/data_1/2D/ID_01/u_t.csv`
-- `datas/data_1/2D/ID_01/u_x.csv`
-- `datas/data_1/2D/ID_01/u_xx.csv`
-- `datas/data_1/json/ID_01.json`
+- `data/01_high_resolution_id01/` — active high-resolution ID_01 experiment dataset.
+- `data/02_validation_06_24/` — compact three-problem validation/regression dataset.
+- `data/03_validation_06_24_regenerated/` — compact regenerated validation dataset.
+- `data/04_validation_06_24_g/` — compact generator-side validation dataset.
 
-`datas/code_example/` is reference-only. It shows a compatible py-pde generation pattern but contains different forcing coefficients, so it is not active ground truth for this experiment.
+Use `data/01_high_resolution_id01` as the active high-resolution experiment dataset. `references/code_example/` is reference-only and ignored because its forcing coefficients differ from active truth.
 
 ## PDE
 

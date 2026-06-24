@@ -11,8 +11,10 @@ __pycache__/
 # OMX/local agent runtime state
 .omx/
 
-# Experiment-local data and generated outputs
-experiments/06_large_pde/datas/
+# Reference-only generator copy; active experiment datasets are tracked.
+experiments/06_large_pde/references/code_example/
+
+# Generated experiment outputs
 experiments/06_large_pde/outputs/*
 !experiments/06_large_pde/outputs/.gitignore
 

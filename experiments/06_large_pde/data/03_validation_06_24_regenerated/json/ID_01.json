@@ -1,0 +1,40 @@
+{
+  "ode_id": 301,
+  "pde_id": 301,
+  "name": "ID_01",
+  "dimension": 1,
+  "category": "Diffusion / Heat Equation",
+  "equation": {
+    "python": [
+      "u_t = 0.01 * u_xx + 0.03 * u + 0.02 * f"
+    ]
+  },
+  "parameters": {
+    "alpha": 0.01,
+    "beta": 0.03,
+    "gamma": 0.02,
+    "s_left": 1.0,
+    "s_right": 1.0,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "g_left": 0.0,
+    "g_right": 0.0
+  },
+  "f": {
+    "python": "2 * sin(x) * exp(-t)"
+  },
+  "forcing_term": {
+    "python": "2 * sin(x) * exp(-t)"
+  },
+  "forcing_type": "separable f(x,t) = g(x) * h(t)",
+  "time_domain": {
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "t_ood_end": 10.0,
+    "dt": 1e-05,
+    "Nx": 101,
+    "n_t_save": 101,
+    "save_interval": 0.01,
+    "L": 1.0
+  }
+}

@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_DATA_ROOT = ROOT / "datas" / "data_1"
+DEFAULT_DATA_ROOT = ROOT / "data" / "01_high_resolution_id01"
 DEFAULT_PROBLEM = "ID_01"
 SR_COLUMNS = ["t", "x0", "x1", "x0_t", "x1_t"]
 FORBIDDEN_PROMPT_TOKENS = (

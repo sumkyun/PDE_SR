@@ -1,0 +1,45 @@
+{
+  "ode_id": 402,
+  "pde_id": 402,
+  "name": "ID_02",
+  "description": "1D heat equation u_t = 0.01*u_xx + 0.03*u with Robin boundary conditions at both ends. The left boundary (x=0) is driven by a time-dependent source g(t) = exp(-t), giving the Robin condition u(0,t) + u_x(0,t) = exp(-t). The right boundary (x=L=1) is a homogeneous Robin condition u(L,t) + u_x(L,t) = 0.",
+  "dimension": 1,
+  "category": "Diffusion / Heat Equation",
+  "equation": {
+    "python": [
+      "u_t = 0.01 * u_xx + 0.03 * u"
+    ]
+  },
+  "parameters": {
+    "alpha": 0.01,
+    "beta": 0.03,
+    "s_left": 1.0,
+    "s_right": 1.0,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0
+  },
+  "boundary_conditions": {
+    "type": "Robin",
+    "left": "u(0,t) + u_x(0,t) = g(t),  g(t) = exp(-t)",
+    "right": "u(L,t) + u_x(L,t) = 0"
+  },
+  "left_forcing": {
+    "python": "exp(-t)"
+  },
+  "initial_condition": {
+    "type": "linear (satisfies Robin BC at t=0)",
+    "python": "u(x,0) = -1*x + 2",
+    "a": -1.0,
+    "b": 2.0
+  },
+  "time_domain": {
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "t_ood_end": 10.0,
+    "dt": 0.0001,
+    "Nx": 101,
+    "n_t_save": 101,
+    "save_interval": 0.01,
+    "L": 1.0
+  }
+}

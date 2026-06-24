@@ -2,15 +2,15 @@
 
 ## Summary
 
-Use `datas/data_1` as the active replaced dataset. First prove the data-to-SR adapter and deterministic baseline; then run an optional LLM/SR smoke test.
+Use `data/01_high_resolution_id01` as the active replaced dataset. First prove the data-to-SR adapter and deterministic baseline; then run an optional LLM/SR smoke test.
 
 ## Data facts
 
 - Active PDE: `u_t = 0.01*u_xx + 0.03*u + 0.02*f(x)`.
 - Active grid: 1001 saved time rows by 1001 spatial columns over `x in [0, 1]`.
-- Active metadata: `datas/data_1/json/ID_01.json`.
+- Active metadata: `data/01_high_resolution_id01/json/ID_01.json`.
 - Internal residual check already passed: `max_abs_residual ≈ 5.55e-17` for `u_t - (alpha*u_xx + beta*u + gamma*f)`.
-- `datas/code_example` is reference-only because its forcing coefficients differ from `datas/data_1`.
+- `references/code_example` is reference-only because its forcing coefficients differ from `data/01_high_resolution_id01`.
 
 ## Stage 0: dataset card and manifest
 

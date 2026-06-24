@@ -1,0 +1,56 @@
+{
+  "ode_id": 201,
+  "pde_id": 201,
+  "name": "ID_01",
+  "dimension": 1,
+  "category": "Diffusion / Heat Equation",
+  "description": "Robin boundary conditions: s_left*u_x(0)+lambda_left*u(0)=g_left, s_right*u_x(L)+lambda_right*u(L)=g_right",
+  "equation": {
+    "python": [
+      "u_t = 0.01 * u_xx + 0.03 * u + 0.02 * f"
+    ]
+  },
+  "parameters": {
+    "alpha": 0.01,
+    "beta": 0.03,
+    "gamma": 0.02,
+    "s_left": 1.0,
+    "s_right": 1.0,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "g_left": 0.0,
+    "g_right": 0.0
+  },
+  "forcing_coefficients": {
+    "k1": {
+      "a": 0.047286498801026866,
+      "b": 1.8018547853037412
+    },
+    "k2": {
+      "a": -1.423361549121465,
+      "b": 1.7945977885489754
+    },
+    "k3": {
+      "a": -0.7526741919580582,
+      "b": -0.3066942041096974
+    },
+    "k4": {
+      "a": 1.310810375281767,
+      "b": -0.3632034545233549
+    }
+  },
+  "f": {
+    "python": "0.047286 * sin(1 * pi * x) + 1.801855 * cos(1 * pi * x) - 1.423362 * sin(2 * pi * x) + 1.794598 * cos(2 * pi * x) - 0.752674 * sin(3 * pi * x) - 0.306694 * cos(3 * pi * x) + 1.310810 * sin(4 * pi * x) - 0.363203 * cos(4 * pi * x)"
+  },
+  "forcing_term": {
+    "python": "0.047286 * sin(1 * pi * x) + 1.801855 * cos(1 * pi * x) - 1.423362 * sin(2 * pi * x) + 1.794598 * cos(2 * pi * x) - 0.752674 * sin(3 * pi * x) - 0.306694 * cos(3 * pi * x) + 1.310810 * sin(4 * pi * x) - 0.363203 * cos(4 * pi * x)"
+  },
+  "time_domain": {
+    "t_start": 0.0,
+    "t_end": 1.0,
+    "t_ood_end": 10.0,
+    "dt": 1e-05,
+    "Nx": 1001,
+    "L": 1.0
+  }
+}

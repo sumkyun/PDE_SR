@@ -10,7 +10,7 @@ import json as jsonlib
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_PATH = ROOT / "experiments" / "06_large_pde" / "large_pde_adapter.py"
-DATA_06_24_ROOT = ROOT / "experiments" / "06_large_pde" / "datas" / "data_06_24"
+DATA_06_24_ROOT = ROOT / "experiments" / "06_large_pde" / "data" / "02_validation_06_24"
 spec = importlib.util.spec_from_file_location("large_pde_adapter_test", MODULE_PATH)
 assert spec is not None and spec.loader is not None
 adapter = importlib.util.module_from_spec(spec)
@@ -239,7 +239,7 @@ def test_prepare_respects_configured_train_points(tmp_path) -> None:
     config = tmp_path / "config.yaml"
     config.write_text(
         "problem: ID_01\n"
-        "data_root: datas/data_1\n"
+        "data_root: data/01_high_resolution_id01\n"
         "adapter:\n"
         "  train_points: 16\n"
         "baseline:\n"

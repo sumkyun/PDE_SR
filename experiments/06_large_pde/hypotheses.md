@@ -2,7 +2,7 @@
 
 ## Ground-truth handling
 
-The original PDE and forcing expression are present in `datas/data_1/json/ID_01.json` and must be treated as evaluation-only truth.
+The original PDE and forcing expression are present in `data/01_high_resolution_id01/json/ID_01.json` and must be treated as evaluation-only truth.
 
 - Allowed during experiment setup/prompting: PDE form, coefficients `alpha/beta/gamma`, boundary form, grid/domain facts.
 - Not allowed during candidate generation: `forcing_coefficients`, `f.python`, copied forcing coefficient values.
