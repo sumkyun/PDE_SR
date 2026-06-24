@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
-  "iteration": 17,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.4)**2) / 0.01)\",\n          \"reasoning\": \"localized Gaussian bump\"\n        },\n        {\n          \"term\": \"np.sin(4 * np.pi * x0)\",\n          \"reasoning\": \"Fourier term\"\n        },\n        {\n          \"term\": \"x0**3\",\n          \"reasoning\": \"polynomial term\"\n        }\n      ],\n      \"pair_reasoning\": \"mixed shapes: localized Gaussian, Fourier, and polynomial\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"1 / (1 + 100 * (x0 - 0.5)**2)\",\n          \"reasoning\": \"localized rational bump\"\n        },\n        {\n          \"term\": \"np.cos(3 * np.pi * x0)\",\n          \"reasoning\": \"Fourier term\"\n        },\n        {\n          \"term\": \"(x0 - 0.5)**2\",\n          \"reasoning\": \"localized polynomial term\"\n        }\n      ],\n      \"pair_reasoning\": \"mixed shapes: localized rational, Fourier, and localized polynomial\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.2)**2) / 0.02) * np.sin(2 * np.pi * x0)\",\n          \"reasoning\": \"localized Gaussian product with Fourier\"\n        },\n        {\n          \"term\": \"np.tanh(20 * (x0 - 0.7))\",\n          \"reasoning\": \"smooth step\"\n        },\n        {\n          \"term\": \"x0\",\n          \"reasoning\": \"polynomial term\"\n        }\n      ],\n      \"pair_reasoning\": \"mixed shapes: localized product, smooth step, and polynomial\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

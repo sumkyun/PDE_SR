@@ -91,33 +91,11 @@ def test_fourier_baseline_recovers_dense_truth() -> None:
     assert result["max_abs_error"] < 1e-6
 
 
-def test_llm_evaluation_compares_candidate_inside_pde() -> None:
-    meta = adapter.load_metadata()
-    candidate = {"terms": []}
-    for key, pair in sorted(meta["forcing_coefficients"].items(), key=lambda item: int(item[0].lstrip("k"))):
-        k = int(key.lstrip("k"))
-        candidate["terms"].append({"basis": "sin", "k": k, "coef": pair["a"]})
-        candidate["terms"].append({"basis": "cos", "k": k, "coef": pair["b"]})
-
-    exact = runner._evaluate_llm_terms(candidate, adapter.DEFAULT_PROBLEM, str(adapter.DEFAULT_DATA_ROOT))
-    wrong = runner._evaluate_llm_terms(
-        {"terms": [{"basis": "sin", "k": 1, "coef": 3.0}, {"basis": "sin", "k": 2, "coef": -1.0}]},
-        adapter.DEFAULT_PROBLEM,
-        str(adapter.DEFAULT_DATA_ROOT),
-    )
-
-    assert exact["comparison"] == "direct_pde_ut"
-    assert exact["pde_residual_max_abs"] < 1e-10
-    assert wrong["pde_residual_max_abs"] > exact["pde_residual_max_abs"]
-
-
-def test_llm_prompt_is_dictionary_task_with_format_example_without_truth_leakage() -> None:
+def test_llm_prompt_is_template_task_with_format_example_without_truth_leakage() -> None:
     args = runner.build_parser().parse_args([
         "llm",
         "--config",
         str(ROOT / "experiments" / "06_large_pde" / "config.example.yaml"),
-        "--llm-points",
-        "8",
     ])
     runner.apply_config(args)
     prompt = runner._llm_prompt(args)
@@ -126,10 +104,10 @@ def test_llm_prompt_is_dictionary_task_with_format_example_without_truth_leakage
     assert "Prefer the sparsest accurate expression" not in prompt
     assert "coefficient-free" not in prompt
     assert "Do not assign parameter values" in prompt
-    assert "historical_best_performance" in prompt
-    assert "best_known_pde_residual_max_abs" in prompt
-    assert "best_known_f_expression" in prompt
-    assert "0.047286 * sin(1 * pi * x)" in prompt
+    assert "historical_best_performance" not in prompt
+    assert "best_known_pde_residual_max_abs" not in prompt
+    assert "best_known_f_expression" not in prompt
+    assert "0.047286 * sin(1 * pi * x)" not in prompt
     assert '"example"' in prompt
     assert '"Use example only to understand the JSON format."' in prompt
     assert "params[0] * np.sin(params[1] * x)" in prompt
@@ -141,6 +119,7 @@ def test_llm_prompt_is_dictionary_task_with_format_example_without_truth_leakage
     assert "f_allowed_building_blocks" in prompt
     for operator in ['"np.sin"', '"np.cos"', '"np.exp"', '"np.power"', '"+"', '"*"']:
         assert operator in prompt
+    assert '"np.pi"' not in prompt
     assert '"templates"' in prompt
     assert "candidate_dictionaries" not in prompt
     assert "family" not in prompt
@@ -172,40 +151,25 @@ def test_llm_template_contract_rejects_old_dsl() -> None:
     )
 
 
-def test_fitted_candidate_expression_is_numpy_executable() -> None:
-    candidate = runner._candidate_from_fit(
-        [
-            {"basis": "sin", "alpha": -1.0},
-            {"basis": "cos", "k": 2},
-            {"basis": "poly", "degree": 3},
-            {"basis": "exp", "alpha": -2.0},
-        ],
-        np.array([-2.0, 0.5, 1.25, -0.75]),
-        1e-12,
-    )
-    expression = candidate["expression"]
-    assert "np.sin" in expression
-    assert "np.cos" in expression
-    assert "np.power" in expression
-    assert "np.exp" in expression
-    x = np.array([0.1, 0.2])
-    values = eval(expression, {"__builtins__": {}, "np": np}, {"x": x})  # noqa: S307
-    assert np.asarray(values).shape == x.shape
-
-
-def test_llm_dictionary_fit_uses_llm_triggered_fourier_candidate_for_harmonics() -> None:
-    proposal = {
-        "templates": [
-            "params[0] * np.sin(params[1] * np.pi * x)",
-            "params[0] * np.cos(params[1] * np.pi * x)",
-        ]
-    }
-    fit = runner._fit_llm_dictionaries(proposal, adapter.DEFAULT_PROBLEM, str(adapter.DEFAULT_DATA_ROOT))
-
-    assert fit["fit_mode"] == "direct_python_expression_with_llm_triggered_fourier_candidate"
-    assert fit["best"]["dictionary_variant"] == "llm_triggered_fourier_pi_basis"
-    assert fit["best"]["evaluation"]["active_harmonics"] == [1, 2, 3, 4]
-    assert fit["best"]["evaluation"]["pde_residual_max_abs"] < 1e-8
+def test_llm_template_contract_rejects_pi_and_metadata_shapes() -> None:
+    with np.testing.assert_raises(ValueError):
+        runner._fit_llm_dictionaries(
+            {"templates": ["params[0] * np.sin(params[1] * np.pi * x)"]},
+            adapter.DEFAULT_PROBLEM,
+            str(adapter.DEFAULT_DATA_ROOT),
+        )
+    with np.testing.assert_raises(ValueError):
+        runner._fit_llm_dictionaries(
+            {"candidate_dictionaries": [{"family": "sin"}]},
+            adapter.DEFAULT_PROBLEM,
+            str(adapter.DEFAULT_DATA_ROOT),
+        )
+    with np.testing.assert_raises(ValueError):
+        runner._fit_llm_dictionaries(
+            {"templates": ["params[0] * np.sin(params[1] * x)"], "params": [1, 2]},
+            adapter.DEFAULT_PROBLEM,
+            str(adapter.DEFAULT_DATA_ROOT),
+        )
 
 
 def test_llm_template_fit_covers_data_06_24_truth_families() -> None:
@@ -218,36 +182,6 @@ def test_llm_template_fit_covers_data_06_24_truth_families() -> None:
         fit = runner._fit_llm_dictionaries(proposal, problem, str(DATA_06_24_ROOT))
         assert fit["best"]["acceptance"]["pass"] is True
         assert fit["best"]["evaluation"]["pde_residual_max_abs"] < 1e-8
-
-
-def test_broad_dictionary_families_are_fit_evaluable() -> None:
-    xs = np.linspace(0.001, 0.999, 32)
-    with np.testing.assert_raises(RuntimeError):
-        runner._dictionary_design(
-            xs,
-            {
-                "templates": [
-                    "params[0] * np.sin(params[1] * x)",
-                    "params[0] * np.cos(params[1] * x)",
-                    "params[0] * np.exp(params[1] * x)",
-                    "params[0] * np.power(x, params[1])",
-                ]
-            },
-        )
-
-
-def test_non_pi_templates_do_not_get_implicit_fourier_prior() -> None:
-    xs = np.linspace(0.001, 0.999, 32)
-    with np.testing.assert_raises(RuntimeError):
-        runner._dictionary_design(
-            xs,
-            {
-                "templates": [
-                    "params[0] * np.sin(params[1] * x)",
-                    "params[0] * np.cos(params[1] * x)",
-                ]
-            },
-        )
 
 
 def test_load_dataframes_uses_canonical_third_split_name() -> None:

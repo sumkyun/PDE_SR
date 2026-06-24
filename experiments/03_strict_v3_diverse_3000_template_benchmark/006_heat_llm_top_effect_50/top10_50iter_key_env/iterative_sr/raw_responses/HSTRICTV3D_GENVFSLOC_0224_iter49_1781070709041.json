@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 49,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)**2) / 0.01)\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"np.sin(10 * np.pi * x0)\", \"reasoning\": \"grammar=GENVF, s=SLOC\"},\n      {\"term\": \"np.tanh(30 * (x0 - 0.2))\", \"reasoning\": \"grammar=GENVF, s=SLOC\"}\n    ],\n    \"pair_reasoning\": \"Diverse shapes including Gaussian, high-frequency sine, and tanh step to capture localized and global effects.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(50 * (x0 - 0.5))\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"x0 - 0.5\", \"reasoning\": \"grammar=GENVF, s=SLOC\"},\n      {\"term\": \"np.cos(12 * np.pi * x0)\", \"reasoning\": \"grammar=GENVF, s=SLOC\"}\n    ],\n    \"pair_reasoning\": \"Mix of smooth step, linear, and high-frequency cosine to explore different spatial variations.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.75)**2) / 0.02)\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"np.sin(5 * np.pi * x0)\", \"reasoning\": \"grammar=GENVF, s=SLOC\"},\n      {\"term\": \"1 / (1 + 100 * (x0 - 0.25)**2)\", \"reasoning\": \"grammar=GENVF, s=SLOC\"}\n    ],\n    \"pair_reasoning\": \"Combination of localized Gaussian, medium-frequency sine, and a rational bump for varied spatial forcing.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

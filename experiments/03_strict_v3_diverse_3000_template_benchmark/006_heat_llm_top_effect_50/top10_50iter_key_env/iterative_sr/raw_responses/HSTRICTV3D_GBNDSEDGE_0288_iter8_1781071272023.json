@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
-  "iteration": 8,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.4)/0.1)**2)\", \"reasoning\": \"boundary_layer shape\"},\n    {\"term\": \"np.sin(4.0*np.pi*x0)\", \"reasoning\": \"boundary_layer shape\"},\n    {\"term\": \"1.0/(1.0 + 2.0*(x0 - 0.1)**2)\", \"reasoning\": \"boundary_layer shape\"}\n  ], \"pair_reasoning\": \"Localized Gaussian multiplied by a high-frequency sine for boundary layer effects, combined with a rational bump. This offers localized features and a smooth bump to capture potential boundary layer dynamics.\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(50*(x0 - 0.2))\", \"reasoning\": \"boundary_layer shape\"},\n    {\"term\": \"np.cos(2.0*np.pi*x0)\", \"reasoning\": \"boundary_layer shape\"}\n  ], \"pair_reasoning\": \"Smooth step function combined with a low-frequency cosine. This pair aims to capture sharp transitions characteristic of boundary layers, alongside a global oscillatory component.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.7)/0.05)**2) * np.cos(3.0*np.pi*x0)\", \"reasoning\": \"boundary_layer shape\"},\n    {\"term\": \"x0**2\", \"reasoning\": \"polynomial shape\"}\n  ], \"pair_reasoning\": \"A narrow Gaussian multiplied by a medium-frequency cosine for localized boundary layer behavior, complemented by a simple quadratic term for broader spatial variation.\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

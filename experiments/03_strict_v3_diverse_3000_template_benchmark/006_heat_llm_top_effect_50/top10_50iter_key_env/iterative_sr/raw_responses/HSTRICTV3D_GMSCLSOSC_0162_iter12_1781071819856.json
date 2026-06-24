@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
-  "iteration": 12,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.5)**2) / 0.05)\",\n          \"reasoning\": \"localized bump\"\n        },\n        {\n          \"term\": \"np.cos(2 * np.pi * x0)\",\n          \"reasoning\": \"Fourier term\"\n        }\n      ],\n      \"pair_reasoning\": \"Localized bump combined with a Fourier cosine term, differing from previous attempts by using a narrower Gaussian.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(50 * (x0 - 0.3))\",\n          \"reasoning\": \"smooth step\"\n        },\n        {\n          \"term\": \"np.sin(3 * np.pi * x0)\",\n          \"reasoning\": \"Fourier term\"\n        }\n      ],\n      \"pair_reasoning\": \"A smooth step function combined with a higher-frequency Fourier sine term.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"1 / (1 + 100 * (x0 - 0.7)**2)\",\n          \"reasoning\": \"rational bump\"\n        },\n        {\n          \"term\": \"(x0 - 0.5)**3\",\n          \"reasoning\": \"polynomial term\"\n        }\n      ],\n      \"pair_reasoning\": \"A smooth rational bump and a cubic polynomial, offering a different mix of localized and global behavior.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPRODSEDGE_0033",
-  "iteration": 35,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(2.0*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(20.0*(x0 - 0.5))\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"basis\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"basis\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(3.0*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(10.0*(x0 - 0.5))\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"basis\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

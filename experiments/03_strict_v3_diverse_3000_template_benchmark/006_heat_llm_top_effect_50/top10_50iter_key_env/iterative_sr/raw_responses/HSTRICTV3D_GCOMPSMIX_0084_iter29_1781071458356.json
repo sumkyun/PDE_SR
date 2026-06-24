@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
-  "iteration": 29,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.sin(3*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Mixing trigonometric and localized Gaussian shapes.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(20 * (x0 - 0.5))\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.sin(2 * np.pi * x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"x0**2\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Combining a smooth step, a higher frequency sine, and a quadratic term.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(np.pi * x0) * np.exp(-((x0 - 0.7) / 0.1)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(10 * (x0 - 0.3))\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.cos(4 * np.pi * x0)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Using a localized product, a smooth step, and a higher frequency cosine.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

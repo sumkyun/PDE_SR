@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
-  "iteration": 2,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"np.exp(-((x0 - 0.5)/0.2)**2)\",\n        \"reasoning\": \"localized Gaussian bump in the center of the domain\"\n      },\n      {\n        \"term\": \"np.cos(2*np.pi*x0)\",\n        \"reasoning\": \"global oscillatory term\"\n      },\n      {\n        \"term\": \"np.tanh(20*(x0 - 0.7)) - np.tanh(20*(x0 - 0.3))\",\n        \"reasoning\": \"localized smooth step function\"\n      }\n    ],\n    \"pair_reasoning\": \"Localized bump, global oscillation, and smooth steps offer diverse spatial features.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(3*np.pi*x0)\",\n        \"reasoning\": \"higher frequency sin term\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.2)/0.1)**2)\",\n        \"reasoning\": \"localized Gaussian bump on the left\"\n      },\n      {\n        \"term\": \"x0**2\",\n        \"reasoning\": \"quadratic term\"\n      }\n    ],\n    \"pair_reasoning\": \"Combination of higher frequency oscillations, localized feature, and a polynomial term.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.cos(np.pi*x0)\",\n        \"reasoning\": \"fundamental cosine term\"\n      },\n      {\n        \"term\": \"1/(1 + 100*(x0 - 0.5)**2)\",\n        \"reasoning\": \"localized rational bump in the center\"\n      },\n      {\n        \"term\": \"np.tanh(30*(x0 - 0.5))\",\n        \"reasoning\": \"smooth step centered in the domain\"\n      }\n    ],\n    \"pair_reasoning\": \"Includes a fundamental cosine, a localized rational bump, and a central smooth transition.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

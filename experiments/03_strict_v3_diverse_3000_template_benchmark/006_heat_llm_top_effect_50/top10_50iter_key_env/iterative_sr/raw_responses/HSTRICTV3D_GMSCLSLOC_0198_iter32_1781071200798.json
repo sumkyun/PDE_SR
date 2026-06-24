@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
-  "iteration": 32,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-50.0*(x0 - 0.25)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(30.0*(x0 - 0.75))\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Previous attempt identified key shapes.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-100.0*(x0 - 0.5)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(50.0*(x0 - 0.5))\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Introducing a different frequency sine and a localized Gaussian and tanh centered at 0.5.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.sin(3*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-20.0*(x0 - 0.8)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(10.0*(x0 - 0.2))\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Adding another sine frequency and localized shapes at different positions, exploring multiscale aspect.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

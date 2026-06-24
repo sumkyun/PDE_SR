@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPRODSEDGE_0033",
-  "iteration": 14,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"np.tanh(50*(x0 - 0.5))\",\n        \"reasoning\": \"smooth step centered around 0.5\"\n      },\n      {\n        \"term\": \"np.sin(2*np.pi*x0)\",\n        \"reasoning\": \"global oscillatory term\"\n      },\n      {\n        \"term\": \"(x0 - 0.7)**3\",\n        \"reasoning\": \"localized cubic polynomial\"\n      }\n    ],\n    \"pair_reasoning\": \"mixed global and localized shapes\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\",\n        \"reasoning\": \"localized Gaussian bump\"\n      },\n      {\n        \"term\": \"np.sin(3*np.pi*x0)\",\n        \"reasoning\": \"higher frequency global oscillation\"\n      },\n      {\n        \"term\": \"x0**2\",\n        \"reasoning\": \"simple polynomial term\"\n      }\n    ],\n    \"pair_reasoning\": \"localized bump with polynomial and Fourier\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.tanh(50*(x0 - 0.2))\",\n        \"reasoning\": \"localized smooth step\"\n      },\n      {\n        \"term\": \"np.tanh(50*(x0 - 0.8))\",\n        \"reasoning\": \"another localized smooth step\"\n      },\n      {\n        \"term\": \"np.cos(np.pi*x0)\",\n        \"reasoning\": \"global oscillatory term\"\n      }\n    ],\n    \"pair_reasoning\": \"multiple localized steps with global Fourier\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

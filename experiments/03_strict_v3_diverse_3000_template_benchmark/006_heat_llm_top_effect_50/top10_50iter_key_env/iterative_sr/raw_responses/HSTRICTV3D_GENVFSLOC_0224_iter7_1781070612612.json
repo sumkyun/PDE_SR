@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 7,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-50.0*(x0 - 0.5)**2) * np.cos(4.0*np.pi*x0)\", \"reasoning\": \"Localized wave packet shape hint. Gaussian envelope with oscillatory term.\"},\n    {\"term\": \"np.tanh(20.0*(x0 - 0.5))\", \"reasoning\": \"Smooth step function, common in localized shapes.\"},\n    {\"term\": \"1.0/(1.0 + 50.0*(x0 - 0.5)**2)\", \"reasoning\": \"Rational bump, localized and smooth.\"}\n  ], \"pair_reasoning\": \"A mix of localized wave packet components inspired by the hint and smooth, localized shapes.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-100.0*(x0 - 0.7)**2) * np.sin(6.0*np.pi*x0)\", \"reasoning\": \"Localized wave packet, shifted and with higher frequency oscillation.\"},\n    {\"term\": \"np.tanh(30.0*(x0 - 0.3))\", \"reasoning\": \"Another smooth step, located differently.\"},\n    {\"term\": \"np.cos(3.0*np.pi*x0)\", \"reasoning\": \"Global oscillatory term to complement localized features.\"}\n  ], \"pair_reasoning\": \"More localized wave packet variations and a global oscillatory component.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-75.0*(x0 - 0.2)**2) * np.cos(2.0*np.pi*x0)\", \"reasoning\": \"Localized wave packet with different center and frequency.\"},\n    {\"term\": \"x0**3\", \"reasoning\": \"Polynomial term for broader spatial variation.\"},\n    {\"term\": \"1.0/(1.0 + 25.0*(x0 - 0.8)**2)\", \"reasoning\": \"Another rational bump, localized differently.\"}\n  ], \"pair_reasoning\": \"Combines a localized wave packet with polynomial and rational bump basis functions.\"}\n]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
-  "iteration": 28,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0-0.5)/0.1)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(50*(x0-0.3))\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Diverse shapes including Fourier, Gaussian, and tanh for multiscale and localized effects.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.cos(np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0-0.7)/0.15)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(20*(x0-0.8))\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Mix of global cosine and localized Gaussian and tanh, addressing multiscale and sharp transitions.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(3*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"(x0-0.5)**2\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0-0.2)/0.1)**2)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Combination of higher frequency sine, a polynomial bump, and a localized Gaussian for complex forcing.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

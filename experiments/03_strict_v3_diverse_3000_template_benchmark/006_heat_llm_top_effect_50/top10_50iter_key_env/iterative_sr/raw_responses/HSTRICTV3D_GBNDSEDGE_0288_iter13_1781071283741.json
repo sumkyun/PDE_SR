@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
-  "iteration": 13,
-  "raw_content": "```json\n[\n  {\"f\": [{\"term\": \"np.exp(-1000*(x0 - 0.5)**2)\", \"reasoning\": \"boundary_layer hint, localized bump near center\"}], \"pair_reasoning\": \"localized bump\"},\n  {\"f\": [{\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"global oscillatory term, different frequency than previous\"}], \"pair_reasoning\": \"global oscillation\"},\n  {\"f\": [{\"term\": \"np.tanh(50*(x0 - 0.3))\", \"reasoning\": \"smooth step function, localized effect\"}], \"pair_reasoning\": \"smooth step\"}\n]\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

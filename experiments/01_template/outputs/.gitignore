@@ -1,3 +1,0 @@
-# Keep the directory as a local raw-output target, but do not commit generated runs.
-*
-!.gitignore

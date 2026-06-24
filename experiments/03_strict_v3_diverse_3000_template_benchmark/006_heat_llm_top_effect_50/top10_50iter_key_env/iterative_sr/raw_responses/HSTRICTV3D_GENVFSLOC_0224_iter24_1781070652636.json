@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 24,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-80.0 * (x0 - 0.5)**2)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.cos(20.0 * np.pi * x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(40.0 * (x0 - 0.2)) - np.tanh(40.0 * (x0 - 0.8))\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"Localized Gaussian bump centered at 0.5, high-frequency cosine for diversity, and a wide tanh step function.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-100.0 * (x0 - 0.6)**2) * np.sin(10.0 * np.pi * x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"x0**2\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(30.0 * (x0 - 0.5))\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"Product of a localized Gaussian and sine wave, a quadratic term, and a tanh step.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-120.0 * (x0 - 0.3)**2)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.cos(24.0 * np.pi * x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"1 / (1 + 100.0 * (x0 - 0.7)**2)\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"Localized Gaussian bump at 0.3, higher frequency cosine, and a rational bump function.\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

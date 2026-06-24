@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
-  "iteration": 15,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.cos(3 * np.pi * x0)\", \"reasoning\": \"Fourier term, global shape. Previously successful.\"}\n  ], \"pair_reasoning\": \"Fourier term.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.3) / 0.15)**2) * np.sin(5 * np.pi * x0)\", \"reasoning\": \"Localized Gaussian product with Fourier term, diverse shape.\"}\n  ], \"pair_reasoning\": \"Localized modulated Gaussian.\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(15 * (x0 - 0.3)) * np.sin(2 * np.pi * x0)\", \"reasoning\": \"Smooth step combined with Fourier term, diverse shape.\"}\n  ], \"pair_reasoning\": \"Smooth step modulated Fourier.\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

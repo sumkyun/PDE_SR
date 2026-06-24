@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
-  "iteration": 15,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"1 / (1 + 50 * (x0 - 0.5)**2)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.exp(-((x0 - 0.7)**2) / 0.01)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.sin(3 * np.pi * x0)\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"Candidate 1 uses a rational bump, a localized Gaussian, and a higher-frequency sine wave, diversifying from the previous attempt's dominant Gaussian mixture and simple sine wave.\"}\n,\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.3)**2) / 0.02)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.tanh(100 * (x0 - 0.5))\", \"reasoning\": \"basis\"},\n    {\"term\": \"x0**3\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"Candidate 2 includes a localized Gaussian, a smooth step function (tanh), and a polynomial term, providing significant shape diversity.\"}\n,\n  {\"f\": [\n    {\"term\": \"1 / (1 + 20 * (x0 - 0.2)**2)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.sin(2 * np.pi * x0)\", \"reasoning\": \"basis\"},\n    {\"term\": \"np.exp(-((x0 - 0.8)**2) / 0.005)\", \"reasoning\": \"basis\"},\n    {\"term\": \"x0\", \"reasoning\": \"basis\"}\n  ], \"pair_reasoning\": \"Candidate 3 combines another rational bump, a different frequency sine wave, a narrow Gaussian bump, and a linear term, offering a mix of localized and global contributions.\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

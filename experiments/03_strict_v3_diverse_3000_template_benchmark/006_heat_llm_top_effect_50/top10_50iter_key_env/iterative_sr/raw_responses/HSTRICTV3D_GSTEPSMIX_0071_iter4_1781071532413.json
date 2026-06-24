@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
-  "iteration": 4,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"localized bump shape - Gaussian, different width from previous\"},\n      {\"term\": \"np.sin(10*np.pi*x0)\", \"reasoning\": \"high frequency Fourier sine term to capture rapid oscillations\"},\n      {\"term\": \"np.tanh(50*(x0 - 0.3))\", \"reasoning\": \"smooth step shape to capture localized changes\"}\n    ],\n    \"pair_reasoning\": \"Mix of localized bump, high-frequency Fourier, and smooth step to capture diverse spatial features.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(80*(x0 - 0.5))\", \"reasoning\": \"smooth step shape, different center from previous\"},\n      {\"term\": \"np.sin(4*np.pi*x0)\", \"reasoning\": \"medium frequency Fourier sine term to capture smooth oscillations\"},\n      {\"term\": \"x0**3\", \"reasoning\": \"polynomial term to capture cubic spatial variation\"}\n    ],\n    \"pair_reasoning\": \"Combination of smooth step, medium-frequency Fourier, and a cubic polynomial for varied spatial behavior.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.2)/0.3)**2)\", \"reasoning\": \"localized bump shape - Gaussian, different center and width\"},\n      {\"term\": \"1/(1 + 100*(x0 - 0.7)**2)\", \"reasoning\": \"rational bump shape to capture localized features\"},\n      {\"term\": \"np.cos(6*np.pi*x0)\", \"reasoning\": \"medium-high frequency Fourier cosine term\"}\n    ],\n    \"pair_reasoning\": \"Includes two distinct localized shapes (Gaussian and rational) along with a cosine term for spatial complexity.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

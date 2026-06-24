@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GRATSGLOB_0075",
-  "iteration": 26,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-100 * (x0 - 0.5)**2)\",\n          \"reasoning\": \"Localized Gaussian bump, differing from previous rational bump and capturing a similar central peak with smoother decay.\"\n        }\n      ],\n      \"pair_reasoning\": \"Gaussian localization\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(4*np.pi*x0)\",\n          \"reasoning\": \"Higher frequency Fourier term, exploring different spatial oscillations not present in the previous attempt.\"\n        }\n      ],\n      \"pair_reasoning\": \"Global Fourier oscillation\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(20*(x0-0.3)) - np.tanh(20*(x0-0.7))\",\n          \"reasoning\": \"Localized smooth step function, creating a band-limited effect by subtracting two shifted tanh functions.\"\n        }\n      ],\n      \"pair_reasoning\": \"Localized smooth step\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

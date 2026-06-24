@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
-  "iteration": 38,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"x0**3\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(20*(x0 - 0.3))\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Mixing a centered cosine with a higher-order polynomial and a localized tanh step attempts to capture diverse spatial features while differing from the previous attempt's polynomial and tanh parameters.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-50*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Introducing a sine wave, a centered quadratic, and a localized Gaussian bump provides a different mix of global and localized shapes compared to the prior attempt.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(10*(x0 - 0.7))\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"This candidate combines a lower frequency cosine, a quadratic, a tanh step with a different localization, and an additional higher frequency sine to explore a broader range of spectral content and localized features.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

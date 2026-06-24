@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
-  "iteration": 45,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"smooth_step_combo\"},\n        {\"term\": \"x0**2\", \"reasoning\": \"smooth_step_combo\"}\n      ],\n      \"pair_reasoning\": \"Combine a smooth step with a polynomial to capture diverse effects.\"\n    },\n    {\n      \"f\": [\n        {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"smooth_step_combo\"},\n        {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"smooth_step_combo\"}\n      ],\n      \"pair_reasoning\": \"A localized Gaussian combined with a higher-frequency sine wave.\"\n    },\n    {\n      \"f\": [\n        {\"term\": \"1/(1 + 100*(x0 - 0.5)**2)\", \"reasoning\": \"smooth_step_combo\"},\n        {\"term\": \"x0\", \"reasoning\": \"smooth_step_combo\"}\n      ],\n      \"pair_reasoning\": \"A rational bump combined with a simple linear term.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 11,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-25.0*(x0 - 0.5)**2) * np.sin(4.0*np.pi*x0)\", \"reasoning\": \"localized_wave_packet\"},\n      {\"term\": \"np.tanh(20.0*(x0 - 0.5))\", \"reasoning\": \"smooth_step\"},\n      {\"term\": \"1.0 / (1.0 + 50.0*(x0 - 0.5)**2)\", \"reasoning\": \"rational_bump\"}\n    ],\n    \"pair_reasoning\": \"Re-proposing the previous terms as they effectively capture the localized wave packet and other diverse shapes based on the diversity hints and previous attempt, adjusting the coefficients implicitly through the fitting process.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-20.0*(x0 - 0.6)**2) * np.cos(5.0*np.pi*x0)\", \"reasoning\": \"localized_wave_packet_shifted\"},\n      {\"term\": \"np.tanh(15.0*(x0 - 0.4))\", \"reasoning\": \"smooth_step_shifted\"},\n      {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"polynomial\"}\n    ],\n    \"pair_reasoning\": \"Introducing a variation in the localized wave packet and smooth step, and adding a simple polynomial to explore different shape combinations.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-30.0*(x0 - 0.5)**2)\", \"reasoning\": \"gaussian_bump\"},\n      {\"term\": \"np.sin(3.0*np.pi*x0)\", \"reasoning\": \"fourier_term\"},\n      {\"term\": \"np.tanh(25.0*(x0 - 0.3))\", \"reasoning\": \"smooth_step_offset\"}\n    ],\n    \"pair_reasoning\": \"Combining a pure Gaussian bump with a Fourier term and an offset smooth step to explore a different mix of shapes.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

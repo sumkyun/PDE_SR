@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
-  "iteration": 6,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"1/(1 + 100*(x0 - 0.5)**2)\", \"reasoning\": \"rational bump centered at 0.5, matches hint\"},\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"Fourier term, diverse frequency\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"polynomial term, diverse shape\"}\n    ],\n    \"pair_reasoning\": \"Mixture of rational bump, Fourier, and polynomial terms for diverse shape and centering.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-100*(x0 - 0.5)**2)\", \"reasoning\": \"Gaussian bump centered at 0.5, localized shape\"},\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"Fourier term, different frequency\"},\n      {\"term\": \"x0\", \"reasoning\": \"Linear polynomial term\"}\n    ],\n    \"pair_reasoning\": \"Combination of localized Gaussian, Fourier, and linear polynomial terms.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"Smooth step function centered at 0.5\"},\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"Fourier term, different frequency\"},\n      {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"Centered quadratic polynomial\"}\n    ],\n    \"pair_reasoning\": \"Includes a smooth step, Fourier, and a centered polynomial for shape diversity.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

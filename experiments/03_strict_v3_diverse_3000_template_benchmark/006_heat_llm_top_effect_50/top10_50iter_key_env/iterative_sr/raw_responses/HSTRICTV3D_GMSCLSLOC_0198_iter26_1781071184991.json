@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
-  "iteration": 26,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-100.0*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(50.0*(x0 - 0.5))\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"multiscale hybrid candidate with Fourier, Gaussian, and step functions.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.cos(2.0*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-50.0*(x0 - 0.2)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(30.0*(x0 - 0.8))\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"multiscale hybrid candidate with Fourier, Gaussian, and step functions, shifted from previous.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(3.0*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-200.0*(x0 - 0.7)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(40.0*(x0 - 0.3))\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"multiscale hybrid candidate with Fourier, Gaussian, and step functions, with different frequencies and centers.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

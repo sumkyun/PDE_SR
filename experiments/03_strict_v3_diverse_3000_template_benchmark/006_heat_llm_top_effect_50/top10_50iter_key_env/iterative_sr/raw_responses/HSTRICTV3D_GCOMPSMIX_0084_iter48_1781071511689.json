@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
-  "iteration": 48,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(2*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.exp(-50*(x0 - 0.2)**2)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"(x0 - 0.5)**3\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"The previous attempt was good. Keep the same terms.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(3*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.exp(-20*(x0 - 0.7)**2)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"(x0 - 0.3)**2\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"Slightly different frequency sine wave, shifted Gaussian bump, and a lower order polynomial.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.tanh(20*(x0 - 0.5))\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.exp(-30*(x0 - 0.3)**2)*np.sin(np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.cos(np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"Introduced a tanh for a smooth step, a product of Gaussian and sine, and a cosine term.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

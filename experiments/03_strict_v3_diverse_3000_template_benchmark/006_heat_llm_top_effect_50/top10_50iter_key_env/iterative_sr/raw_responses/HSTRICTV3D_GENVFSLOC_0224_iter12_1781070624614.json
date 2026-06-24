@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 12,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-30.0*(x0 - 0.5)**2)\", \"reasoning\": \"localized_wave_packet shape hint, Gaussian bump for localized effect\"},\n    {\"term\": \"np.sin(3.0*np.pi*x0)\", \"reasoning\": \"global oscillatory behavior from Fourier family\"},\n    {\"term\": \"np.tanh(25.0*(x0 - 0.7))\", \"reasoning\": \"localized smooth step for localized effect\"}\n  ], \"pair_reasoning\": \"Mix of localized Gaussian, global Fourier, and localized tanh for diverse shape coverage.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-20.0*(x0 - 0.2)**2) * np.cos(4.0*np.pi*x0)\", \"reasoning\": \"localized wave packet, product of Gaussian and Fourier for localized oscillation\"},\n    {\"term\": \"x0**2\", \"reasoning\": \"polynomial term for global behavior\"},\n    {\"term\": \"np.tanh(15.0*(x0 - 0.8))\", \"reasoning\": \"localized smooth step\"}\n  ], \"pair_reasoning\": \"Localized wave packet product, polynomial, and localized tanh for diverse shapes.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-40.0*(x0 - 0.8)**2)\", \"reasoning\": \"localized wave packet, Gaussian bump\"},\n    {\"term\": \"np.cos(5.0*np.pi*x0)\", \"reasoning\": \"global oscillatory behavior\"},\n    {\"term\": \"1/(1 + 20.0*(x0 - 0.4)**2)\", \"reasoning\": \"localized rational bump\"}\n  ], \"pair_reasoning\": \"Localized Gaussian, global Fourier, and localized rational bump for shape diversity.\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

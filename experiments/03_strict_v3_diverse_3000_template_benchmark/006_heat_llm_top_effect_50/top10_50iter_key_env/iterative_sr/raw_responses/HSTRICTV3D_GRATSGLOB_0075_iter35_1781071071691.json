@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GRATSGLOB_0075",
-  "iteration": 35,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"1 / (1 + 50 * (x0 - 0.3)**2)\",\n        \"reasoning\": \"rational bump shape\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\",\n        \"reasoning\": \"localized Gaussian bump\"\n      },\n      {\n        \"term\": \"np.cos(2 * np.pi * x0)\",\n        \"reasoning\": \"global Fourier term\"\n      }\n    ],\n    \"pair_reasoning\": \"Localized rational bump, Gaussian bump, and global Fourier term mixed shapes.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.tanh(50 * (x0 - 0.2)) - np.tanh(50 * (x0 - 0.8))\",\n        \"reasoning\": \"smooth step functions for localized forcing\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.5) / 0.15)**2)\",\n        \"reasoning\": \"localized Gaussian bump\"\n      }\n    ],\n    \"pair_reasoning\": \"Combination of smooth step functions and a Gaussian bump.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"x0 * (1 - x0)\",\n        \"reasoning\": \"parabolic shape\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.25) / 0.1)**2) + np.exp(-((x0 - 0.75) / 0.1)**2)\",\n        \"reasoning\": \"two localized Gaussian bumps\"\n      },\n      {\n        \"term\": \"np.sin(3 * np.pi * x0)\",\n        \"reasoning\": \"higher frequency global Fourier term\"\n      }\n    ],\n    \"pair_reasoning\": \"Parabolic shape, two localized Gaussian bumps, and a higher frequency Fourier term.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

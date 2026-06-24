@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 40,
-  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-((x0 - 0.5)**2) / 0.005)\", \"reasoning\": \"localized_wave_packet shape hint, narrower than previous attempt\"}, {\"term\": \"np.exp(-((x0 - 0.25)**2) / 0.01) - np.exp(-((x0 - 0.75)**2) / 0.01)\", \"reasoning\": \"difference of two localized wave packets for more complex shape\"}, {\"term\": \"np.sin(2 * np.pi * x0) * np.exp(-((x0 - 0.5)**2) / 0.005)\", \"reasoning\": \"product of a wave and a localized Gaussian for a modulated wave packet\"}], \"pair_reasoning\": \"combination of localized and modulated localized wave packets, differing from previous Gaussian bump\"}], \"candidate_reasoning\": \"The previous attempt used a single Gaussian bump. This set explores more complex localized wave packets by narrowing the Gaussian, using a difference of Gaussians, and by modulating a Gaussian with a sine wave. This aligns with the 'localized_wave_packet' hint and the 'SLOC' diversity bucket.\"}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

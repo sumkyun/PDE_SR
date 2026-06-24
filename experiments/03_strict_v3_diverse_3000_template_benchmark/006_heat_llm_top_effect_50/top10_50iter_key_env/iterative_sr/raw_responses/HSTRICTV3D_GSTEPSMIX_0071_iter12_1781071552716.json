@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
-  "iteration": 12,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"1/(1 + 50*(x0 - 0.5)**2)\", \"reasoning\": \"rational smooth bumps\"},\n      {\"term\": \"np.tanh(30*(x0 - 0.7))\", \"reasoning\": \"smooth step\"},\n      {\"term\": \"x0**3\", \"reasoning\": \"polynomial basis\"}\n    ],\n    \"pair_reasoning\": \"Mixed shape candidate with rational bump, tanh step, and polynomial terms.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"localized Gaussian bump\"},\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"Fourier sine term\"},\n      {\"term\": \"np.tanh(20*(x0 - 0.2))\", \"reasoning\": \"smooth step, localized\"}\n    ],\n    \"pair_reasoning\": \"Candidate with a localized Gaussian, a higher frequency sine, and a localized tanh.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"1/(1 + 20*(x0 - 0.3)**2)\", \"reasoning\": \"rational smooth bump\"},\n      {\"term\": \"np.tanh(25*(x0 - 0.8))\", \"reasoning\": \"smooth step\"},\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"Fourier cosine term\"}\n    ],\n    \"pair_reasoning\": \"Candidate combining rational bump, tanh step, and a Fourier cosine term.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

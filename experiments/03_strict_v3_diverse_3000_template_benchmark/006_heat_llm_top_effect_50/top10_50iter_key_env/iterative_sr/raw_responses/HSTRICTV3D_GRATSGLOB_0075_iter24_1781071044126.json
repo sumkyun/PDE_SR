@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GRATSGLOB_0075",
-  "iteration": 24,
-  "raw_content": "```json\n[\n  {\"f\":[{\"term\":\"1 / (1 + 100 * (x0 - 0.5)**2)\",\"reasoning\":\"rational_mixture shape, previously successful localized bump\"},{\"term\":\"np.tanh(20 * (x0 - 0.7))\",\"reasoning\":\"smooth step, previously successful\"},{\"term\":\"np.exp(-((x0 - 0.2) / 0.1)**2)\",\"reasoning\":\"Gaussian bump, previously successful\"}],\"pair_reasoning\":\"Similar to previous attempt, focusing on refining the successful shapes.\"},\n  {\"f\":[{\"term\":\"np.cos(3*np.pi*x0)\",\"reasoning\":\"Fourier term, exploring different frequencies\"},{\"term\":\"np.exp(-((x0 - 0.8) / 0.15)**2)\",\"reasoning\":\"localized Gaussian bump, different center and width\"},{\"term\":\"np.tanh(15 * (x0 - 0.3))\",\"reasoning\":\"smooth step, different center and steepness\"}],\"pair_reasoning\":\"Introducing new frequencies and localized shapes to explore diversity.\"},\n  {\"f\":[{\"term\":\"x0**3\",\"reasoning\":\"polynomial term, exploring higher order behavior\"},{\"term\":\"1 / (1 + 10 * (x0 - 0.6)**2)\",\"reasoning\":\"rational mixture, different center and width\"},{\"term\":\"np.sin(2*np.pi*x0)\",\"reasoning\":\"Fourier term, exploring different frequencies\"}],\"pair_reasoning\":\"Mixing polynomial, rational, and Fourier terms for broader exploration.\"}\n]\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

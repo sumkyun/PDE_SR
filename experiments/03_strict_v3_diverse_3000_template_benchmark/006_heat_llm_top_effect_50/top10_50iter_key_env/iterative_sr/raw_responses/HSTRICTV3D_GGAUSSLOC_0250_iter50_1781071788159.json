@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
-  "iteration": 50,
-  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-50*(x0 - 0.25)**2)\",\"reasoning\":\"localized gaussian bump at x0=0.25\"},{\"term\":\"np.exp(-50*(x0 - 0.75)**2)\",\"reasoning\":\"localized gaussian bump at x0=0.75\"},{\"term\":\"np.tanh(75*(x0 - 0.5))\",\"reasoning\":\"smooth step at x0=0.5\"}], \"pair_reasoning\": \"A mix of localized Gaussian bumps and a smooth step function to capture potential localized and global features in the forcing term.\"}]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

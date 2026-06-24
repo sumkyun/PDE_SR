@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
-  "iteration": 42,
-  "raw_content": "[\n  {\n    \"f\": [\n      {\"term\": \"1/(1 + 100*(x0 - 0.5)**2)\", \"reasoning\": \"Localized rational bump with peak at center, similar to Gaussian but with sharper tail.\"},\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"Global Fourier term to capture oscillatory behavior.\"},\n      {\"term\": \"x0**3\", \"reasoning\": \"Polynomial term to capture non-linear spatial variation.\"}\n    ],\n    \"pair_reasoning\": \"Combines a localized rational bump, a higher-frequency cosine, and a cubic polynomial.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.25)/0.1)**2)\", \"reasoning\": \"Localized Gaussian bump on the left side.\"},\n      {\"term\": \"np.exp(-((x0 - 0.75)/0.1)**2)\", \"reasoning\": \"Localized Gaussian bump on the right side.\"},\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"Higher frequency sine wave capturing more complex spatial modes.\"}\n    ],\n    \"pair_reasoning\": \"A sum of two localized Gaussian bumps and a higher-frequency sine wave.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(50*(x0 - 0.3))\", \"reasoning\": \"Smooth step function creating a sharp transition on the left.\"},\n      {\"term\": \"np.tanh(50*(0.7 - x0))\", \"reasoning\": \"Smooth step function creating a sharp transition on the right.\"},\n      {\"term\": \"x0*np.cos(np.pi*x0)\", \"reasoning\": \"Product of a linear term and a cosine, creating a spatially varying oscillation.\"}\n    ],\n    \"pair_reasoning\": \"Utilizes two smooth step functions and a product of linear and cosine terms.\"\n  }\n]",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

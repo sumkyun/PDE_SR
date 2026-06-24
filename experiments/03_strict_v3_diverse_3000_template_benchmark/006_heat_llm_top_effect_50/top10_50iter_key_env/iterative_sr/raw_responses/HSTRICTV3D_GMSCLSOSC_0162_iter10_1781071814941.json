@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
-  "iteration": 10,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.3)**2) / 0.05) * np.sin(4 * np.pi * x0)\",\n          \"reasoning\": \"Localized Gaussian product with moderate frequency sine\"\n        },\n        {\n          \"term\": \"np.tanh(20 * (x0 - 0.6)) * np.cos(2 * np.pi * x0)\",\n          \"reasoning\": \"Smooth step multiplying a low-frequency cosine\"\n        },\n        {\n          \"term\": \"1 / (1 + 5 * (x0 - 0.8)**2) + np.sin(7 * np.pi * x0)\",\n          \"reasoning\": \"Rational bump combined with a higher frequency sine\"\n        }\n      ],\n      \"pair_reasoning\": \"Proposing a mix of localized, smooth step, and rational bump terms with varying frequencies to capture multiscale and diverse behaviors.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

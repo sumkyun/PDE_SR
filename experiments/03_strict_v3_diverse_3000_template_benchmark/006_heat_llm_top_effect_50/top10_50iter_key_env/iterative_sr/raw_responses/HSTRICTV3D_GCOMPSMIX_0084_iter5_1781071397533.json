@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
-  "iteration": 5,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\",\n          \"reasoning\": \"localized bump shape, diverse from previous trig and gaussian bumps at different locations\"\n        }\n      ],\n      \"pair_reasoning\": \"localized Gaussian bump\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(3 * np.pi * x0)\",\n          \"reasoning\": \"higher frequency sine wave, diverse from previous lower frequency trig terms\"\n        }\n      ],\n      \"pair_reasoning\": \"higher frequency global shape\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(50 * (x0 - 0.3))\",\n          \"reasoning\": \"smooth step function, localized and diverse from previous terms\"\n        }\n      ],\n      \"pair_reasoning\": \"localized smooth step\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
-  "iteration": 39,
-  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"1/(1 + 200.0*(x0 - 0.2)**2)\", \"reasoning\": \"rational bump localized near x0=0.2\"}, {\"term\": \"1/(1 + 200.0*(x0 - 0.8)**2)\", \"reasoning\": \"rational bump localized near x0=0.8\"}, {\"term\": \"np.exp(-50.0*(x0 - 0.5)**2)*np.cos(2.0*np.pi*x0)\", \"reasoning\": \"Gaussian-weighted cosine localized near x0=0.5\"}], \"pair_reasoning\": \"Localized rational bumps complemented by a localized oscillatory term capture boundary layer effects.\"}, {\"f\": [{\"term\": \"np.tanh(100.0*(x0 - 0.2))\", \"reasoning\": \"smooth step localized near x0=0.2\"}, {\"term\": \"np.tanh(100.0*(x0 - 0.8))\", \"reasoning\": \"smooth step localized near x0=0.8\"}, {\"term\": \"np.exp(-50.0*(x0 - 0.5)**2)\", \"reasoning\": \"Gaussian bump localized near x0=0.5\"}], \"pair_reasoning\": \"Localized smooth steps and a Gaussian bump can approximate boundary layer profiles.\"}, {\"f\": [{\"term\": \"x0**2\", \"reasoning\": \"quadratic polynomial global shape\"}, {\"term\": \"x0**3\", \"reasoning\": \"cubic polynomial global shape\"}, {\"term\": \"np.exp(-10.0*(x0 - 0.5)**2)\", \"reasoning\": \"Gaussian bump localized near x0=0.5\"}], \"pair_reasoning\": \"Polynomials provide global behavior, while a localized bump adds finer detail.\"}]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

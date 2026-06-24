@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
-  "iteration": 28,
-  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"1/(1 + 50*(x0 - 0.75)**2)\"}, {\"term\": \"np.exp(-((x0 - 0.1)**2) / 0.005)\"}, {\"term\": \"x0**2\"}], \"pair_reasoning\": \"Gaussian mixture with localized and global terms, differing from previous attempt.\"}]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

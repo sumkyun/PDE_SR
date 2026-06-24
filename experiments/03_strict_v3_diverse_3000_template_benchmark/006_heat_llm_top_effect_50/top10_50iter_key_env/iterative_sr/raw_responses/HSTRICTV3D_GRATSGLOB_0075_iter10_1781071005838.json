@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GRATSGLOB_0075",
-  "iteration": 10,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-100.0*(x0 - 0.5)**2)\", \"reasoning\": \"localized bump\"},\n    {\"term\": \"x0**2\", \"reasoning\": \"polynomial\"},\n    {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"global fourier\"}\n  ], \"pair_reasoning\": \"mixed global and localized terms\"},\n  {\"f\": [\n    {\"term\": \"np.tanh(50*(x0 - 0.5))\", \"reasoning\": \"smooth step\"},\n    {\"term\": \"1/(1 + 100*(x0 - 0.25)**2)\", \"reasoning\": \"rational bump\"},\n    {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"global fourier\"}\n  ], \"pair_reasoning\": \"diverse shapes including step and rational\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-50.0*(x0 - 0.25)**2)\", \"reasoning\": \"localized bump\"},\n    {\"term\": \"np.exp(-50.0*(x0 - 0.75)**2)\", \"reasoning\": \"localized bump\"},\n    {\"term\": \"x0\", \"reasoning\": \"polynomial\"}\n  ], \"pair_reasoning\": \"two localized bumps and a polynomial\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

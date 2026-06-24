@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
-  "iteration": 14,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-2000*(x0 - 0.5)**2)\",\n          \"reasoning\": \"boundary_layer hint, localized bump centered at 0.5\"\n        }\n      ],\n      \"pair_reasoning\": \"localized boundary layer shape\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(100*(x0 - 0.5))\",\n          \"reasoning\": \"boundary_layer hint, smooth transition near the center\"\n        }\n      ],\n      \"pair_reasoning\": \"smooth transition shape\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"Fourier term to capture oscillatory behavior\"\n        },\n        {\n          \"term\": \"np.exp(-500*(x0 - 0.3)**2)\",\n          \"reasoning\": \"localized bump near boundary\"\n        }\n      ],\n      \"pair_reasoning\": \"mixed Fourier and localized bump\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

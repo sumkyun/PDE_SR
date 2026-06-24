@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
-  "iteration": 8,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\"},\n    {\"term\": \"np.cos(np.pi*x0)\"},\n    {\"term\": \"np.tanh(5*x0)\"}\n  ], \"pair_reasoning\": \"Tried to use a more localized Gaussian bump and a smoother tanh for diversity, while retaining a global cosine feature. Reduced the amplitude of the tanh from the previous attempt.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.5)/0.15)**2)\"},\n    {\"term\": \"np.sin(2*np.pi*x0)\"},\n    {\"term\": \"1/(1 + 10*(x0 - 0.5)**2)\"}\n  ], \"pair_reasoning\": \"Introduced a rational bump and a higher frequency sine wave, with a slightly wider Gaussian bump, to explore different localized and global shapes.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.2)/0.1)**2)\"},\n    {\"term\": \"np.exp(-((x0 - 0.8)/0.1)**2)\"},\n    {\"term\": \"np.cos(2*np.pi*x0)\"}\n  ], \"pair_reasoning\": \"Used two distinct localized Gaussian bumps, shifted from the center, and a higher frequency cosine for further local and global exploration.\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

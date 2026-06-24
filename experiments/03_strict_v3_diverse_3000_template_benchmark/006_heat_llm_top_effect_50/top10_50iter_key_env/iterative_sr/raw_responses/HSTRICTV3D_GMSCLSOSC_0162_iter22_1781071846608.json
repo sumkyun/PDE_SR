@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
-  "iteration": 22,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.sin(3*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"1/(1 + 20*(x0-0.5)**2)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Continuing with the successful terms from the previous attempt, as they capture a range of frequencies and a localized bump, suggesting good coverage of the forcing space.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0-0.5)/0.2)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"(x0-0.5)**2\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Introducing a localized Gaussian bump and a higher frequency sine wave, along with a quadratic term, to explore different spatial localized and global behaviors of the forcing.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(50*(x0-0.2)) - np.tanh(50*(x0-0.8))\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.cos(4*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Utilizing a localized smooth step function in combination with a higher frequency cosine to investigate sharp localized features and oscillatory behavior.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

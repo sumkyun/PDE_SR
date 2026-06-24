@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
-  "iteration": 36,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(2 * np.pi * x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(20 * (x0 - 0.5))\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Balanced mix of global sine, localized tanh step, and localized Gaussian bump.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.cos(3 * np.pi * x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(10 * (x0 - 0.3))\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(10 * (x0 - 0.7))\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Global cosine combined with two localized tanh steps, providing shape diversity.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(np.pi * x0) * np.exp(-((x0 - 0.5) / 0.2)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.tanh(30 * (x0 - 0.5))\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"x0**2\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Localized product of sine and Gaussian, a smooth step, and a polynomial term for broad coverage.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

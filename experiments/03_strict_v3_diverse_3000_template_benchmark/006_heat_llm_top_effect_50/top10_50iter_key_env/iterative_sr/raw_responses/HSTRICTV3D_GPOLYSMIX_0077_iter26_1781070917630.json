@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
-  "iteration": 26,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"gaussian bump centered at 0.5 with narrow width\"},\n    {\"term\": \"np.sin(2.0*np.pi*x0)\", \"reasoning\": \"higher frequency fourier\"},\n    {\"term\": \"1.0 / (1.0 + 50.0 * (x0 - 0.2)**2)\", \"reasoning\": \"rational bump localized to the left side\"}\n  ], \"pair_reasoning\": \"Localized gaussian and rational bumps with a higher frequency sine wave.\"},\n  {\"f\": [\n    {\"term\": \"(x0 - 0.5)**3\", \"reasoning\": \"centered cubic polynomial\"},\n    {\"term\": \"np.tanh(20.0*(x0 - 0.5))\", \"reasoning\": \"sharp, centered step-like function\"},\n    {\"term\": \"np.cos(3.0*np.pi*x0)\", \"reasoning\": \"higher frequency fourier\"}\n  ], \"pair_reasoning\": \"Centered cubic polynomial and tanh step, combined with a higher frequency cosine.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.5)/0.2)**2) * np.sin(np.pi*x0)\", \"reasoning\": \"localized gaussian product with sine\"},\n    {\"term\": \"x0**2\", \"reasoning\": \"simple quadratic polynomial\"},\n    {\"term\": \"1.0 / (1.0 + 20.0 * (x0 - 0.7)**2)\", \"reasoning\": \"rational bump localized to the right side\"}\n  ], \"pair_reasoning\": \"Localized product of gaussian and sine, a quadratic polynomial, and a right-biased rational bump.\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

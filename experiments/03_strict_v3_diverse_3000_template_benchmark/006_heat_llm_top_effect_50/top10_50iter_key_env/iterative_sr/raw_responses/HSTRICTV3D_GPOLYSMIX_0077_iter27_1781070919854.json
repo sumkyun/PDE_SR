@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
-  "iteration": 27,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.7)/0.1)**2)\",\n          \"reasoning\": \"localized bump\"\n        },\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"global periodic\"\n        },\n        {\n          \"term\": \"x0**3\",\n          \"reasoning\": \"polynomial\"\n        }\n      ],\n      \"pair_reasoning\": \"mix of localized, global periodic, and polynomial terms\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(50*(x0 - 0.5))\",\n          \"reasoning\": \"smooth step\"\n        },\n        {\n          \"term\": \"1.0 / (1.0 + 10.0 * (x0 - 0.2)**2)\",\n          \"reasoning\": \"rational bump\"\n        },\n        {\n          \"term\": \"np.cos(np.pi*x0)\",\n          \"reasoning\": \"global periodic\"\n        }\n      ],\n      \"pair_reasoning\": \"mix of smooth step, rational bump, and global periodic terms\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.5)/0.15)**2) * np.sin(np.pi*x0)\",\n          \"reasoning\": \"localized product\"\n        },\n        {\n          \"term\": \"(x0 - 0.3)**2\",\n          \"reasoning\": \"shifted polynomial\"\n        },\n        {\n          \"term\": \"np.tanh(30*(x0 - 0.8))\",\n          \"reasoning\": \"smooth step\"\n        }\n      ],\n      \"pair_reasoning\": \"mix of localized product, shifted polynomial, and smooth step terms\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

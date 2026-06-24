@@ -1,30 +1,37 @@
-# PDESR
+# PDESR large PDE experiment
 
-PDE symbolic-regression experiments and benchmark tooling.
+This branch is intentionally reduced to the current experiment only.
 
-## Quick layout
+## Kept scope
 
-- `src/pdesr/` — reusable/core Python implementation.
-- `main.py` and root `*.py` wrappers — temporary compatibility shims for old commands/imports.
-- `gen_data/` — benchmark and dataset generation scripts.
-- `experiments/` — self-contained experiment packages for new work, plus legacy colocated artifacts.
-- `data/` — canonical input datasets and benchmark corpora.
-- `docs/` — stable research docs, public plans, experiment reports, curated assets, and LaTeX sources.
-- `results/` — shared or cross-experiment generated outputs when they should not live under one experiment package.
-- `scripts/` — small repository utility commands.
-- `tests/` — regression tests and verification helpers.
+- `experiments/06_large_pde/` — experiment code, config, plan, manifest, and ignored local data/output locations.
+- `tests/test_large_pde_adapter.py` — regression tests for the active experiment contract.
+- `requirements.txt`, `pyproject.toml`, `uv.lock` — minimal Python setup files.
 
-See [`docs/repository_layout.md`](docs/repository_layout.md) for placement rules and migration notes.
+Large/canonical data is not committed. The active local data path is referenced by
+`experiments/06_large_pde/dataset_manifest.yaml` and defaults to:
 
-## New experiment folders
+```text
+experiments/06_large_pde/datas/data_1
+```
 
-New experiments should start as self-contained packages under numbered folders like `experiments/07_<experiment_slug>/`. The experiment folder is the home for experiment-specific code, configuration, planning notes, dataset references, run commands, raw-output location, and final report.
-
-Self-contained does **not** mean copying large, canonical, or shared datasets into the experiment folder. Put those references in a dataset manifest and keep the actual data in `data/` or an external location. Use `experiments/01_template/` as the starting scaffold, then rename the copy to the next `NN_<experiment_slug>` slot.
-
-## Run tests
+## Run
 
 ```bash
-uv run --with-requirements requirements.txt --with pytest python -m pytest -q
+uv run --with-requirements requirements.txt python experiments/06_large_pde/run.py all \
+  --config experiments/06_large_pde/config.example.yaml
 ```
-# PDE_SR
+
+LLM runs read keys from `.env` without printing them:
+
+```bash
+uv run --with-requirements requirements.txt python experiments/06_large_pde/run.py evolve \
+  --config experiments/06_large_pde/config.example.yaml \
+  --max-iterations 50
+```
+
+## Test
+
+```bash
+uv run --with-requirements requirements.txt python -m pytest -q
+```

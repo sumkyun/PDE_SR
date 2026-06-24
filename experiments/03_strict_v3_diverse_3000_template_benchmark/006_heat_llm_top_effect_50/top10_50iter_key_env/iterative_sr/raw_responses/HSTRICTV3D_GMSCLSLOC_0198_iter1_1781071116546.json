@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
-  "iteration": 1,
-  "raw_content": "{\"ode_pairs\": [{\"f\": [{\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"harmonic with a non-trivial frequency to capture potential oscillations.\"}, {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"localized Gaussian bump to capture localized forcing.\"}, {\"term\": \"np.tanh(10*(x0 - 0.2)) - np.tanh(10*(x0 - 0.8))\", \"reasoning\": \"smooth step function difference to represent a spatially localized forcing with sharp transitions.\"}], \"pair_reasoning\": \"A combination of a global harmonic term, a localized Gaussian bump, and a smooth step difference provides diverse spatial features.\"}]}",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
-  "iteration": 16,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [{\"term\": \"np.sin(2.0*np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"np.exp(-25.0*(x0 - 0.7)**2)\", \"reasoning\": \"basis\"}, {\"term\": \"1.0/(1.0+10.0*(x0 - 0.3)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"mixed_global_localized_rational_gaussian_fourier\"},\n  {\"f\": [{\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"np.sin(3.0*np.pi*x0)\", \"reasoning\": \"basis\"}, {\"term\": \"np.exp(-100.0*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"multi_frequency_fourier_gaussian\"},\n  {\"f\": [{\"term\": \"np.tanh(50.0*(x0 - 0.5))\", \"reasoning\": \"basis\"}, {\"term\": \"x0**2\", \"reasoning\": \"basis\"}, {\"term\": \"1.0/(1.0+5.0*(x0 - 0.25)**2)\", \"reasoning\": \"basis\"}], \"pair_reasoning\": \"mixed_step_polynomial_rational\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

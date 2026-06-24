@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
-  "iteration": 41,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.cos(2 * np.pi * x0)\",\n          \"reasoning\": \"Fourier term with higher frequency to capture multiscale behavior.\"\n        },\n        {\n          \"term\": \"1.0 / (1.0 + 50.0 * (x0 - 0.3)**2)\",\n          \"reasoning\": \"Localized rational bump to capture a specific spatial feature.\"\n        },\n        {\n          \"term\": \"np.tanh(20.0 * (x0 - 0.7))\",\n          \"reasoning\": \"Smooth step function to introduce asymmetry.\"\n        }\n      ],\n      \"pair_reasoning\": \"Mixed global (Fourier) and localized (rational, tanh) terms, differing from previous attempt's heavier reliance on low-frequency Fourier or polynomial.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

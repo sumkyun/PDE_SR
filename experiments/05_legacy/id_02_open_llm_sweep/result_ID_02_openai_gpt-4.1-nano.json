@@ -1,7 +1,0 @@
-{
-  "problem": "ID_02",
-  "model": "openai/gpt-4.1-nano",
-  "ran_ok": false,
-  "error": "ValueError(\"Could not find 'x0_t' in code: None\")",
-  "elapsed_sec": 6.229433298110962
-}

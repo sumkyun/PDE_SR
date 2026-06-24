@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GRATSGLOB_0075",
-  "iteration": 1,
-  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"1/(1 + 10*(x0 - 0.5)**2)\", \"reasoning\": \"rational_mixture - localized bump, centered at 0.5; rational_mixture - smooth, peaked function localized in space.\"}], \"pair_reasoning\": \"HSTRICTV3D_GRATSGLOB_0075 problem with forcing represented by a localized rational bump, fitting the GRATSGLOB diversity and rational_mixture forcing family hint.\"}]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

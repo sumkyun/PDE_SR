@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GBNDSEDGE_0288",
-  "iteration": 11,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(30*(x0 - 0.4))\", \"reasoning\": \"forcing family hint: boundary_layer\"},\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"forcing family hint: boundary_layer\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"forcing family hint: boundary_layer\"}\n    ],\n    \"pair_reasoning\": \"boundary_layer forcing with localized tanh and sinusoidal components, plus polynomial term\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-100*(x0 - 0.5)**2)\", \"reasoning\": \"forcing family hint: boundary_layer\"},\n      {\"term\": \"np.cos(3*np.pi*x0)\", \"reasoning\": \"forcing family hint: boundary_layer\"},\n      {\"term\": \"x0**3\", \"reasoning\": \"forcing family hint: boundary_layer\"}\n    ],\n    \"pair_reasoning\": \"boundary_layer forcing with Gaussian localized feature and higher frequency cosine\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(20*(x0 - 0.2))\", \"reasoning\": \"forcing family hint: boundary_layer\"},\n      {\"term\": \"np.tanh(20*(x0 - 0.8))\", \"reasoning\": \"forcing family hint: boundary_layer\"},\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"forcing family hint: boundary_layer\"}\n    ],\n    \"pair_reasoning\": \"boundary_layer forcing with two localized tanh steps and a global sine component\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

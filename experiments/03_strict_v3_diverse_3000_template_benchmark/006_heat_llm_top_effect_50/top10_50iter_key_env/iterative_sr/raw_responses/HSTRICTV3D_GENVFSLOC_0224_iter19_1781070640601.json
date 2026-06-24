@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 19,
-  "raw_content": "{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-200.0 * (x0 - 0.1)**2) * np.cos(10.0 * np.pi * x0)\", \"reasoning\": \"localized_wave_packet shape combined with a Gaussian bump for localization and a cosine for oscillatory behavior.\"}, {\"term\": \"1 / (1 + 50.0 * (x0 - 0.6)**2)\", \"reasoning\": \"rational smooth term, similar to a bell shape, providing a localized, smooth influence.\"}, {\"term\": \"x0**3\", \"reasoning\": \"powers of x0 to capture broader, potentially global, trends in the forcing.\"}], \"pair_reasoning\": \"Diverse set of shapes including localized wave packet, rational bump, and polynomial to capture various aspects of the forcing term.\"}]}",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
-  "iteration": 45,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(2*np.pi*x0)\",\"reasoning\":\"basis\"},\n      {\"term\":\"np.tanh(20*(x0 - 0.5))\",\"reasoning\":\"basis\"},\n      {\"term\":\"np.exp(-100*((x0 - 0.5)**2))\",\"reasoning\":\"basis\"}\n    ],\n    \"pair_reasoning\": \"Diverse shapes including global sine, smooth step, and a localized Gaussian.\"\n  },\n  {\n    \"f\": [\n      {\"term\":\"np.cos(np.pi*x0)\",\"reasoning\":\"basis\"},\n      {\"term\":\"np.exp(-50*((x0 - 0.2)**2)) * np.sin(3*np.pi*x0)\",\"reasoning\":\"basis\"},\n      {\"term\":\"np.tanh(10*(x0 - 0.8))\",\"reasoning\":\"basis\"}\n    ],\n    \"pair_reasoning\": \"Combination of global cosine, localized product, and a smooth step.\"\n  },\n  {\n    \"f\": [\n      {\"term\":\"np.sin(np.pi*x0)\",\"reasoning\":\"basis\"},\n      {\"term\":\"np.exp(-20*((x0 - 0.7)**2))\",\"reasoning\":\"basis\"},\n      {\"term\":\"x0**2\",\"reasoning\":\"basis\"}\n    ],\n    \"pair_reasoning\": \"Mixture of global sine, localized Gaussian, and a polynomial term.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
-  "iteration": 41,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"nested_trig_modulation\"}\n    ],\n    \"pair_reasoning\": \"Similar to the previous attempt, but exploring different combinations and potentially different parameters for the basis functions to find a better fit or a more diverse set.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.cos(3*np.pi*x0)\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.tanh(10*(x0 - 0.3))\", \"reasoning\": \"nested_trig_modulation\"}\n    ],\n    \"pair_reasoning\": \"Introducing different frequencies for trigonometric terms and a shifted tanh function to capture potential non-symmetric forcing.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.2)/0.1)**2)\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.exp(-((x0 - 0.8)/0.1)**2)\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"nested_trig_modulation\"}\n    ],\n    \"pair_reasoning\": \"Focusing on localized Gaussian bumps at different locations in addition to a global sinusoidal term, aiming for a spatially varied forcing.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

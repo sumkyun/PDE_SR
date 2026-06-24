@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GRATSGLOB_0075",
-  "iteration": 31,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\"term\": \"1/(1 + 50*(x0 - 0.3)**2)\", \"reasoning\": \"rational_mixture\"},\n        {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"rational_mixture\"},\n        {\"term\": \"np.cos(6*np.pi*x0)\", \"reasoning\": \"rational_mixture\"}\n      ],\n      \"pair_reasoning\": \"mixture of rational bump, gaussian bump, and high frequency cosine\"\n    },\n    {\n      \"f\": [\n        {\"term\": \"np.sin(4*np.pi*x0)\", \"reasoning\": \"rational_mixture\"},\n        {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"rational_mixture\"},\n        {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"rational_mixture\"}\n      ],\n      \"pair_reasoning\": \"mixture of cosine, tanh step, and quadratic polynomial\"\n    },\n    {\n      \"f\": [\n        {\"term\": \"1/(1 + 100*(x0 - 0.75)**2)\", \"reasoning\": \"rational_mixture\"},\n        {\"term\": \"np.exp(-((x0 - 0.2)/0.15)**2)\", \"reasoning\": \"rational_mixture\"},\n        {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"rational_mixture\"},\n        {\"term\": \"x0**3\", \"reasoning\": \"rational_mixture\"}\n      ],\n      \"pair_reasoning\": \"mixture of rational bump, gaussian bump, cosine, and cubic polynomial\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

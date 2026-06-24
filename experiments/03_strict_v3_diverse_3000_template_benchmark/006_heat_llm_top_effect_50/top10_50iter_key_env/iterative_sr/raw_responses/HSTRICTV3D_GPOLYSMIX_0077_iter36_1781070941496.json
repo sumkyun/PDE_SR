@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
-  "iteration": 36,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.2)**2)\", \"reasoning\": \"localized Gaussian bump centered at 0.5\"},\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"global Fourier term, previously successful\"}\n    ],\n    \"pair_reasoning\": \"Combines a localized Gaussian bump with a global Fourier mode.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(10*(x0 - 0.5))\", \"reasoning\": \"smooth step function centered at 0.5\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"simple polynomial term\"}\n    ],\n    \"pair_reasoning\": \"Mixes a smooth step with a polynomial term.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"1/(1 + 20*(x0 - 0.5)**2)\", \"reasoning\": \"localized rational bump centered at 0.5\"},\n      {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"global Fourier term\"}\n    ],\n    \"pair_reasoning\": \"Combines a localized rational bump with a global Fourier mode.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

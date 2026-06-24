@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
-  "iteration": 50,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"smooth step, centered, differs from previous sin/poly\"},\n      {\"term\": \"x0**3\", \"reasoning\": \"polynomial term, differs from previous poly\"},\n      {\"term\": \"np.sin(4*np.pi*x0)\", \"reasoning\": \"higher frequency sin, differs from previous sin\"}\n    ],\n    \"pair_reasoning\": \"Mixing smooth step, higher order polynomial, and higher frequency sin based on diversity and effect metrics.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\", \"reasoning\": \"localized Gaussian bump\"},\n      {\"term\": \"x0\", \"reasoning\": \"simple linear term\"},\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"Fourier term\"}\n    ],\n    \"pair_reasoning\": \"Localized Gaussian bump paired with linear and cosine terms for shape diversity.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"1/(1 + 10*(x0-0.5)**2)\", \"reasoning\": \"rational bump, localized and smooth\"},\n      {\"term\": \"(x0-0.5)**3\", \"reasoning\": \"centered polynomial, differs from previous\"},\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"Fourier term\"}\n    ],\n    \"pair_reasoning\": \"Introduces a rational bump as a localized shape, combined with a centered polynomial and Fourier term.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

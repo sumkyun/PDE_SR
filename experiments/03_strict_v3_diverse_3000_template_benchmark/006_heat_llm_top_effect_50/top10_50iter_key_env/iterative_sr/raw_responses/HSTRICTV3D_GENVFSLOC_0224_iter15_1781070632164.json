@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 15,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-80.0*(x0 - 0.2)**2) * np.sin(3.0*np.pi*x0)\",\n          \"reasoning\": \"localized_wave_packet\"\n        }\n      ],\n      \"pair_reasoning\": \"Diverse shapes, localized wave packet on the left.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(4.0*np.pi*x0)\",\n          \"reasoning\": \"global_fourier\"\n        },\n        {\n          \"term\": \"1/(1.0 + 50.0*(x0 - 0.6)**2)\",\n          \"reasoning\": \"rational_bump\"\n        }\n      ],\n      \"pair_reasoning\": \"Mix of global Fourier and localized rational bump.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(10.0*(x0 - 0.5))\",\n          \"reasoning\": \"smooth_step\"\n        },\n        {\n          \"term\": \"np.exp(-20.0*(x0 - 0.8)**2)\",\n          \"reasoning\": \"localized_gaussian\"\n        }\n      ],\n      \"pair_reasoning\": \"Combination of a smooth step and a localized Gaussian.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

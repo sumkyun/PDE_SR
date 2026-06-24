@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GRATSGLOB_0075",
-  "iteration": 34,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"1/(1 + 30*(x0 - 0.3)**2)\", \"reasoning\": \"rational_mixture\"},\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.15)**2)\", \"reasoning\": \"rational_mixture\"},\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"rational_mixture\"}\n    ],\n    \"pair_reasoning\": \"Diverse mixture of rational, Gaussian, and Fourier terms, attempting to capture different spatial features.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(50*(x0 - 0.3))\", \"reasoning\": \"rational_mixture\"},\n      {\"term\": \"np.exp(-((x0 - 0.7)/0.1)**2)\", \"reasoning\": \"rational_mixture\"},\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"rational_mixture\"}\n    ],\n    \"pair_reasoning\": \"Introduced a tanh step for a localized transition, combined with another Gaussian and a higher frequency sine.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"1/(1 + 40*(x0 - 0.2)**2)\", \"reasoning\": \"rational_mixture\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"rational_mixture\"},\n      {\"term\": \"np.exp(-((x0 - 0.8)/0.2)**2)\", \"reasoning\": \"rational_mixture\"},\n      {\"term\": \"np.cos(np.pi*x0)\", \"reasoning\": \"rational_mixture\"}\n    ],\n    \"pair_reasoning\": \"A more complex combination including a polynomial term and a different set of rational, Gaussian, and Fourier shapes to explore a wider range of contributions.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

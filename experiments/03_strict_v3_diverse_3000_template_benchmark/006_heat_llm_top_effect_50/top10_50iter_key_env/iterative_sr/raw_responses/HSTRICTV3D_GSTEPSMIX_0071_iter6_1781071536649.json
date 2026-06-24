@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
-  "iteration": 6,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.3)/0.1)**2)\", \"reasoning\": \"Localized Gaussian bump, focused around x0=0.3, which is a common location for forcing in heat equations. This addresses the 'localized' shape diversity requirement.\"},\n    {\"term\": \"np.cos(3*np.pi*x0)\", \"reasoning\": \"Higher frequency cosine term. The previous attempt used a lower frequency (2*pi*x0), so this introduces frequency diversity. It also contributes to 'global' shape diversity.\"},\n    {\"term\": \"np.tanh(10*(x0 - 0.5))\", \"reasoning\": \"A smooth step function centered at x0=0.5. This adds a different type of shape diversity, representing a transition rather than a peak or oscillation.\"}\n  ], \"pair_reasoning\": \"This candidate combines a localized Gaussian, a higher-frequency cosine, and a smooth step, aiming for shape diversity across localized and global features. It moves away from polynomial terms from the previous attempt.\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

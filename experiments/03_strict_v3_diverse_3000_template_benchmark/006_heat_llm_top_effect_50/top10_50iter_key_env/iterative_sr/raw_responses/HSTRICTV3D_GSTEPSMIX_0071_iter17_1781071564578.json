@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
-  "iteration": 17,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(20*(x0 - 0.5))\",\n          \"reasoning\": \"smooth_step_combo, localized shape, deviates from previous sin/power\"\n        },\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"smooth_step_combo, global shape, diverse harmonic\"\n        }\n      ],\n      \"pair_reasoning\": \"mixed-kernel approach combining a localized step with a global sinusoid.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-100*(x0 - 0.3)**2)\",\n          \"reasoning\": \"smooth_step_combo, localized Gaussian bump, different center than potential previous attempts\"\n        },\n        {\n          \"term\": \"x0**3\",\n          \"reasoning\": \"smooth_step_combo, polynomial shape, higher order than previous\"\n        }\n      ],\n      \"pair_reasoning\": \"combining a localized Gaussian with a higher-order polynomial to capture potential localized and smoother variations.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"1/(1 + 50*(x0 - 0.7)**2)\",\n          \"reasoning\": \"smooth_step_combo, localized rational bump, different center and form than previous\"\n        },\n        {\n          \"term\": \"np.cos(3*np.pi*x0)\",\n          \"reasoning\": \"smooth_step_combo, global harmonic with higher frequency than previous\"\n        }\n      ],\n      \"pair_reasoning\": \"utilizing a rational bump for localized features and a higher-frequency cosine for global oscillations.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

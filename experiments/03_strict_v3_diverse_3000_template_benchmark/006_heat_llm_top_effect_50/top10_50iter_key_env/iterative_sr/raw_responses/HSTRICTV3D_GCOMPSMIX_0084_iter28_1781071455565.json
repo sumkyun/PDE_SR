@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
-  "iteration": 28,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.exp(-((x0 - 0.7) / 0.1)**2)\", \"reasoning\": \"nested_trig_modulation\"}\n    ],\n    \"pair_reasoning\": \"High frequency sine, smooth tanh step, and localized Gaussian bump, leveraging the nested_trig_modulation hint.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.tanh(30*(x0 - 0.4))\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.exp(-((x0 - 0.3) / 0.15)**2)\", \"reasoning\": \"nested_trig_modulation\"}\n    ],\n    \"pair_reasoning\": \"Alternative mix of trigonometric, smooth step, and Gaussian shapes for diverse exploration.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.sin(5*np.pi*x0)\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.tanh(10*(x0 - 0.5))\", \"reasoning\": \"nested_trig_modulation\"},\n      {\"term\": \"np.exp(-((x0 - 0.6) / 0.05)**2)\", \"reasoning\": \"nested_trig_modulation\"}\n    ],\n    \"pair_reasoning\": \"Combination of lower and higher frequency sines with a tanh and narrow Gaussian for localized effects.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

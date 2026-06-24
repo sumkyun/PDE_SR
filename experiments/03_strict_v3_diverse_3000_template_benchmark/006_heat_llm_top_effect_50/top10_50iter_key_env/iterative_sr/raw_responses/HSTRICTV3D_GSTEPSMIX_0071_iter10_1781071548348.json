@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
-  "iteration": 10,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.5)/0.2)**2)\", \"reasoning\": \"Gaussian bump, localized, smooth shape, different width from previous attempt.\"},\n    {\"term\": \"np.cos(4*np.pi*x0)\", \"reasoning\": \"Fourier term, higher frequency than previous attempt.\"},\n    {\"term\": \"np.tanh(20*(x0 - 0.3))\", \"reasoning\": \"Smooth step, localized, different center and steepness from potential implicit previous attempts and different shape from polynomial.\"}\n  ], \"pair_reasoning\": \"Mix of localized Gaussian, higher frequency Fourier, and smooth step functions to capture diverse spatial features.\"},\n  {\"f\": [\n    {\"term\": \"1/(1 + 5*(x0 - 0.6)**2)\", \"reasoning\": \"Rational bump, localized, smooth shape, different center and steepness.\"},\n    {\"term\": \"x0**3\", \"reasoning\": \"Polynomial term, global shape, different from previous attempts' specific polynomials.\"}\n  ], \"pair_reasoning\": \"Combination of a localized rational bump and a global polynomial term.\"},\n  {\"f\": [\n    {\"term\": \"np.exp(-((x0 - 0.7)/0.15)**2) * np.sin(3*np.pi*x0)\", \"reasoning\": \"Localized product of Gaussian and sine, capturing modulated oscillations.\"},\n    {\"term\": \"np.tanh(15*(x0 - 0.7))\", \"reasoning\": \"Smooth step, localized, different center and steepness.\"}\n  ], \"pair_reasoning\": \"Localized modulated oscillation combined with a smooth step, offering a more complex interaction of shapes.\"}\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

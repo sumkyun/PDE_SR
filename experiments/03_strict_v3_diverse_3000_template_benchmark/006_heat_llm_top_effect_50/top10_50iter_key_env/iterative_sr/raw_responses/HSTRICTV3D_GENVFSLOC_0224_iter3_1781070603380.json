@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 3,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-500.0*(x0 - 0.5)**2) * np.sin(10.0*np.pi*x0)\", \"reasoning\": \"localized_wave_packet shape, localized and oscillatory\"},\n      {\"term\": \"np.exp(-500.0*(x0 - 0.5)**2)\", \"reasoning\": \"localized Gaussian bump, previous attempt was a good base\"},\n      {\"term\": \"np.tanh(50.0*(x0 - 0.5))\", \"reasoning\": \"smooth step function to capture potential sharp transitions\"}\n    ],\n    \"pair_reasoning\": \"Attempting a localized wave packet combined with a Gaussian bump and a smooth step function.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(1.0*np.pi*x0)\", \"reasoning\": \"low frequency Fourier mode\"},\n      {\"term\": \"np.cos(2.0*np.pi*x0)\", \"reasoning\": \"medium frequency Fourier mode\"},\n      {\"term\": \"np.exp(-100.0*(x0 - 0.25)**2) + np.exp(-100.0*(x0 - 0.75)**2)\", \"reasoning\": \"two localized Gaussian bumps\"}\n    ],\n    \"pair_reasoning\": \"Mixing global Fourier modes with localized Gaussian bumps.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"1.0/(1.0 + 100.0*(x0 - 0.5)**2)\", \"reasoning\": \"rational bump centered at 0.5\"},\n      {\"term\": \"(x0 - 0.5)**2\", \"reasoning\": \"parabolic shape centered at 0.5\"},\n      {\"term\": \"np.exp(-20.0*(x0 - 0.5)**2) * np.cos(4.0*np.pi*x0)\", \"reasoning\": \"localized oscillatory term\"}\n    ],\n    \"pair_reasoning\": \"Combining a rational bump, a parabolic shape, and a localized oscillatory term.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

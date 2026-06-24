@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPOLYSMIX_0077",
-  "iteration": 32,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.sin(2*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"(x0 - 0.5)**4\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.7)/0.1)**2)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Previous attempt had good MSE, keeping terms.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.cos(np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.5)/0.2)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"x0**3\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Diverse set with global cosine, localized Gaussian, and polynomial.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(10*(x0 - 0.5))\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"1/(1 + 5*(x0-0.2)**2)\",\n          \"reasoning\": \"basis\"\n        },\n        {\n          \"term\": \"np.sin(3*np.pi*x0)\",\n          \"reasoning\": \"basis\"\n        }\n      ],\n      \"pair_reasoning\": \"Diverse set with smooth step, rational bump, and distinct Fourier mode.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

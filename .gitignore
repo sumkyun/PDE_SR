@@ -1,44 +1,20 @@
-# Secrets — never commit the real API key
+# Secrets
 .env
 
-# Python
+# Python/cache
 __pycache__/
 .pytest_cache/
-*.pyc
-*.pyo
+*.py[cod]
+*.egg-info/
+.venv/
 
-# Experiment outputs
-logs/
-experiments/02_strict_v2_llm_method_validation/outputs/
+# OMX/local agent runtime state
+.omx/
 
-# Experiment-local raw outputs; template directories keep their own placeholder.
-experiments/**/outputs/**
-!experiments/**/outputs/.gitignore
-
-# Generated benchmark corpora and legacy export mirrors
-# Keep these locally for reproducibility, but do not add large generated datasets
-# to normal source-control diffs unless a dataset-release commit is intentional.
-data/benchmarks/
-data/2D/WBENCH_*.csv
-data/json/WBENCH_*.json
-data/sr/WBENCH_*/
+# Experiment-local data and generated outputs
+experiments/06_large_pde/datas/
+experiments/06_large_pde/outputs/*
+!experiments/06_large_pde/outputs/.gitignore
 
 # Backups
 *.bak
-
-# Shared generated outputs may live under results/; keep the README tracked.
-results/**
-!results/README.md
-
-# Local virtual environments
-.venv/
-
-*.egg-info/
-
-# LaTeX build intermediates
-docs/latex/**/*.aux
-docs/latex/**/*.fdb_latexmk
-docs/latex/**/*.fls
-docs/latex/**/*.log
-docs/latex/**/*.vrb
-docs/latex/**/*.xdv

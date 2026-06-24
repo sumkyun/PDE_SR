@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
-  "iteration": 16,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.tanh(20*(x0 - 0.5))\", \"reasoning\": \"smooth_step_combo, grammar=GSTEP, shape=SMIX\"}\n    ],\n    \"pair_reasoning\": \"Local smooth step function for shape diversity and grammar.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.5)/0.2)**2)\", \"reasoning\": \"smooth_step_combo, grammar=GSTEP, shape=SMIX\"}\n    ],\n    \"pair_reasoning\": \"Localized Gaussian bump for shape diversity and grammar.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"smooth_step_combo, grammar=GSTEP, shape=SMIX\"},\n      {\"term\": \"x0**2\", \"reasoning\": \"smooth_step_combo, grammar=GSTEP, shape=SMIX\"}\n    ],\n    \"pair_reasoning\": \"Combination of a global Fourier term and a polynomial for shape and grammar diversity.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

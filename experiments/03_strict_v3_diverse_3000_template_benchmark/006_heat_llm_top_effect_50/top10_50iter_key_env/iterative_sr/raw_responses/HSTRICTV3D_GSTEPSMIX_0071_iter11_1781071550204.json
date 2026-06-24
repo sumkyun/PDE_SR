@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GSTEPSMIX_0071",
-  "iteration": 11,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"1/(1 + 30*(x0 - 0.5)**2)\",\n          \"reasoning\": \"smooth_step_combo, localized rational bump shape, differing from previous localized rational bump by changing center and width.\"\n        },\n        {\n          \"term\": \"np.tanh(20*(x0 - 0.7))\",\n          \"reasoning\": \"smooth_step_combo, localized tanh step shape, new shape type to increase diversity.\"\n        },\n        {\n          \"term\": \"x0**3\",\n          \"reasoning\": \"smooth_step_combo, polynomial shape, retained from previous attempt as it was part of a successful basis.\"\n        }\n      ],\n      \"pair_reasoning\": \"Diverse shapes including a localized rational bump, a localized tanh step, and a global polynomial, aiming to capture different spatial characteristics of the forcing term.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

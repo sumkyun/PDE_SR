@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSOSC_0162",
-  "iteration": 16,
-  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.cos(2*np.pi*x0)\", \"reasoning\": \"Multiscale cosine component to capture oscillations.\"}, {\"term\": \"np.exp(-((x0-0.5)/0.1)**2)\", \"reasoning\": \"Localized Gaussian bump for a concentrated forcing effect.\"}, {\"term\": \"(x0-0.5)**2\", \"reasoning\": \"Quadratic term, potentially capturing a non-linear spatial profile.\"}], \"pair_reasoning\": \"A mix of global oscillatory, localized, and polynomial terms to cover diverse spatial structures.\"}]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

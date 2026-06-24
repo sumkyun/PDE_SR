@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GENVFSLOC_0224",
-  "iteration": 36,
-  "raw_content": "{\"ode_pairs\": [{\"f\": [{\"term\": \"np.exp(-((x0 - 0.5) / 0.15)**2)\", \"reasoning\": \"localized_wave_packet\"}, {\"term\": \"np.tanh(50*(x0 - 0.4))\", \"reasoning\": \"localized_wave_packet\"}, {\"term\": \"np.tanh(50*(x0 - 0.6))\", \"reasoning\": \"localized_wave_packet\"}], \"pair_reasoning\": \"localized and smooth wave packet components with distinct centers and widths, aiming to capture localized spatial variations.\"}, {\"f\": [{\"term\": \"np.exp(-((x0 - 0.3) / 0.1)**2)\", \"reasoning\": \"localized_wave_packet\"}, {\"term\": \"np.exp(-((x0 - 0.7) / 0.1)**2)\", \"reasoning\": \"localized_wave_packet\"}], \"pair_reasoning\": \"Two distinct Gaussian bumps, representing localized energy depositions.\"}, {\"f\": [{\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"global_wave\"}, {\"term\": \"np.cos(3*np.pi*x0)\", \"reasoning\": \"global_wave\"}, {\"term\": \"np.exp(-((x0 - 0.5) / 0.2)**2)\", \"reasoning\": \"localized_wave_packet\"}], \"pair_reasoning\": \"Combined global sinusoidal oscillations with a localized Gaussian feature to explore both broader and specific spatial dynamics.\"}]}",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

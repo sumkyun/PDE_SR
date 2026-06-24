@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
-  "iteration": 13,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.exp(-((x0 - 0.2) / 0.1)**2) * np.sin(4 * np.pi * x0)\", \"reasoning\": \"Localized Gaussian modulated by a Fourier term to capture complex spatial variations, differing from the previous tanh-based smooth steps.\"},\n      {\"term\": \"np.tanh(30 * (x0 - 0.5))\", \"reasoning\": \"A smooth step function to introduce a significant spatial change, offering a different profile than the previous sine-based global terms.\"},\n      {\"term\": \"(1 / (1 + 1000 * (x0 - 0.8)**2)) * np.cos(2 * np.pi * x0)\", \"reasoning\": \"A localized rational bump multiplied by a cosine, providing a different form of localized behavior and frequency content compared to previous attempts.\"}\n    ],\n    \"pair_reasoning\": \"Mixing localized Gaussian-modulated Fourier, a smooth tanh step, and a rational bump with cosine to explore diverse spatial structures.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}

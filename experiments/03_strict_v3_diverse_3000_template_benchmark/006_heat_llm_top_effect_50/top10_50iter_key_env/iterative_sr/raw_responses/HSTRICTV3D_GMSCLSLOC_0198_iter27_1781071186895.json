@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GMSCLSLOC_0198",
-  "iteration": 27,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\"term\": \"np.sin(np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-100.0*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(50.0*(x0 - 0.5))\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Previous attempt basis terms.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(2*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-50.0*(x0 - 0.25)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.tanh(30.0*(x0 - 0.75))\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Shifted and scaled localized shapes.\"\n  },\n  {\n    \"f\": [\n      {\"term\": \"np.sin(3*np.pi*x0)\", \"reasoning\": \"basis\"},\n      {\"term\": \"np.exp(-100.0*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"},\n      {\"term\": \"1/(1 + 100.0*(x0 - 0.5)**2)\", \"reasoning\": \"basis\"}\n    ],\n    \"pair_reasoning\": \"Mixed Fourier, Gaussian, and rational bump.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

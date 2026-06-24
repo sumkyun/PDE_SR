@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GPRODSEDGE_0033",
-  "iteration": 34,
-  "raw_content": "```json\n{\"ode_pairs\": [\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(2.0*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.tanh(20.0*(x0 - 0.5))\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.5)/0.1)**2)\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"Attempt to refine the previous Gaussian term, as it was zeroed out, and explore a potential product form.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.sin(1.0*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.sin(3.0*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.tanh(10.0*(x0 - 0.5))\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"Explore a combination of lower and higher frequency Fourier terms with a tanh step, deviating from the previous attempt.\"\n  },\n  {\n    \"f\": [\n      {\n        \"term\": \"np.exp(-((x0 - 0.3)/0.1)**2)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.exp(-((x0 - 0.7)/0.1)**2)\",\n        \"reasoning\": \"basis\"\n      },\n      {\n        \"term\": \"np.sin(2.0*np.pi*x0)\",\n        \"reasoning\": \"basis\"\n      }\n    ],\n    \"pair_reasoning\": \"Introduce localized Gaussian bumps at different spatial locations, combined with a Fourier mode, to capture non-smooth behavior.\"\n  }\n]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

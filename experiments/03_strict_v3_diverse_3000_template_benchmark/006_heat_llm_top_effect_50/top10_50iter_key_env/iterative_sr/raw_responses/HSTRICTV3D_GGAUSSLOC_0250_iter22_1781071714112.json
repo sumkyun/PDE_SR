@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GGAUSSLOC_0250",
-  "iteration": 22,
-  "raw_content": "```json\n{\n  \"ode_pairs\": [\n    {\n      \"f\": [\n        {\n          \"term\": \"np.exp(-((x0 - 0.25)**2) / 0.01)\",\n          \"reasoning\": \"gaussian_mixture, localized effect\"\n        },\n        {\n          \"term\": \"np.exp(-((x0 - 0.75)**2) / 0.01)\",\n          \"reasoning\": \"gaussian_mixture, localized effect\"\n        }\n      ],\n      \"pair_reasoning\": \"Two localized Gaussian bumps to capture the bimodal nature suggested by the forcing hint and previous attempts.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"np.tanh(75 * (x0 - 0.2)) - np.tanh(75 * (x0 - 0.8))\",\n          \"reasoning\": \"gaussian_mixture, smooth steps, localized\"\n        }\n      ],\n      \"pair_reasoning\": \"Difference of two tanh functions to create a localized bump, similar in spirit to the previous attempt but potentially smoother or with different localization.\"\n    },\n    {\n      \"f\": [\n        {\n          \"term\": \"1 / (1 + 50 * (x0 - 0.3)**2)\",\n          \"reasoning\": \"gaussian_mixture, rational bump, localized\"\n        },\n        {\n          \"term\": \"1 / (1 + 50 * (x0 - 0.7)**2)\",\n          \"reasoning\": \"gaussian_mixture, rational bump, localized\"\n        }\n      ],\n      \"pair_reasoning\": \"Two rational bumps, offering a different localized shape for the forcing compared to Gaussians or tanh.\"\n    }\n  ]\n}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 3,
-  "validation_errors": []
-}

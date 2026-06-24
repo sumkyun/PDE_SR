@@ -1,8 +1,0 @@
-{
-  "problem": "HSTRICTV3D_GCOMPSMIX_0084",
-  "iteration": 34,
-  "raw_content": "```json\n{\"ode_pairs\": [{\"f\": [{\"term\": \"np.tanh(20 * (x0 - 0.5))\", \"reasoning\": \"smooth step shape\"}, {\"term\": \"np.exp(-((x0 - 0.5) / 0.1)**2)\", \"reasoning\": \"localized Gaussian shape\"}, {\"term\": \"np.sin(2 * np.pi * x0)\", \"reasoning\": \"global sinusoidal shape\"}], \"pair_reasoning\": \"Mixed shapes to capture diverse effects, including localized and global components.\"}]}\n```",
-  "parse_ok": true,
-  "valid_pair_count": 1,
-  "validation_errors": []
-}
