@@ -567,10 +567,11 @@ def command_evolve(args: argparse.Namespace) -> dict[str, Any]:
         prompt = _llm_prompt(args, history)
         _assert_llm_prompt_safe(prompt)
         (REPORT_DIR / f"{args.problem}_evolve_iter{iteration:02d}_prompt.txt").write_text(prompt, encoding="utf-8")
-        proposal, raw_response = _call_openrouter(args, prompt)
-        _assert_python_template_contract(proposal)
-        write_json(REPORT_DIR / f"{args.problem}_evolve_iter{iteration:02d}_raw_response.json", json.loads(raw_response))
+        proposal: dict[str, Any] | None = None
         try:
+            proposal, raw_response = _call_openrouter(args, prompt)
+            write_json(REPORT_DIR / f"{args.problem}_evolve_iter{iteration:02d}_raw_response.json", json.loads(raw_response))
+            _assert_python_template_contract(proposal)
             fitted = _fit_llm_dictionaries(proposal, args.problem, args.data_root)
             feedback = _attempt_feedback(iteration, proposal, fitted)
             attempts.append(
@@ -586,8 +587,8 @@ def command_evolve(args: argparse.Namespace) -> dict[str, Any]:
         except Exception as exc:  # noqa: BLE001 - invalid LLM iterations should not abort evolution
             feedback = {
                 "iteration": iteration,
-                "templates": proposal.get("templates", []),
-                "status": "fit_error",
+                "templates": proposal.get("templates", []) if isinstance(proposal, dict) else [],
+                "status": "proposal_or_fit_error",
                 "error": str(exc),
                 "direct_pde_residual_max_abs": None,
                 "acceptance": {"pass": False},
@@ -596,7 +597,7 @@ def command_evolve(args: argparse.Namespace) -> dict[str, Any]:
                 {
                     "iteration": iteration,
                     "llm_proposal": proposal,
-                    "status": "fit_error",
+                    "status": "proposal_or_fit_error",
                     "error": str(exc),
                     "feedback": feedback,
                 }
