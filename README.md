@@ -27,3 +27,4 @@ Self-contained does **not** mean copying large, canonical, or shared datasets in
 ```bash
 uv run --with-requirements requirements.txt --with pytest python -m pytest -q
 ```
+# PDE_SR
