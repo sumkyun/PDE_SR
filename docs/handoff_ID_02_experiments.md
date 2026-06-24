@@ -66,15 +66,15 @@ u_tt = 0.02*u_xx - 0.03*u + 0.04*f(x)
 
 ```bash
 cd /home/sum/Document/PDESR
-/home/sum/miniconda3/bin/conda run -n pdesr python experiments/2/2-1_fourier_baseline/run.py --problem ID_02
-/home/sum/miniconda3/bin/conda run -n pdesr python experiments/2/2-2_weakform/run.py --problem ID_02
-/home/sum/miniconda3/bin/conda run -n pdesr python experiments/2/2-3_spectral/run.py --problem ID_02
-/home/sum/miniconda3/bin/conda run -n pdesr python experiments/2/2-4_smoothing/run.py --problem ID_02
+/home/sum/miniconda3/bin/conda run -n pdesr python experiments/05_legacy/id_02_method_comparison/2-1_fourier_baseline/run.py --problem ID_02
+/home/sum/miniconda3/bin/conda run -n pdesr python experiments/05_legacy/id_02_method_comparison/2-2_weakform/run.py --problem ID_02
+/home/sum/miniconda3/bin/conda run -n pdesr python experiments/05_legacy/id_02_method_comparison/2-3_spectral/run.py --problem ID_02
+/home/sum/miniconda3/bin/conda run -n pdesr python experiments/05_legacy/id_02_method_comparison/2-4_smoothing/run.py --problem ID_02
 ```
 
 공통 유틸:
 
-- `experiments/2/experiment_utils.py`
+- `experiments/05_legacy/id_02_method_comparison/experiment_utils.py`
 
 여기서 문제명 인자, JSON 메타데이터, PDE 계수, GT Fourier coefficient, forcing 복원, heat-only OOD NMSE skip을 공통 처리한다.
 
@@ -105,10 +105,10 @@ cd /home/sum/Document/PDESR
 - `main.py`
 - `evolution.py`
 - `pde_solver.py`
-- `experiments/2/experiment_utils.py`
-- `experiments/2/2-1_fourier_baseline/run.py`
-- `experiments/2/2-2_weakform/run.py`
-- `experiments/2/2-3_spectral/run.py`
-- `experiments/2/2-4_smoothing/run.py`
-- `experiments/2/2-5_highprecision/run.py`
-- `experiments/2/2-6_fourier_llm/run.py`
+- `experiments/05_legacy/id_02_method_comparison/experiment_utils.py`
+- `experiments/05_legacy/id_02_method_comparison/2-1_fourier_baseline/run.py`
+- `experiments/05_legacy/id_02_method_comparison/2-2_weakform/run.py`
+- `experiments/05_legacy/id_02_method_comparison/2-3_spectral/run.py`
+- `experiments/05_legacy/id_02_method_comparison/2-4_smoothing/run.py`
+- `experiments/05_legacy/id_02_method_comparison/2-5_highprecision/run.py`
+- `experiments/05_legacy/id_02_method_comparison/2-6_fourier_llm/run.py`

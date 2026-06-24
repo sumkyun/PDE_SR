@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from pathlib import Path
 import sys
+from typing import Callable
 
 import numpy as np
 
@@ -160,6 +161,15 @@ def apply_robin_heat(
     ) / (lambda_right + 3.0 * s_right / (2.0 * dx))
 
 
+BoundaryValue = float | Callable[[float], float]
+
+
+def _boundary_value(value: BoundaryValue, t: float) -> float:
+    """Evaluate a scalar or time-dependent Robin boundary target."""
+
+    return float(value(float(t)) if callable(value) else value)
+
+
 def _heat_solver_terms(
     u: np.ndarray,
     *,
@@ -233,8 +243,8 @@ def solve_heat(
     s_right: float,
     lambda_left: float,
     lambda_right: float,
-    g_left: float,
-    g_right: float,
+    g_left: BoundaryValue,
+    g_right: BoundaryValue,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Explicit finite-difference heat solve; returns ``(times, U[t, x])``.
 
@@ -277,8 +287,8 @@ def solve_heat_trace(
     s_right: float,
     lambda_left: float,
     lambda_right: float,
-    g_left: float,
-    g_right: float,
+    g_left: BoundaryValue,
+    g_right: BoundaryValue,
 ) -> HeatSolveTrace:
     """Explicit heat solve with per-snapshot derivatives captured in-loop."""
 
@@ -309,8 +319,8 @@ def solve_heat_trace(
         s_right=s_right,
         lambda_left=lambda_left,
         lambda_right=lambda_right,
-        g_left=g_left,
-        g_right=g_right,
+        g_left=_boundary_value(g_left, 0.0),
+        g_right=_boundary_value(g_right, 0.0),
     )
     out[0] = u
     u_t_out[0], u_xx_out[0] = _heat_solver_terms(
@@ -330,7 +340,8 @@ def solve_heat_trace(
     )
 
     for snap in range(1, n_snapshots):
-        for _ in range(nsub):
+        for sub in range(nsub):
+            t_next = ((snap - 1) * nsub + sub + 1) * dt
             u_new = u.copy()
             uxx = (u[2:] - 2.0 * u[1:-1] + u[:-2]) / dx2
             u_new[1:-1] = u[1:-1] + dt * (
@@ -343,8 +354,8 @@ def solve_heat_trace(
                 s_right=s_right,
                 lambda_left=lambda_left,
                 lambda_right=lambda_right,
-                g_left=g_left,
-                g_right=g_right,
+                g_left=_boundary_value(g_left, t_next),
+                g_right=_boundary_value(g_right, t_next),
             )
             u = u_new
         out[snap] = u

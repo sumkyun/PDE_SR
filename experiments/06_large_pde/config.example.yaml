@@ -1,0 +1,6 @@
+problem: ID_01
+data_root: datas/data_1
+adapter:
+  train_points: 99
+baseline:
+  max_k: 8

@@ -1,0 +1,87 @@
+{
+  "run_dir": "/home/sum/Document/PDESR/experiments/03_strict_v3_diverse_3000_template_benchmark/006_heat_llm_top_effect_50/top10_50iter_key_env",
+  "rows": 10,
+  "status_counts": {
+    "symbol_or_parameter_miss": 6,
+    "symbols_present_params_miss": 4
+  },
+  "all_symbol_classes_present": 4,
+  "all_parameters_matched": 0,
+  "clean_exactish_match": 0,
+  "atom_parameter_recall_eq_1": 0,
+  "atom_parameter_recall_ge_0_5": 1,
+  "symbol_class_recall_eq_1": 4,
+  "symbol_class_recall_ge_0_5": 5,
+  "by_family": {
+    "boundary_layer": {
+      "symbol_or_parameter_miss": 1
+    },
+    "gaussian_mixture": {
+      "symbol_or_parameter_miss": 1
+    },
+    "localized_wave_packet": {
+      "symbol_or_parameter_miss": 1
+    },
+    "multiscale_hybrid": {
+      "symbols_present_params_miss": 1,
+      "symbol_or_parameter_miss": 1
+    },
+    "nested_trig_modulation": {
+      "symbol_or_parameter_miss": 1
+    },
+    "poly_centered": {
+      "symbols_present_params_miss": 1
+    },
+    "product_poly_fourier": {
+      "symbol_or_parameter_miss": 1
+    },
+    "rational_mixture": {
+      "symbols_present_params_miss": 1
+    },
+    "smooth_step_combo": {
+      "symbols_present_params_miss": 1
+    }
+  },
+  "by_atom_class": {
+    "boundary": {
+      "true": 1,
+      "matched": 0,
+      "recall": 0.0
+    },
+    "gaussian": {
+      "true": 2,
+      "matched": 0,
+      "recall": 0.0
+    },
+    "nested_trig": {
+      "true": 1,
+      "matched": 0,
+      "recall": 0.0
+    },
+    "polynomial": {
+      "true": 7,
+      "matched": 0,
+      "recall": 0.0
+    },
+    "rational": {
+      "true": 6,
+      "matched": 0,
+      "recall": 0.0
+    },
+    "sqrt": {
+      "true": 1,
+      "matched": 0,
+      "recall": 0.0
+    },
+    "step": {
+      "true": 2,
+      "matched": 1,
+      "recall": 0.5
+    },
+    "trig": {
+      "true": 9,
+      "matched": 1,
+      "recall": 0.1111111111111111
+    }
+  }
+}

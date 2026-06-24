@@ -1,134 +1,263 @@
 # LLM의 입력과 출력
 
-LLM은 **forcing $f(x)$ 의 항만** 제안한다. 경계상수 $g$ 는 **상수**라서 LLM이 제안하지
-않는다 — 시스템이 자동으로 하나의 값으로 맞춘다. 계수도 LLM이 만들지 않는다(시스템이 각
-항에 학습 계수를 붙여 최적화). 항 안의 공간변수는 `x0`(∈[0,1]).
+LLM은 **forcing $f(x)$ 후보 함수의 RHS expression** 을 제안한다. 경계상수 $g$ 는 LLM이
+제안하지 않고 시스템이 자동으로 하나의 상수로 맞춘다. LLM은 실제 계수값을 정하지 않는다.
+대신 `params[k]` 를 **학습 가능한 placeholder** 로 사용하고, optimizer가 그 값을 데이터에 맞춘다.
 
-> ※ 이 문서는 의도하는 입출력 설계를 적는다. 코드 정합은 다음 단계.
+PDE 문맥은 LLM에게 알려준다. 예를 들어 heat 문제에서는
+`u_t = alpha*u_xx + beta*u + gamma*f(x0)` 형태, Robin 경계조건
+`s*u_x + lambda*u = g`, 관측 시간구간, OOD rollout 구간, 그리고 초기조건이 제공 trajectory의
+`t=0` 상태로 고정된다는 점을 설명한다. 단, LLM이 맞추는 대상은 `f(x0)` 자체이며
+`gamma*f(x0)`가 아니다. `gamma`는 evaluator/solver가 자동으로 곱한다.
 
 ---
 
-## 허용 개수 (제약)
+## 허용 개수와 런타임 설정
 
 | 항목 | 값 |
 |---|---|
-| 한 번 호출에 받는 후보 수 | **3** |
-| **f 의 항 개수** | **최대 5개** (초과 시 후보 폐기) |
-| **g** | LLM이 제안 안 함 — **상수**(시스템이 자동으로 한 값 적합) |
-| 항당 자동 계수 | 각 항 앞에 1개 |
-| 상수항 자동추가 | **없음** (필요하면 `"1"` 을 직접 제안) |
+| 한 번 호출에 받는 후보 수 | 런타임 `candidate_count` / `num_equations` 값 |
+| f 후보 형식 | RHS expression 문자열 |
+| g | LLM이 제안 안 함 — 시스템이 자동으로 상수 적합 |
+| 계수 | `params[k]` placeholder로 표시, 실제 값은 optimizer가 학습 |
+| 후보당 params 수 | 런타임 `max_params` 이하 |
+
+`candidate_count` 같은 값은 프롬프트에 하드코딩하지 않는다. 사용자가 config/CLI에서 값을 바꾸면
+프롬프트와 structured schema가 같은 값으로 자동 갱신되어야 한다.
 
 ---
 
-## 입력 프롬프트 (전문, 생략 없음)
+## 입력 프롬프트 핵심 계약
 
-매 반복에서 LLM에 보내는 프롬프트는 다음과 같다. **직전 결과**(f의 항·계수, g의 값, 그리고
-각 MSE)를 반드시 포함한다 — 1회차에는 `[Previous Attempt]` 블록만 빠진다.
+프롬프트는 다음 원칙을 반드시 지킨다.
 
 ```text
-You are discovering the UNKNOWN forcing term of a KNOWN PDE.
-
-# System
-Known 1D heat equation (spatial x0 in [0, 1]):
-    u_t = 0.01*u_xx + 0.03*u + 0.02*f(x0)
-Known Robin boundary at both ends:  1.0*u_x + 1.0*u = g
-
-Find the forcing f(x0). The boundary constant g is fit automatically (a single
-number) — you do NOT propose g.
-
-[Previous Attempt (Optimized Coefficients + MSE)]
-f = 0.5500*np.sin(np.pi*x0) + 1.2600*np.cos(np.pi*x0)   (MSE: 1.200000e-01)
-g = 1.3900                                              (MSE: 2.300000e-03)
-
-# Rules
-- Propose terms for f ONLY (g is a constant, found automatically).
-- Terms WITHOUT coefficients; the system attaches a trainable coefficient to each term.
-  Correct: "np.sin(np.pi*x0)", "1".  Wrong: "params[0]*x0", "C*x0", "0.5*x0".
-- At most 5 terms. The spatial variable is x0 (in [0, 1]). Use `import numpy as np`
-  and numeric constants only (e.g. np.pi); no undefined symbols.
-- No constant is added automatically — include "1" only if you want a constant.
-- Give a one-line reasoning per term, and differ from the previous attempt.
-
-# Example
-f: ["np.sin(np.pi*x0)", "np.cos(np.pi*x0)"]
+- Each candidate is one whole-function hypothesis for f(x0).
+- Return RHS expression only: no def, no import, no return, no assignment.
+- Use params[k] as trainable placeholders. The optimizer learns their numeric values.
+- Use consecutive params indices starting at params[0].
+- Use only x0 for f. Variables x1 and above do not exist for f.
+- Find f(x0) itself, not gamma*f(x0); the known gamma coefficient is applied by the evaluator/solver.
+- g is a single fitted Robin boundary scalar, not a sampler target.
+- Use params[k] only as outer trainable coefficients. Frequency, center, width,
+  phase, exponent, and denominator constants must be numeric literals or `np.pi`.
+- Allowed primitives are intentionally explicit: `x0`, numeric constants,
+  `np.pi`, `np.sin`, `np.cos`, `np.exp`, `np.tanh`, `np.sqrt`, `np.abs`, and
+  operators `+ - * / **`.
+- Best Attempt So Far, Previous Attempt, scalar scores, and hypothesis feedback are observable evidence.
+- Use Best Attempt So Far as the performance anchor and Previous Attempt as most recent structural evidence.
+- Change mathematical structure when evidence shows weakness; do not only retune numbers.
 ```
 
-직전 결과 블록의 의미:
-- `f = ...` : 직전 세대 베스트 forcing — **항과 최적화된 계수**까지.
-- `g = ...` : 직전 세대 베스트 **경계상수 값**.
-- `(MSE: ...)` : 각각의 학습 MSE (f는 forcing 타깃, g는 경계 타깃에 대한 값).
+반복 2회차 이후처럼 기록이 있을 때 프롬프트에는 둘 다 들어간다.
+
+```text
+[Best Attempt So Far (Optimized Params + MSE)]
+f = ...
+g = ...
+
+[Previous Attempt (Optimized Params + MSE)]
+f = ...
+g = ...
+
+[How to use these results]
+- Treat the Best Attempt So Far as the performance anchor to improve upon.
+- Treat the Previous Attempt as immediate evidence about the most recent structural change.
+- If the Previous Attempt is worse than the Best Attempt So Far, do not treat it as successful; identify the structural change that regressed.
+- The reported g line is the fitted scalar Robin boundary constant, not a sampler target; use it only as boundary-fit diagnostic evidence while proposing f.
+```
+
+`Best Attempt So Far`는 지금까지의 전역 최고 결과이고, `Previous Attempt`는 직전 generation에서 실제로
+시도된 결과다. 둘 다 optimizer가 맞춘 params와 MSE만 보여주며 정답 formula나 benchmark metadata는
+넣지 않는다.
+
+반드시 제거해야 하는 옛 표현:
+
+```text
+WITHOUT coefficients
+system attaches coefficients
+params[0]*x0 is incorrect
+term_list
+basis terms only
+exactly 3 candidates   # 고정 숫자 하드코딩 금지
+```
+
+hidden metadata 누설도 금지한다.
+
+```text
+problem id
+true formula
+candidate family
+grammar bucket
+shape bucket
+broad family-prior words such as Gaussian/RBF/wave-packet
+```
 
 ---
 
-## 출력 (구조화 JSON)
+## Correct / Incorrect 예시
 
-LLM은 **f 의 항만** 채운다. 후보 **3개**가 들어오고, 각 후보는 f의 항 목록(+이유)과
-설계 이유로 이루어진다(g 는 출력에 없다 — 시스템이 상수로 적합).
+Correct RHS expression:
+
+```python
+params[0]*(x0) + params[1]*(np.tanh(20*(x0-0.5)))
+```
+
+Correct internal constants:
+
+```python
+params[0]*(np.sin(2*np.pi*x0))
+params[0]*(np.tanh(20*(x0-0.5)))
+params[0]*(x0*(1-x0)*np.sin(2*np.pi*x0))
+```
+
+여기서 `20`, `0.5`, `2`, `np.pi` 는 구조를 정하는 내부 상수다. 바깥쪽 학습 계수는
+`params[k]` 로 둔다.
+
+곱 구조가 필요해 보이면 관련 component들을 따로 더하는 것보다 하나의 product component로 내는 것이
+더 적절할 수 있다. 단, 이 판단은 Best/Previous attempt와 점수 같은 관측 evidence에서 나와야 한다.
+
+```python
+params[0]*(x0*(1-x0)*np.sin(2*np.pi*x0))
+```
+
+Incorrect:
+
+```python
+x0 + np.tanh(20*(x0-0.5))
+```
+
+이 식은 trainable `params[k]` placeholder 없이 component를 더했기 때문에 잘못된 출력이다.
+
+Incorrect:
+
+```python
+-22.3*np.tanh(20*(x0-0.5)) + 9.9*x0
+```
+
+이 식은 LLM이 fitted coefficient 숫자를 직접 정했기 때문에 잘못된 출력이다. 실제 계수값은 optimizer가
+학습해야 한다.
+
+Incorrect:
+
+```python
+params[0]*np.sin(params[1]*np.pi*x0)
+```
+
+이 식은 `params[1]`을 내부 frequency로 사용했기 때문에 잘못된 출력이다. `params[k]`는 바깥쪽
+계수 placeholder로만 써야 한다.
+
+Incorrect:
+
+```python
+params[0]*np.exp(-((x0-params[1])/params[2])**2)
+```
+
+이 식은 내부 shape의 center/width를 `params`로 학습시키므로 잘못된 출력이다. `np.exp` 같은 허용
+primitive를 쓰더라도 center/width는 LLM이 제안한 숫자 상수여야 한다.
+
+Incorrect:
+
+```python
+params[0]*(np.exp(-((x0-0.5)/0.1)**2) + x0**2)
+```
+
+이 식은 서로 다른 additive basis 두 개를 하나의 `params[0]` 계수 아래 숨겼기 때문에 잘못된 출력이다.
+다음처럼 분리해야 한다.
+
+```python
+params[0]*(np.exp(-((x0-0.5)/0.1)**2)) + params[1]*(x0**2)
+```
+
+Incorrect:
+
+```python
+params[0]*env*(params[1]*np.sin(8*np.pi*x0) + params[2]*np.cos(8*np.pi*x0))
+```
+
+이 식은 곱으로 묶인 basis 내부에 다시 `params`를 넣었기 때문에 잘못된 출력이다. 같은 보조 factor를
+공유하더라도 sin/cos factor는 각각 바깥 계수를 따로 갖는 additive component로 분리해야 한다.
+
+Correct:
+
+```python
+params[0]*(env*np.sin(8*np.pi*x0)) + params[1]*(env*np.cos(8*np.pi*x0))
+```
+
+후보 다양성 규칙도 프롬프트에 들어간다. 후보 수가 3개 이상이면 적어도 하나는 세 개의 간단한 허용
+factor를 곱한 product 형태를 포함한다. 단, 특정 benchmark family 이름이나 정답과 닮은 skeleton을
+직접 지정하지 않는다. 예:
+
+```python
+params[0]*(x0*(1-x0)*np.sin(2*np.pi*x0))
+```
+
+---
+
+## 출력 JSON
+
+LLM은 후보마다 `f.expression` 하나를 낸다. `f.expression`은 RHS expression이다.
 
 ```json
 {
-  "candidates": [
+  "ode_pairs": [
     {
-      "f": [
-        {"term": "np.sin(np.pi*x0)",   "reasoning": "기본 주파수 성분"},
-        {"term": "np.cos(np.pi*x0)",   "reasoning": "기본 주파수 위상"},
-        {"term": "np.sin(2*np.pi*x0)", "reasoning": "2차 고조파"}
-      ],
-      "reasoning": "저차 Fourier 가설"
-    },
-    {
-      "f": [
-        {"term": "np.cos(np.pi*x0)",   "reasoning": "코사인 지배 가설"},
-        {"term": "np.cos(2*np.pi*x0)", "reasoning": "2차 코사인"}
-      ],
-      "reasoning": "코사인 위주"
-    },
-    {
-      "f": [
-        {"term": "np.sin(np.pi*x0)",   "reasoning": "사인 기본"},
-        {"term": "np.sin(3*np.pi*x0)", "reasoning": "3차 사인"},
-        {"term": "np.cos(3*np.pi*x0)", "reasoning": "3차 코사인"}
-      ],
-      "reasoning": "홀수 고조파 탐색"
+      "f": {
+        "expression": "params[0]*(x0) + params[1]*(np.tanh(20*(x0-0.5)))",
+        "reasoning": "A linear trend plus one smooth transition is a whole-function hypothesis for f(x0)."
+      },
+      "pair_reasoning": "Uses observable previous-attempt evidence to change structure."
     }
   ]
 }
 ```
 
 필드:
-- `candidates[i].f` : forcing $f$ 의 **항 목록**(최대 5개).
-  - `term` (str): 계수 없는 수식 (예: `"np.sin(np.pi*x0)"`).
-  - `reasoning` (str): 그 항을 제안한 이유.
-- `candidates[i].reasoning` (str): 후보 전체 설계 이유.
+
+- `ode_pairs`: 후보 목록. 길이는 런타임 `candidate_count`와 맞아야 한다.
+- `ode_pairs[i].f.expression`: $f(x0)$ 후보의 RHS expression.
+- `ode_pairs[i].f.reasoning`: 해당 함수 가설의 이유.
+- `ode_pairs[i].pair_reasoning`: 후보 전체 설계 이유.
 
 ---
 
-## 항 → params 변환 (시스템이 자동)
+## RHS → 함수 코드 변환
 
-LLM은 계수 없이 항만 준다. 시스템이 각 항 앞에 `params[k]` 를 붙여 함수로 만든다
-(상수항 자동추가 없음 — 항 $m$ 개 → params $m$ 개):
+시스템은 LLM이 낸 RHS expression을 optimizer가 실행할 수 있는 함수로 감싼다.
 
 ```text
-f: ["np.sin(np.pi*x0)", "np.cos(np.pi*x0)"]
-        │  utils.terms_to_function_code
+params[0]*(x0) + params[1]*(np.tanh(20*(x0-0.5)))
+        │  utils.params_rhs_to_function_code
         ▼
 def x0_t(x0, x1, params):
-    return (params[0]*np.sin(np.pi*x0)) + (params[1]*np.cos(np.pi*x0))
-
-g (상수):   ->   def x1_t(x0, x1, params): return (params[0]*(1))
+    import numpy as np
+    return params[0]*(x0) + params[1]*(np.tanh(20*(x0-0.5)))
 ```
 
-그다음 최적화기가 `params`(=계수)를 데이터에 맞춘다. 예: `params[0]=0.55, params[1]=1.26`
-(f), g의 `params[0]=1.39`. 이 **최적화된 값**이 다음 반복 프롬프트의 `[Previous Attempt]`
-블록에 숫자로 들어간다.
+그 다음 optimizer가 `params[0]`, `params[1]` 값을 학습한다. 경계상수 `g`는 별도 LLM 출력 없이
+시스템이 자동으로 상수 함수로 적합한다.
 
 ---
 
-## 그다음 (LLM이 하지 않는 것)
+## 검증 규칙
 
-- **계수**: 시스템이 각 항에 `params[k]` 를 붙이고 최적화기가 맞춘다.
-- **g**: 시스템이 경계 데이터에서 상수 하나로 적합한다(LLM 무관).
-- **채점·선택**: 코드가 한다(→ `evaluation.md`).
+parser는 최소한 다음을 검사한다.
 
-즉 LLM의 역할은 **"어떤 항들로 f(x)를 구성할지"** 제안까지. f의 계수·g·채점·선택은 전부
-수치 코드가 담당한다.
+- RHS expression만 허용한다. `def`, `import`, `return`, assignment는 금지.
+- `x0`만 허용한다. `x1`, `u` 등은 금지.
+- `params` index는 `params[0]`부터 연속이어야 한다.
+- 각 additive function component는 `params[k]`를 포함해야 한다.
+- 각 additive component는 정확히 하나의 바깥쪽 `params[k]` coefficient를 가져야 한다.
+- `params[k]`를 함수 인자, 지수, 분모, 주파수, center, width, phase 자리에 넣으면 거부한다.
+- `np.<allowed_function>`과 `np.pi`만 허용한다.
+- `g`, `k`, `lambda` 같은 symbolic constant는 금지.
+- hidden metadata나 true formula는 프롬프트에 넣지 않는다.
+
+---
+
+## LLM이 하지 않는 것
+
+- 실제 계수값 결정: optimizer가 한다.
+- `g` 제안: 시스템이 자동으로 맞춘다.
+- 채점·선택: 코드가 한다.
+- 전체 함수 wrapper 작성: 시스템이 RHS를 감싸서 만든다.

@@ -23,7 +23,7 @@ import sys
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 
@@ -92,6 +92,32 @@ class RuntimeCase:
 
 
 @dataclass(frozen=True)
+class BoundaryGTerm:
+    """One smooth Fourier term in a time-dependent Robin target."""
+
+    harmonic: int
+    sin: float
+    cos_minus_one: float
+
+
+@dataclass(frozen=True)
+class BoundaryGSpec:
+    """Robin boundary target shared by both sides of a strict benchmark case.
+
+    ``time_fourier`` is anchored so that ``g(0) == initial``.  This preserves
+    the old random scalar ``g`` as the IC-compatible initial boundary value,
+    while producing a genuinely non-constant target over the saved time domain.
+    """
+
+    mode: str
+    initial: float
+    expression: str
+    terms: tuple[BoundaryGTerm, ...] = ()
+    schema_version: int = 1
+    reference: str = "PDESR2 Robin_gt_data uses smooth Fourier g(t); this spec keeps the old shared-boundary gate."
+
+
+@dataclass(frozen=True)
 class SolveTrace:
     """Solution plus solver-captured derivative traces for strict outputs.
 
@@ -130,6 +156,130 @@ STRICT_V3_DIVERSE_CACHE_GENERATOR = "gen_data/generate_strict_v3_diverse_candida
 STRICT_V3_DIVERSE_TEMPLATE_SEMANTICS = "distinct_symbolic_skeletons_with_limited_numeric_resampling"
 
 
+def _format_float_expr(value: float) -> str:
+    return f"{float(value):.17g}"
+
+
+def _boundary_g_expression(initial: float, terms: tuple[BoundaryGTerm, ...]) -> str:
+    expr = _format_float_expr(initial)
+    for term in terms:
+        k = int(term.harmonic)
+        sin_coeff = float(term.sin)
+        cos_coeff = float(term.cos_minus_one)
+        if abs(sin_coeff) > 0.0:
+            expr += f" + ({_format_float_expr(sin_coeff)}) * sin({k} * pi * t)"
+        if abs(cos_coeff) > 0.0:
+            expr += f" + ({_format_float_expr(cos_coeff)}) * (cos({k} * pi * t) - 1)"
+    return expr
+
+
+def make_constant_boundary_g_spec(g: float) -> BoundaryGSpec:
+    return BoundaryGSpec(
+        mode="constant",
+        initial=float(g),
+        expression=_format_float_expr(g),
+        terms=(),
+    )
+
+
+def make_time_fourier_boundary_g_spec(
+    *,
+    initial: float,
+    rng: np.random.Generator,
+    n_modes: int,
+    amp_min: float,
+    amp_max: float,
+) -> BoundaryGSpec:
+    """Create a smooth non-constant ``g(t)`` anchored at ``g(0)``.
+
+    The term shape mirrors the PDESR2 reference's Fourier-in-time Robin source,
+    but uses ``cos(k*pi*t)-1`` so the initial condition can still be generated
+    with the existing scalar Robin target.
+    """
+
+    if n_modes < 1:
+        raise ValueError("boundary_g_time_modes must be at least 1 for time_fourier")
+    amp_lo = float(amp_min)
+    amp_hi = float(amp_max)
+    if not (0.0 <= amp_lo <= amp_hi):
+        raise ValueError("boundary_g_amp_min/max must satisfy 0 <= min <= max")
+    amp = float(rng.uniform(amp_lo, amp_hi))
+    raw_terms: list[BoundaryGTerm] = []
+    for harmonic in range(1, int(n_modes) + 1):
+        scale = amp / harmonic
+        raw_terms.append(
+            BoundaryGTerm(
+                harmonic=harmonic,
+                sin=float(rng.normal(0.0, scale)),
+                cos_minus_one=float(rng.normal(0.0, scale)),
+            )
+        )
+    # Guard against the rare all-near-zero draw so g(t) is measurably non-constant.
+    if max(abs(term.sin) + abs(term.cos_minus_one) for term in raw_terms) < 1.0e-6:
+        first = raw_terms[0]
+        raw_terms[0] = BoundaryGTerm(first.harmonic, sin=max(amp, 1.0e-3), cos_minus_one=first.cos_minus_one)
+    terms = tuple(raw_terms)
+    return BoundaryGSpec(
+        mode="time_fourier",
+        initial=float(initial),
+        expression=_boundary_g_expression(float(initial), terms),
+        terms=terms,
+    )
+
+
+def boundary_g_spec_to_dict(spec: BoundaryGSpec) -> dict[str, Any]:
+    return {
+        "schema_version": spec.schema_version,
+        "mode": spec.mode,
+        "canonical_path": "generation.boundary_g",
+        "legacy_scalar_role": "parameters.g_left/g_right are initial-value compatibility aliases, not authoritative for time-dependent mode",
+        "initial": spec.initial,
+        "expression": spec.expression,
+        "terms": [asdict(term) for term in spec.terms],
+        "left": "same_as_expression",
+        "right": "same_as_expression",
+        "reference": spec.reference,
+    }
+
+
+def make_boundary_g_spec(case: RuntimeCase, args: argparse.Namespace) -> BoundaryGSpec:
+    mode = str(getattr(args, "boundary_g_mode", "constant"))
+    if mode == "constant":
+        return make_constant_boundary_g_spec(case.g)
+    if mode == "time_fourier":
+        g_rng = np.random.default_rng(int(case.attempt_seed) ^ 0xB09D_A71E)
+        return make_time_fourier_boundary_g_spec(
+            initial=case.g,
+            rng=g_rng,
+            n_modes=int(args.boundary_g_time_modes),
+            amp_min=float(args.boundary_g_amp_min),
+            amp_max=float(args.boundary_g_amp_max),
+        )
+    raise ValueError(f"unsupported boundary_g_mode: {mode}")
+
+
+def evaluate_boundary_g(spec: BoundaryGSpec, t: float | np.ndarray) -> float | np.ndarray:
+    values = np.asarray(t, dtype=float)
+    out = np.full_like(values, float(spec.initial), dtype=float)
+    for term in spec.terms:
+        k = int(term.harmonic)
+        out = out + float(term.sin) * np.sin(k * np.pi * values)
+        out = out + float(term.cos_minus_one) * (np.cos(k * np.pi * values) - 1.0)
+    if np.isscalar(t):
+        return float(out)
+    return out
+
+
+def boundary_callable(spec: BoundaryGSpec) -> float | Callable[[float], float]:
+    if spec.mode == "constant":
+        return float(spec.initial)
+    return lambda t: float(evaluate_boundary_g(spec, t))
+
+
+def _boundary_value(value: float | Callable[[float], float], t: float) -> float:
+    return float(value(float(t)) if callable(value) else value)
+
+
 @dataclass
 class NumericalDiagnostics:
     accepted: bool
@@ -148,6 +298,9 @@ class NumericalDiagnostics:
     g_right_id: float
     g_avg_abs_err_id: float
     g_side_gap_id: float
+    f_u_max_abs_corr: float
+    f_u_min_shape_residual: float
+    f_u_worst_profile: str
 
 
 def _nan_diag(reason: str) -> NumericalDiagnostics:
@@ -169,6 +322,9 @@ def _nan_diag(reason: str) -> NumericalDiagnostics:
         g_right_id=nan,
         g_avg_abs_err_id=nan,
         g_side_gap_id=nan,
+        f_u_max_abs_corr=nan,
+        f_u_min_shape_residual=nan,
+        f_u_worst_profile="",
     )
 
 
@@ -186,12 +342,65 @@ def forcing_field_from_trace(trace: SolveTrace, args: argparse.Namespace) -> tup
     return trace.xs[interior], field
 
 
+def _centered_norm(values: np.ndarray) -> tuple[np.ndarray, float]:
+    centered = np.asarray(values, dtype=float) - float(np.mean(values))
+    norm = float(np.linalg.norm(centered))
+    return centered, norm
+
+
+def solution_forcing_shape_diagnostics(
+    *,
+    f_values: np.ndarray,
+    trace: SolveTrace,
+    n_id: int,
+) -> tuple[float, float, str]:
+    """Return scale-invariant anti-copy diagnostics between ``f(x)`` and ``u(t,x)``.
+
+    The PDE solution and forcing have different physical units, so this gate
+    intentionally compares centered spatial *shape*, not raw magnitude.  Several
+    representative solution profiles are checked; the worst absolute correlation
+    and the corresponding projection residual are reported.  A residual near
+    zero means a solution profile is effectively an affine copy of ``f(x)``.
+    """
+
+    f_centered, f_norm = _centered_norm(np.asarray(f_values, dtype=float)[1:-1])
+    if not np.isfinite(f_norm) or f_norm < 1.0e-12:
+        return float("nan"), float("nan"), "forcing_degenerate"
+
+    U = np.asarray(trace.U, dtype=float)
+    n_id = max(1, min(int(n_id), U.shape[0]))
+    profiles = {
+        "id_time_mean": U[:n_id].mean(axis=0),
+        "id_final": U[n_id - 1],
+        "ood_time_mean": U.mean(axis=0),
+        "ood_final": U[-1],
+    }
+    max_abs_corr = -1.0
+    min_residual = float("inf")
+    worst_profile = ""
+    for label, raw_profile in profiles.items():
+        u_centered, u_norm = _centered_norm(np.asarray(raw_profile, dtype=float)[1:-1])
+        if not np.isfinite(u_norm) or u_norm < 1.0e-12:
+            return float("nan"), float("nan"), label
+        corr = float(np.dot(f_centered, u_centered) / (f_norm * u_norm))
+        abs_corr = abs(corr)
+        residual = math.sqrt(max(0.0, 1.0 - min(abs_corr, 1.0) ** 2))
+        if abs_corr > max_abs_corr:
+            max_abs_corr = abs_corr
+            min_residual = residual
+            worst_profile = label
+    if max_abs_corr < 0.0:
+        return float("nan"), float("nan"), "missing_profile"
+    return max_abs_corr, min_residual, worst_profile
+
+
 def assess_numerics(
     *,
     f_values: np.ndarray,
     trace: SolveTrace,
     n_id: int,
     g: float,
+    boundary_g_spec: BoundaryGSpec | None = None,
     args: argparse.Namespace,
 ) -> NumericalDiagnostics:
     xs = trace.xs
@@ -225,11 +434,23 @@ def assess_numerics(
     rec_rel_id = rec_rms_id / f_gt_rms
     rec_rel_ood = rec_rms_ood / f_gt_rms
 
-    g_left = float(np.mean(trace.g_left[:n_id]))
-    g_right = float(np.mean(trace.g_right[:n_id]))
-    g_mean = 0.5 * (g_left + g_right)
-    g_gap = abs(g_left - g_right)
-    g_err = abs(g_mean - g)
+    g_left_series = np.asarray(trace.g_left[:n_id], dtype=float)
+    g_right_series = np.asarray(trace.g_right[:n_id], dtype=float)
+    g_avg_series = 0.5 * (g_left_series + g_right_series)
+    g_left = float(np.mean(g_left_series))
+    g_right = float(np.mean(g_right_series))
+    g_mean = float(np.mean(g_avg_series))
+    g_gap = float(np.mean(np.abs(g_left_series - g_right_series)))
+    if boundary_g_spec is None or boundary_g_spec.mode == "constant":
+        g_err = abs(g_mean - g)
+    else:
+        g_target = np.asarray(evaluate_boundary_g(boundary_g_spec, trace.ts[:n_id]), dtype=float)
+        g_err = float(np.mean(np.abs(g_avg_series - g_target)))
+    f_u_corr, f_u_residual, f_u_worst_profile = solution_forcing_shape_diagnostics(
+        f_values=f_values,
+        trace=trace,
+        n_id=n_id,
+    )
 
     checks = [
         (f_rms >= args.min_f_rms, "forcing_too_small"),
@@ -241,6 +462,9 @@ def assess_numerics(
         (rec_rms_ood <= args.max_recovery_rms_ood, "ood_recovery_rms_too_large"),
         (g_err <= args.max_g_avg_abs_err, "g_average_error_too_large"),
         (g_gap <= args.max_g_side_gap, "g_left_right_gap_too_large"),
+        (np.isfinite(f_u_corr) and np.isfinite(f_u_residual), "nonfinite_f_u_shape_metric"),
+        (f_u_corr <= args.max_f_u_shape_corr, "f_u_shape_corr_too_high"),
+        (f_u_residual >= args.min_f_u_shape_residual, "f_u_shape_residual_too_low"),
     ]
     accepted = True
     reason = "accepted"
@@ -267,6 +491,9 @@ def assess_numerics(
         g_right_id=g_right,
         g_avg_abs_err_id=g_err,
         g_side_gap_id=g_gap,
+        f_u_max_abs_corr=f_u_corr,
+        f_u_min_shape_residual=f_u_residual,
+        f_u_worst_profile=f_u_worst_profile,
     )
 
 
@@ -296,7 +523,7 @@ def _candidate_cache_metadata(*, count: int, seed: int, strict_version: str) -> 
 
 
 def _strict_v3_metadata_from_candidates(
-    candidates: list[Mapping[str, Any]],
+    candidates: Sequence[Mapping[str, Any]],
     *,
     count: int,
     seed: int,
@@ -356,7 +583,10 @@ def _validate_strict_v3_candidate_cache(
             problems.append(f"metadata[{key!r}] expected {expected!r}, found {metadata.get(key)!r}")
 
     try:
-        resamples_per_skeleton = int(metadata.get("resamples_per_skeleton"))
+        raw_resamples = metadata.get("resamples_per_skeleton")
+        if raw_resamples is None:
+            raise TypeError
+        resamples_per_skeleton = int(raw_resamples)
     except (TypeError, ValueError):
         resamples_per_skeleton = 0
     if resamples_per_skeleton <= 0:
@@ -364,6 +594,8 @@ def _validate_strict_v3_candidate_cache(
 
     candidate_budget = metadata.get("candidate_budget")
     try:
+        if candidate_budget is None:
+            raise TypeError
         candidate_budget_int = int(candidate_budget)
     except (TypeError, ValueError):
         candidate_budget_int = -1
@@ -372,7 +604,10 @@ def _validate_strict_v3_candidate_cache(
     disjoint_filter = metadata.get("disjoint_filter")
     if isinstance(disjoint_filter, Mapping):
         try:
-            remaining = int(disjoint_filter.get("remaining_candidate_count"))
+            raw_remaining = disjoint_filter.get("remaining_candidate_count")
+            if raw_remaining is None:
+                raise TypeError
+            remaining = int(raw_remaining)
         except (TypeError, ValueError):
             remaining = -1
         if remaining != raw_count:
@@ -399,7 +634,8 @@ def _validate_strict_v3_candidate_cache(
         else:
             ids.append(str(candidate_id))
 
-        f_obj = item.get("f") if isinstance(item.get("f"), Mapping) else {}
+        raw_f_obj = item.get("f")
+        f_obj: Mapping[str, Any] = raw_f_obj if isinstance(raw_f_obj, Mapping) else {}
         expr = item.get("expr") or item.get("expression") or f_obj.get("python")
         if not expr:
             problems.append(f"candidate {candidate_id or idx} missing f.python/expression")
@@ -417,7 +653,10 @@ def _validate_strict_v3_candidate_cache(
                 if key not in skeleton:
                     problems.append(f"candidate {candidate_id or idx} missing skeleton.{key}")
             try:
-                accepted_attempt = int(skeleton.get("accepted_resample_attempt"))
+                raw_accepted_attempt = skeleton.get("accepted_resample_attempt")
+                if raw_accepted_attempt is None:
+                    raise TypeError
+                accepted_attempt = int(raw_accepted_attempt)
             except (TypeError, ValueError):
                 accepted_attempt = 0
             if accepted_attempt <= 0:
@@ -448,6 +687,8 @@ def _validate_strict_v3_candidate_cache(
         problems.append(f"unique skeleton signatures {unique_skeleton_count} < requested {count}")
     metadata_unique = metadata.get("unique_skeleton_count")
     try:
+        if metadata_unique is None:
+            raise TypeError
         metadata_unique_int = int(metadata_unique)
     except (TypeError, ValueError):
         metadata_unique_int = -1
@@ -523,6 +764,7 @@ def load_or_create_candidates(
 ) -> tuple[list[StrictCandidate], dict[str, Any]]:
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
+        candidates: Sequence[Mapping[str, Any]]
         if str(strict_version).lower() == STRICT_V3_DIVERSE_VERSION:
             candidates = make_diverse_candidates(
                 count=count,
@@ -566,18 +808,24 @@ def load_or_create_candidates(
             )
     with path.open(encoding="utf-8") as fp:
         raw = json.load(fp)
+    raw_candidates: list[Any]
+    metadata: dict[str, Any]
     if isinstance(raw, dict):
-        raw_candidates = raw.get("candidates") or raw.get("accepted") or []
-        metadata = raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {}
+        raw_candidate_payload = raw.get("candidates") or raw.get("accepted") or []
+        if not isinstance(raw_candidate_payload, list):
+            raise ValueError(f"candidate cache payload must be a list at {path}")
+        raw_candidates = raw_candidate_payload
+        raw_metadata = raw.get("metadata")
+        metadata = raw_metadata if isinstance(raw_metadata, dict) else {}
     else:
+        if not isinstance(raw, list):
+            raise ValueError(f"candidate cache payload must be a list at {path}")
         raw_candidates = raw
         metadata = {
             "format": "legacy_list",
             "candidate_budget": len(raw_candidates) if isinstance(raw_candidates, list) else 0,
             "strict_version": "unknown",
         }
-    if not isinstance(raw_candidates, list):
-        raise ValueError(f"candidate cache payload must be a list at {path}")
     _validate_candidate_cache_metadata(
         path,
         metadata=metadata,
@@ -647,8 +895,10 @@ def _safe_case_token(text: str) -> str:
 
 
 def _candidate_diversity(candidate: StrictCandidate) -> dict[str, Any]:
-    diversity = candidate.metadata.get("diversity") if isinstance(candidate.metadata.get("diversity"), dict) else {}
-    skeleton = candidate.metadata.get("skeleton") if isinstance(candidate.metadata.get("skeleton"), dict) else {}
+    raw_diversity = candidate.metadata.get("diversity")
+    diversity: dict[str, Any] = raw_diversity if isinstance(raw_diversity, dict) else {}
+    raw_skeleton = candidate.metadata.get("skeleton")
+    skeleton: dict[str, Any] = raw_skeleton if isinstance(raw_skeleton, dict) else {}
     grammar_bucket = str(
         diversity.get("grammar_bucket")
         or skeleton.get("grammar_bucket")
@@ -805,11 +1055,13 @@ def write_meta(
     policy: StrictGatePolicy,
     accepted_attempt: dict[str, Any],
     diversity_info: Mapping[str, Any] | None,
+    boundary_g_spec: BoundaryGSpec,
     idx: int,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     category = "Wave Equation" if equation == "wave" else "Diffusion / Heat Equation"
     time_lhs = "u_tt" if equation == "wave" else "u_t"
+    initial_g = float(evaluate_boundary_g(boundary_g_spec, 0.0))
     meta = {
         "ode_id": args.pde_id_base + idx,
         "pde_id": args.pde_id_base + idx,
@@ -818,7 +1070,8 @@ def write_meta(
         "category": category,
         "description": (
             "Strict meaningful-forcing benchmark accepted by comparing the forced solution "
-            "against a same-configuration zero-forcing counterfactual."
+            "against a same-configuration zero-forcing counterfactual. Robin boundary "
+            f"target g is {boundary_g_spec.mode}."
         ),
         "equation": {"python": [f"{time_lhs} = {args.alpha} * u_xx + {args.beta} * u + {args.gamma} * f"]},
         "parameters": {
@@ -831,6 +1084,17 @@ def write_meta(
             "lambda_right": args.lambda_right,
             "g_left": case.g,
             "g_right": case.g,
+            "g_left_initial": initial_g,
+            "g_right_initial": initial_g,
+            "g_legacy_scalar_role": (
+                "initial_value_compatibility_alias; use generation.boundary_g or top-level g expressions "
+                "as canonical for time-dependent mode"
+            ),
+            "boundary_g_mode": boundary_g_spec.mode,
+        },
+        "g": {
+            "g_left": {"python": boundary_g_spec.expression},
+            "g_right": {"python": boundary_g_spec.expression},
         },
         "f": {"python": accepted_attempt["scaled_f_expr"]},
         "forcing_term": {"python": accepted_attempt["scaled_f_expr"]},
@@ -857,6 +1121,11 @@ def write_meta(
             "effect_metrics": accepted_attempt["effect_metrics"],
             "numerical_diagnostics": accepted_attempt["numerical_diagnostics"],
             "attempt_seed": case.attempt_seed,
+            "boundary_g": boundary_g_spec_to_dict(boundary_g_spec),
+            "boundary_g_contract": (
+                "generation.boundary_g is the canonical boundary schema. "
+                "parameters.g_left/g_right remain initial-value compatibility aliases."
+            ),
             "ic_seed": case.ic_seed,
             "ic_amp": case.ic_amp,
             "ic_modes": case.ic_modes,
@@ -995,6 +1264,7 @@ def write_solver_trace_sr(
     f_values: np.ndarray,
     n_id: int,
     g: float,
+    boundary_g_spec: BoundaryGSpec | None = None,
 ) -> None:
     """Write strict SR CSVs from solver-captured derivatives and boundary traces."""
 
@@ -1016,6 +1286,8 @@ def write_solver_trace_sr(
     _write_sr_csv(out_dir / f"{problem}_train.csv", id_rows)
     _write_sr_csv(out_dir / f"{problem}_test_id.csv", id_rows)
     _write_sr_csv(out_dir / f"{problem}_test_ood.csv", ood_rows)
+    g_spec = boundary_g_spec or make_constant_boundary_g_spec(g)
+    g_payload = boundary_g_spec_to_dict(g_spec)
     boundary = {
         "problem": problem,
         "note": (
@@ -1025,10 +1297,25 @@ def write_solver_trace_sr(
         ),
         "derivative_source": "solver_trace",
         "time_derivative": trace.time_derivative_name,
-        "g_gt_left": g,
-        "g_gt_right": g,
-        "in_distribution": {**id_diag, "g_gt_left": g, "g_gt_right": g},
-        "out_of_distribution": {**ood_diag, "g_gt_left": g, "g_gt_right": g},
+        "g": g_payload,
+        "g_gt_left": g if g_spec.mode == "constant" else None,
+        "g_gt_right": g if g_spec.mode == "constant" else None,
+        "g_left_expression": g_spec.expression,
+        "g_right_expression": g_spec.expression,
+        "in_distribution": {
+            **id_diag,
+            "g_gt_left": g if g_spec.mode == "constant" else None,
+            "g_gt_right": g if g_spec.mode == "constant" else None,
+            "g_left_expression": g_spec.expression,
+            "g_right_expression": g_spec.expression,
+        },
+        "out_of_distribution": {
+            **ood_diag,
+            "g_gt_left": g if g_spec.mode == "constant" else None,
+            "g_gt_right": g if g_spec.mode == "constant" else None,
+            "g_left_expression": g_spec.expression,
+            "g_right_expression": g_spec.expression,
+        },
     }
     with (out_dir / f"{problem}_boundary.json").open("w", encoding="utf-8") as fp:
         json.dump(json_safe(boundary), fp, ensure_ascii=False, indent=2, allow_nan=False)
@@ -1120,8 +1407,8 @@ def solve_wave_trace(
     s_right: float,
     lambda_left: float,
     lambda_right: float,
-    g_left: float,
-    g_right: float,
+    g_left: float | Callable[[float], float],
+    g_right: float | Callable[[float], float],
 ) -> SolveTrace:
     """Explicit leapfrog wave solve with solver-time ``u_tt``/``u_xx`` traces."""
 
@@ -1151,8 +1438,8 @@ def solve_wave_trace(
         s_right=s_right,
         lambda_left=lambda_left,
         lambda_right=lambda_right,
-        g_left=g_left,
-        g_right=g_right,
+        g_left=_boundary_value(g_left, 0.0),
+        g_right=_boundary_value(g_right, 0.0),
     )
     out[0] = u_curr
     u_tt_out[0], u_xx_out[0] = _wave_solver_terms(
@@ -1184,8 +1471,8 @@ def solve_wave_trace(
         s_right=s_right,
         lambda_left=lambda_left,
         lambda_right=lambda_right,
-        g_left=g_left,
-        g_right=g_right,
+        g_left=_boundary_value(g_left, dt),
+        g_right=_boundary_value(g_right, dt),
     )
     u_prev, u_curr = u_curr, u_next
 
@@ -1202,6 +1489,7 @@ def solve_wave_trace(
             )
             u_next = u_curr.copy()
             u_next[1:-1] = 2.0 * u_curr[1:-1] - u_prev[1:-1] + dt * dt * u_tt[1:-1]
+            t_next = ((snap - 1) * nsub + sub + 1) * dt
             apply_robin(
                 u_next,
                 dx,
@@ -1209,8 +1497,8 @@ def solve_wave_trace(
                 s_right=s_right,
                 lambda_left=lambda_left,
                 lambda_right=lambda_right,
-                g_left=g_left,
-                g_right=g_right,
+                g_left=_boundary_value(g_left, t_next),
+                g_right=_boundary_value(g_right, t_next),
             )
             u_prev, u_curr = u_curr, u_next
         out[snap] = u_curr
@@ -1267,8 +1555,11 @@ def solve_family_trace(
     f_values: np.ndarray,
     args: argparse.Namespace,
     g: float,
-) -> tuple[np.ndarray, np.ndarray]:
-    common = dict(
+    boundary_g_spec: BoundaryGSpec | None = None,
+) -> SolveTrace:
+    g_spec = boundary_g_spec or make_constant_boundary_g_spec(g)
+    g_value = boundary_callable(g_spec)
+    common: dict[str, Any] = dict(
         xs=xs,
         snapshot_dt=snapshot_dt,
         t_end=t_end,
@@ -1282,8 +1573,8 @@ def solve_family_trace(
         s_right=args.s_right,
         lambda_left=args.lambda_left,
         lambda_right=args.lambda_right,
-        g_left=g,
-        g_right=g,
+        g_left=g_value,
+        g_right=g_value,
     )
     if equation == "wave":
         return solve_wave_trace(initial_velocity=0.0, **common)
@@ -1301,6 +1592,7 @@ def solve_family(
     f_values: np.ndarray,
     args: argparse.Namespace,
     g: float,
+    boundary_g_spec: BoundaryGSpec | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compatibility wrapper returning only ``(ts, U)`` from solver traces."""
 
@@ -1314,6 +1606,7 @@ def solve_family(
         f_values=f_values,
         args=args,
         g=g,
+        boundary_g_spec=boundary_g_spec,
     )
     return trace.ts, trace.U
 
@@ -1327,6 +1620,7 @@ def attempt_case(
     policy: StrictGatePolicy,
     args: argparse.Namespace,
 ) -> tuple[dict[str, Any] | None, list[dict[str, Any]], SolveTrace | None]:
+    boundary_g_spec = make_boundary_g_spec(case, args)
     base_f_values = restricted_eval_forcing(case.candidate.original_f_expr, xs)
     if not np.all(np.isfinite(base_f_values)):
         return None, [
@@ -1337,12 +1631,13 @@ def attempt_case(
             }
         ], None
 
+    initial_g = float(evaluate_boundary_g(boundary_g_spec, 0.0))
     u0 = random_ic_robin(
         xs,
         lambda_left=args.lambda_left,
         lambda_right=args.lambda_right,
-        g_left=case.g,
-        g_right=case.g,
+        g_left=initial_g,
+        g_right=initial_g,
         n_modes=case.ic_modes,
         amp=case.ic_amp,
         seed=case.ic_seed,
@@ -1360,6 +1655,7 @@ def attempt_case(
         f_values=zero_values,
         args=args,
         g=case.g,
+        boundary_g_spec=boundary_g_spec,
     )
     U_zero_ood = zero_trace.U
     n_id = int(round(args.t_id_end / args.snapshot_dt)) + 1
@@ -1377,6 +1673,7 @@ def attempt_case(
                 f_values=f_values,
                 args=args,
                 g=case.g,
+                boundary_g_spec=boundary_g_spec,
             )
         except Exception as exc:  # numerical guard / solver failure is an attempt-level rejection
             return {
@@ -1397,6 +1694,7 @@ def attempt_case(
             trace=trace,
             n_id=n_id,
             g=case.g,
+            boundary_g_spec=boundary_g_spec,
             args=args,
         )
         diag_dict = asdict(diag)
@@ -1462,6 +1760,9 @@ def write_manifest_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         "recovery_rel_ood",
         "g_avg_abs_err_id",
         "g_side_gap_id",
+        "f_u_max_abs_corr",
+        "f_u_min_shape_residual",
+        "f_u_worst_profile",
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as fp:
@@ -1469,7 +1770,8 @@ def write_manifest_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writeheader()
         for row in rows:
             flat = dict(row)
-            diversity = row.get("diversity") if isinstance(row.get("diversity"), dict) else {}
+            raw_diversity = row.get("diversity")
+            diversity: dict[str, Any] = raw_diversity if isinstance(raw_diversity, dict) else {}
             flat.update(
                 {
                     "diversity_case_bucket": diversity.get("case_bucket", ""),
@@ -1513,6 +1815,8 @@ def build_summary(
             "effect_rel_late_ood",
             "effect_final_rel_ood",
             "f_scale",
+            "f_u_max_abs_corr",
+            "f_u_min_shape_residual",
         )
     }
     reject_counts = Counter(str(row.get("reason", "unknown")) for row in rejected)
@@ -1539,6 +1843,10 @@ def build_summary(
                 "effect_rel_ood": row["effect_rel_ood"],
                 "effect_rel_late_ood": row["effect_rel_late_ood"],
                 "effect_final_rel_ood": row.get("effect_final_rel_ood"),
+                "f_u_max_abs_corr": row.get("f_u_max_abs_corr"),
+                "f_u_min_shape_residual": row.get("f_u_min_shape_residual"),
+                "f_u_worst_profile": row.get("f_u_worst_profile"),
+                "boundary_g_mode": row.get("boundary_g_mode"),
             }
             for row in accepted
         ],
@@ -1548,7 +1856,13 @@ def build_summary(
             all(float(row[key]) >= float(threshold) for key, threshold, _ in gate_items)
             for row in accepted
         ),
+        "f_u_shape_gate_verified": all(
+            float(row.get("f_u_max_abs_corr", float("inf"))) <= float(args.max_f_u_shape_corr)
+            and float(row.get("f_u_min_shape_residual", float("-inf"))) >= float(args.min_f_u_shape_residual)
+            for row in accepted
+        ),
         "derivative_source": "solver_trace",
+        "boundary_g_mode": args.boundary_g_mode,
         "no_overwrite_root": str(Path(args.data_root)),
         "config": vars(args),
         "rejection_reasons": dict(sorted(reject_counts.items())),
@@ -1597,6 +1911,15 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--lambda-left", type=float, default=1.0)
     ap.add_argument("--lambda-right", type=float, default=1.0)
     ap.add_argument("--pde-id-base", type=int, default=None)
+    ap.add_argument(
+        "--boundary-g-mode",
+        choices=["constant", "time_fourier"],
+        default="constant",
+        help="Robin boundary target mode; time_fourier creates a shared non-constant g(t) anchored at the old scalar g.",
+    )
+    ap.add_argument("--boundary-g-time-modes", type=int, default=4)
+    ap.add_argument("--boundary-g-amp-min", type=float, default=0.15)
+    ap.add_argument("--boundary-g-amp-max", type=float, default=0.45)
 
     ap.add_argument("--f-scale-schedule", default="1,2,4,8")
     ap.add_argument("--min-effect-rel-id", type=float, default=0.30)
@@ -1613,6 +1936,24 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--max-recovery-rms-ood", type=float, default=0.75)
     ap.add_argument("--max-g-avg-abs-err", type=float, default=0.25)
     ap.add_argument("--max-g-side-gap", type=float, default=0.55)
+    ap.add_argument(
+        "--max-f-u-shape-corr",
+        type=float,
+        default=0.985,
+        help=(
+            "Reject cases where any representative solution profile is too close "
+            "to an affine copy of f(x) by centered absolute correlation."
+        ),
+    )
+    ap.add_argument(
+        "--min-f-u-shape-residual",
+        type=float,
+        default=0.15,
+        help=(
+            "Reject cases where the best scale-invariant residual between f(x) "
+            "and representative u profiles is too small."
+        ),
+    )
     ap.add_argument("--diversity-profile", choices=["none", STRICT_V3_DIVERSE_VERSION], default="none")
     ap.add_argument("--shape-similarity-threshold", type=float, default=0.985)
     ap.add_argument("--diversity-quota-multiplier", type=float, default=2.5)
@@ -1651,6 +1992,10 @@ def parse_args() -> argparse.Namespace:
         and args.equation == "heat"
     ):
         args.min_effect_final_rel_ood = 0.30
+    if not (0.0 <= float(args.max_f_u_shape_corr) <= 1.0):
+        raise ValueError("--max-f-u-shape-corr must be in [0, 1]")
+    if not (0.0 <= float(args.min_f_u_shape_residual) <= 1.0):
+        raise ValueError("--min-f-u-shape-residual must be in [0, 1]")
     if str(args.strict_version).lower() == STRICT_V3_DIVERSE_VERSION:
         if args.diversity_profile == "none":
             args.diversity_profile = STRICT_V3_DIVERSE_VERSION
@@ -1715,6 +2060,7 @@ def main() -> None:
             rng=case_rng,
             equation=args.equation,
         )
+        boundary_g_spec = make_boundary_g_spec(case, args)
         accepted_attempt, attempts, solution = attempt_case(
             equation=args.equation,
             case=case,
@@ -1736,6 +2082,8 @@ def main() -> None:
             "ic_amp": case.ic_amp,
             "ic_modes": case.ic_modes,
             "g": case.g,
+            "boundary_g_mode": boundary_g_spec.mode,
+            "boundary_g": boundary_g_spec_to_dict(boundary_g_spec),
             "attempted_scales": attempts,
         }
         if accepted_attempt is None or solution is None:
@@ -1799,6 +2147,7 @@ def main() -> None:
             policy=policy,
             accepted_attempt=accepted_attempt,
             diversity_info=diversity_info,
+            boundary_g_spec=boundary_g_spec,
             idx=len(accepted_records) + args.start_index,
         )
         write_grid_csv(data_root / "2D" / f"{name}.csv", trace.ts[:n_id], trace.xs, trace.U[:n_id])
@@ -1816,6 +2165,7 @@ def main() -> None:
                 f_values=accepted_f_values,
                 n_id=n_id,
                 g=case.g,
+                boundary_g_spec=boundary_g_spec,
             )
 
         metrics = accepted_attempt["effect_metrics"]
@@ -1839,7 +2189,8 @@ def main() -> None:
             f"[accept] {name} family={candidate.family} scale={accepted_attempt['f_scale']:.4g} "
             f"effect_id={metrics['effect_rel_id']:.3f} effect_ood={metrics['effect_rel_ood']:.3f} "
             f"late_ood={metrics['effect_rel_late_ood']:.3f} "
-            f"final_ood={metrics.get('effect_final_rel_ood', float('nan')):.3f}"
+            f"final_ood={metrics.get('effect_final_rel_ood', float('nan')):.3f} "
+            f"f_u_corr={diag['f_u_max_abs_corr']:.3f}"
         )
 
     data_root.mkdir(parents=True, exist_ok=True)

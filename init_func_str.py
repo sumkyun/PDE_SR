@@ -1,52 +1,16 @@
+"""Compatibility wrapper for :mod:`pdesr.init_func_str`.
+
+The implementation lives in ``src/pdesr/init_func_str.py``.  This file preserves
+legacy imports such as ``import init_func_str`` while the repository transitions to a
+src-layout package.
 """
-Initial function strings for LLM ODE evolution.
+from __future__ import annotations
 
-This module provides initial function string templates for different dimensions.
-It generates **Fully Coupled Linear Systems** as initial guesses, ensuring that
-the starting point is already treated as a system pair (or tuple).
-Uses terms_to_function_code from utils.py for consistency with term-based architecture.
-"""
+import sys
+from pathlib import Path
 
-from typing import List
+_SRC = Path(__file__).resolve().parent / "src"
+if str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
 
-from utils import terms_to_function_code
-
-
-def generate_init_func_str(dim: int, max_params: int = 8) -> List[str]:
-    """Generate initial function strings for given dimension.
-    
-    Uses terms_to_function_code to generate code consistent with term-based architecture.
-    Initial terms use params-included format: params[0]*x0, params[1]*x1, ...
-    
-    Args:
-        dim: Dimension (1, 2, 3, or 4)
-        max_params: Maximum number of parameters
-        
-    Returns:
-        List of function strings, one per x{i}_t function
-        
-    Example:
-        For dim=2, max_params=4:
-        [
-            "def x0_t(x0, x1, params):\\n    import numpy as np\\n    return (params[0]*x0) + (params[1]*x1) + params[2] * 1",
-            "def x1_t(x0, x1, params):\\n    import numpy as np\\n    return (params[0]*x0) + (params[1]*x1) + params[2] * 1"
-        ]
-    """
-    # Generate params-included linear terms: params[0]*x0, params[1]*x1, ...
-    terms = [f"params[{i}]*x{i}" for i in range(dim)]
-    
-    func_list = []
-    for i in range(dim):
-        func_name = f"x{i}_t"
-        code, _ = terms_to_function_code(terms, func_name, dim, max_params)
-        func_list.append(code)
-    
-    return func_list
-
-
-# Backward compatibility: pre-generate for common dimensions
-init_func_str_1D = generate_init_func_str(1, max_params=8)
-init_func_str_2D = generate_init_func_str(2, max_params=8)
-init_func_str_3D = generate_init_func_str(3, max_params=8)
-init_func_str_4D = generate_init_func_str(4, max_params=8)
-
+from pdesr.init_func_str import *  # noqa: F401,F403

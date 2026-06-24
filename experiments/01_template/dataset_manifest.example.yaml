@@ -1,0 +1,16 @@
+# Copy to dataset_manifest.yaml and fill concrete references.
+# Do not copy large/shared/canonical data into the experiment folder.
+
+datasets:
+  - name: <dataset_name>
+    role: <input|benchmark|baseline|evaluation>
+    location: <data/... or external path/URI>
+    version: <version or generation date>
+    checksum: <sha256 or other checksum if available>
+    generated_by: <command or script path>
+    notes: <what this data contains and why this experiment uses it>
+
+local_samples:
+  # Optional tiny examples can be tracked when useful for smoke tests.
+  - path: <relative path or none>
+    purpose: <smoke test / documentation>

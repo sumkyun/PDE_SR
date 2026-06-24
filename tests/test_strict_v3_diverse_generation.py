@@ -12,12 +12,15 @@ from pathlib import Path
 import numpy as np
 
 from gen_data.generate_strict_benchmarks import (
+    SolveTrace,
     StrictCandidate,
     _strict_v3_metadata_from_candidates,
     assess_diversity_acceptance,
+    assess_numerics,
     init_diversity_state,
     load_or_create_candidates,
     semantic_case_name,
+    solution_forcing_shape_diagnostics,
     update_diversity_state,
     forcing_shape_vector,
 )
@@ -28,7 +31,7 @@ def _load_wave_merge_module():
     path = (
         Path(__file__).resolve().parents[1]
         / "experiments"
-        / "strict_v3_diverse_3000_template_benchmark"
+        / "03_strict_v3_diverse_3000_template_benchmark"
         / "merge_wave_quota_supplement.py"
     )
     spec = importlib.util.spec_from_file_location("merge_wave_quota_supplement_test_module", path)
@@ -39,6 +42,24 @@ def _load_wave_merge_module():
 
 
 class StrictV3DiverseGenerationTests(unittest.TestCase):
+    def _loose_numeric_args(self) -> Namespace:
+        return Namespace(
+            alpha=0.0,
+            beta=0.0,
+            gamma=1.0,
+            min_f_rms=0.0,
+            min_u_rms=0.0,
+            max_abs_u=1.0e6,
+            max_growth_ratio=1.0e6,
+            max_recovery_rms_id=1.0e6,
+            max_recovery_rel_id=1.0e6,
+            max_recovery_rms_ood=1.0e6,
+            max_g_avg_abs_err=1.0e6,
+            max_g_side_gap=1.0e6,
+            max_f_u_shape_corr=0.985,
+            min_f_u_shape_residual=0.15,
+        )
+
     def test_candidate_generator_creates_unique_skeletons_with_metadata(self) -> None:
         candidates = make_diverse_candidates(count=80, seed=20260609, prefix="TESTV3D", resamples_per_skeleton=4)
         signatures = [(cand.get("skeleton") or {}).get("signature") for cand in candidates]
@@ -89,6 +110,69 @@ class StrictV3DiverseGenerationTests(unittest.TestCase):
         ok, reason, _ = assess_diversity_acceptance(candidate=cand2, accepted_attempt=attempt, xs=xs, state=state, args=args)
         self.assertFalse(ok)
         self.assertEqual(reason, "shape_similarity_too_high")
+
+    def test_solution_forcing_shape_gate_rejects_affine_copy_solution(self) -> None:
+        xs = np.linspace(0.0, 1.0, 101)
+        ts = np.linspace(0.0, 0.09, 10)
+        f_values = np.sin(np.pi * xs)
+        copied_u = np.tile(2.0 * f_values + 0.5, (len(ts), 1))
+        trace = SolveTrace(
+            ts=ts,
+            xs=xs,
+            U=copied_u,
+            time_derivative=np.tile(f_values, (len(ts), 1)),
+            time_derivative_name="u_t",
+            u_xx=np.zeros_like(copied_u),
+            g_left=np.zeros(len(ts)),
+            g_right=np.zeros(len(ts)),
+        )
+
+        corr, residual, profile = solution_forcing_shape_diagnostics(
+            f_values=f_values,
+            trace=trace,
+            n_id=5,
+        )
+        self.assertGreater(corr, 0.999)
+        self.assertLess(residual, 0.01)
+        self.assertIn(profile, {"id_time_mean", "id_final", "ood_time_mean", "ood_final"})
+
+        diag = assess_numerics(
+            f_values=f_values,
+            trace=trace,
+            n_id=5,
+            g=0.0,
+            args=self._loose_numeric_args(),
+        )
+        self.assertFalse(diag.accepted)
+        self.assertEqual(diag.reason, "f_u_shape_corr_too_high")
+
+    def test_solution_forcing_shape_gate_allows_distinct_solution_shape(self) -> None:
+        xs = np.linspace(0.0, 1.0, 101)
+        ts = np.linspace(0.0, 0.09, 10)
+        f_values = np.sin(np.pi * xs)
+        distinct_profile = np.cos(2.0 * np.pi * xs)
+        U = np.outer(np.linspace(1.0, 2.0, len(ts)), distinct_profile)
+        trace = SolveTrace(
+            ts=ts,
+            xs=xs,
+            U=U,
+            time_derivative=np.tile(f_values, (len(ts), 1)),
+            time_derivative_name="u_t",
+            u_xx=np.zeros_like(U),
+            g_left=np.zeros(len(ts)),
+            g_right=np.zeros(len(ts)),
+        )
+
+        diag = assess_numerics(
+            f_values=f_values,
+            trace=trace,
+            n_id=5,
+            g=0.0,
+            args=self._loose_numeric_args(),
+        )
+        self.assertTrue(diag.accepted, diag.reason)
+        self.assertLess(diag.f_u_max_abs_corr, 0.985)
+        self.assertGreater(diag.f_u_min_shape_residual, 0.15)
 
     def test_strict_v3_cache_validation_rejects_stale_metadata(self) -> None:
         candidates = make_diverse_candidates(count=3, seed=20260609, prefix="TESTV3D", resamples_per_skeleton=3)

@@ -8,9 +8,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from experiments.strict_v3_diverse_3000_template_benchmark import heat_llm_top_effect_runner as runner
-from experiments.strict_v2_llm_method_validation import iterative_sr_pilot as pilot
-from utils import terms_to_function_code
+from tests.experiment_imports import strict_v2, strict_v3
+
+runner = strict_v3.heat_llm_top_effect_runner
+pilot = strict_v2.iterative_sr_pilot
+from evolution import build_attempt_evidence_prompt
+from prompt import make_sampler_ODE_prompt
+from utils import code_to_equation, params_rhs_to_function_code, terms_to_function_code, validate_params_rhs_expression
+from with_structured_output import create_function_output_class
 
 
 PROBLEM = "HSTRICTV3D_GSTEPSMIX_0071"
@@ -27,6 +32,8 @@ class StrictV3PromptRedesignTests(unittest.TestCase):
             describe,
             previous_attempt_str="### HYPOTHESIS FEEDBACK FOR NEXT SAMPLER\nTry a smooth transition only if residual evidence supports it.",
             variant="observable_v1",
+            candidate_count=5,
+            max_params=7,
         )
 
         combined = f"{describe}\n{prompt}"
@@ -42,13 +49,268 @@ class StrictV3PromptRedesignTests(unittest.TestCase):
             "diversity buckets",
             "grammar_bucket",
             "shape_bucket",
-            "gaussian",
-            "rational bump",
-            "fourier",
         ]:
             self.assertNotIn(forbidden, combined.lower())
-        self.assertIn("Term Format: Propose terms WITHOUT outer coefficients", combined)
+        self.assertIn("RHS Expression Format", combined)
+        self.assertIn("Discovery target: find f(x0) itself, not gamma*f(x0)", combined)
+        self.assertIn("gamma=0.02 is applied by the evaluator/solver automatically", combined)
+        self.assertIn("g is one unknown scalar boundary constant", combined)
+        self.assertIn("The LLM must not propose a g expression", combined)
+        self.assertIn("Initial condition: fixed by the provided trajectory at t=0", combined)
+        self.assertIn("Use fitted g values shown in Best/Previous attempts", combined)
+        self.assertIn("params[0]*(x0) + params[1]*(np.tanh(20*(x0-0.5)))", combined)
+        self.assertIn("Allowed mathematical symbols and primitives", combined)
+        self.assertIn("np.sin, np.cos, np.exp, np.tanh", combined)
+        self.assertNotIn("gaussian", combined.lower())
+        self.assertNotIn("fourier", combined.lower())
+        self.assertNotIn("rbf", combined.lower())
+        self.assertNotIn("wave packet", combined.lower())
+        self.assertIn("Multiplicative structures are allowed", combined)
+        self.assertIn("params[0]*np.sin(params[1]*np.pi*x0)", combined)
+        self.assertIn("params[0]*np.exp(-((x0-params[1])/params[2])**2)", combined)
+        self.assertIn("params[0]*(np.exp(-((x0-0.5)/0.1)**2) + x0**2)", combined)
+        self.assertIn("Incorrect product", combined)
+        self.assertIn("params[0]*env*(params[1]*np.sin(8*np.pi*x0) + params[2]*np.cos(8*np.pi*x0))", combined)
+        self.assertIn("Correct product split", combined)
+        self.assertIn("Candidate diversity allocation", combined)
+        self.assertIn("Correct two-step terrace", combined)
+        self.assertIn("Correct tanh step pair", combined)
+        self.assertIn("multi-smooth-step / two-step terrace candidate", combined)
+        self.assertIn("asymmetric two-step candidate", combined)
+        self.assertIn("1/(1 + np.exp(-30*(x0-0.35)))", combined)
+        self.assertIn("np.tanh(30*(x0-0.35))", combined)
+        self.assertIn("include at least one multiplicative product candidate", combined)
+        self.assertIn("x0*(1-x0)*np.sin(2*np.pi*x0)", combined)
+        self.assertIn("Propose exactly 5 candidate RHS expressions", combined)
+        self.assertIn("Use at most 7 trainable placeholders", combined)
+        for leaked_true_value in [
+            "0.524627",
+            "0.614915",
+            "44.765202",
+            "38.422173",
+            "-1.152837",
+            "0.513247",
+            "4.827052",
+        ]:
+            self.assertNotIn(leaked_true_value, combined)
+        self.assertNotIn("WITHOUT coefficients", combined)
+        self.assertNotIn("system automatically attaches", combined)
+        self.assertNotIn("import numpy as np", combined)
+        self.assertNotIn('"term"', combined)
         self.assertIn("HYPOTHESIS FEEDBACK FOR NEXT SAMPLER", combined)
+        self.assertNotIn(str(meta["parameters"]["g_left"]), describe)
+
+    def test_rhs_expression_schema_and_validator_accept_params_placeholders(self):
+        FunctionOutput = create_function_output_class(
+            dim=2,
+            num_equations=1,
+            max_params=4,
+            field_names=["f"],
+            output_mode="rhs_expression",
+        )
+        parsed = FunctionOutput.model_validate(
+            {
+                "ode_pairs": [
+                    {
+                        "f": {
+                            "expression": "params[0]*(x0) + params[1]*(np.tanh(20*(x0-0.5)))",
+                            "reasoning": "whole function",
+                        },
+                        "pair_reasoning": "candidate",
+                    }
+                ]
+            }
+        ).model_dump()
+        expr = parsed["ode_pairs"][0]["f"]["expression"]
+        ok, error, normalized = validate_params_rhs_expression(
+            expr,
+            "f",
+            dim=2,
+            max_params=4,
+            allowed_vars=["x0"],
+        )
+        self.assertTrue(ok, error)
+        code, n_params = params_rhs_to_function_code(
+            normalized,
+            "x0_t",
+            dim=2,
+            max_params=4,
+            allowed_vars=["x0"],
+        )
+        self.assertEqual(n_params, 2)
+        self.assertIn("def x0_t(x0, x1, params):", code)
+        self.assertIn("return params[0]*(x0) + params[1]*(np.tanh(20*(x0-0.5)))", code)
+
+    def test_rhs_expression_validator_rejects_missing_params_and_invalid_symbols(self):
+        bad_cases = [
+            "x0 + np.tanh(20*(x0-0.5))",
+            "params[0]*(x1)",
+            "params[1]*(x0)",
+            "params[0]*(x0) + 0.5",
+            "def f(x0, params): return params[0]*(x0)",
+            "params[0]*(random(x0))",
+            "np",
+            "params",
+            "params + params[0]*(x0)",
+            "params[0]*np.sin(params[1]*np.pi*x0)",
+            "params[0]*np.exp(-((x0-params[1])/params[2])**2)",
+            "params[0]*(x0) + params[1]*(x0*params[2])",
+            "params[0]*(np.exp(-((x0-0.5)/0.1)**2) + x0**2)",
+            "params[0]*np.exp(-((x0-0.35)/0.12)**2)*(params[1]*np.sin(8*np.pi*x0) + params[2]*np.cos(8*np.pi*x0))",
+        ]
+        for expr in bad_cases:
+            ok, _, _ = validate_params_rhs_expression(
+                expr,
+                "f",
+                dim=2,
+                max_params=4,
+                allowed_vars=["x0"],
+            )
+            self.assertFalse(ok, expr)
+
+    def test_rhs_expression_validator_accepts_fixed_shape_localized_wave_packet(self):
+        expr = "params[0]*(np.exp(-((x0-0.35)/0.12)**2)*(x0-0.35)**2*np.sin(7*np.pi*x0))"
+        ok, error, normalized = validate_params_rhs_expression(
+            expr,
+            "f",
+            dim=2,
+            max_params=4,
+            allowed_vars=["x0"],
+        )
+        self.assertTrue(ok, error)
+        self.assertEqual(normalized, expr)
+
+    def test_structured_output_enforces_exact_candidate_count(self):
+        FunctionOutput = create_function_output_class(
+            dim=2,
+            num_equations=2,
+            max_params=4,
+            field_names=["f"],
+            output_mode="rhs_expression",
+        )
+        candidate = {
+            "f": {
+                "expression": "params[0]*(x0)",
+                "reasoning": "linear candidate",
+            },
+            "pair_reasoning": "candidate",
+        }
+        with self.assertRaises(Exception):
+            FunctionOutput.model_validate({"ode_pairs": [candidate]})
+        with self.assertRaises(Exception):
+            FunctionOutput.model_validate(
+                {"ode_pairs": [candidate, candidate, candidate]}
+            )
+        parsed = FunctionOutput.model_validate(
+            {"ode_pairs": [candidate, candidate]}
+        ).model_dump()
+        self.assertEqual(len(parsed["ode_pairs"]), 2)
+
+    def test_strict_v3_raw_candidate_count_is_checked_before_filtering(self):
+        valid = {"f": {"expression": "params[0]*(x0)", "reasoning": "ok"}}
+        too_many = {
+            "ode_pairs": [
+                valid,
+                {"f": {"expression": "params[0]*(x0**2)", "reasoning": "ok"}},
+                {"f": {"expression": "x0", "reasoning": "invalid missing params"}},
+            ]
+        }
+        ok, error = runner.validate_strict_v3_candidate_count(too_many, 2)
+        self.assertFalse(ok)
+        self.assertIn("expected exactly 2 raw RHS candidates, got 3", error)
+
+        malformed_extra = {"ode_pairs": [valid, valid, {"f": {}}]}
+        self.assertEqual(len(runner.normalize_rhs_ode_pairs(malformed_extra)["ode_pairs"]), 2)
+        ok, error = runner.validate_strict_v3_candidate_count(malformed_extra, 2)
+        self.assertFalse(ok)
+        self.assertIn("expected exactly 2 raw RHS candidates, got 3", error)
+
+        ok, error = runner.validate_strict_v3_candidate_count(
+            {"ode_pairs": too_many["ode_pairs"][:2]},
+            2,
+        )
+        self.assertTrue(ok, error)
+
+    def test_sampler_prompt_includes_best_and_previous_attempt_evidence(self):
+        best_f_code, _ = params_rhs_to_function_code(
+            "params[0]*(x0)",
+            "x0_t",
+            dim=2,
+            max_params=6,
+            allowed_vars=["x0"],
+        )
+        prev_f_code, _ = params_rhs_to_function_code(
+            "params[0]*(x0) + params[1]*(np.tanh(20*(x0-0.5)))",
+            "x0_t",
+            dim=2,
+            max_params=6,
+            allowed_vars=["x0"],
+        )
+        g_code, _ = terms_to_function_code(["1"], "x1_t", 2, 6)
+        best_system = {
+            "codes": {"x0_t": best_f_code, "x1_t": g_code},
+            "dim_params": {"x0_t": np.asarray([0.25]), "x1_t": np.asarray([1.0])},
+            "dim_scores": {"x0_t": 1.0e-6, "x1_t": 1.0e-6},
+        }
+        previous_system = {
+            "codes": {"x0_t": prev_f_code, "x1_t": g_code},
+            "dim_params": {
+                "x0_t": np.asarray([0.2, -0.5]),
+                "x1_t": np.asarray([1.0]),
+            },
+            "dim_scores": {"x0_t": 1.0e-2, "x1_t": 1.0e-2},
+        }
+        evidence = build_attempt_evidence_prompt(
+            best_ode_system=best_system,
+            previous_generation_ode_system=previous_system,
+            col_to_label={"x0_t": "f", "x1_t": "g"},
+        )
+        prompt = runner.strict_v3_sampler_prompt(
+            "Known observable PDE description",
+            previous_attempt_str=evidence,
+            candidate_count=4,
+            max_params=6,
+        )
+
+        self.assertIn("[Best Attempt So Far (Optimized Params + MSE)]", prompt)
+        self.assertIn("[Previous Attempt (Optimized Params + MSE)]", prompt)
+        self.assertLess(
+            prompt.index("[Best Attempt So Far"),
+            prompt.index("[Previous Attempt"),
+        )
+        self.assertIn("f = 0.2500*(x0)   (MSE: 1.000000e-06)", prompt)
+        self.assertIn(
+            "f = 0.2000*(x0) - 0.5000*(np.tanh(20*(x0-0.5)))   (MSE: 1.000000e-02)",
+            prompt,
+        )
+        self.assertIn(
+            "If the Previous Attempt is worse than the Best Attempt So Far",
+            prompt,
+        )
+        self.assertIn("reported g line is the fitted scalar Robin boundary constant", prompt)
+        self.assertIn("Propose exactly 4 candidate RHS expressions", prompt)
+
+    def test_prompt_equation_formatting_cleans_constant_g_without_mangling_constants(self):
+        g_code, _ = terms_to_function_code(["1"], "x1_t", 2, 6)
+        scaled_code = """def x0_t(x0, x1, params):
+    import numpy as np
+    return params[0]*(1e-3*x0)"""
+        offset_code = """def x0_t(x0, x1, params):
+    import numpy as np
+    return params[0]*(1+x0) + params[1]*(1-x0)"""
+        legacy_multi_code = """def x0_t(x0, x1, params):
+    import numpy as np
+    return (params[0]*(x0)) + (params[1]*(np.sin(x0)))"""
+
+        self.assertEqual(code_to_equation(g_code, "g", [1.0]), "g = 1.0000")
+        self.assertIn("1e-3*x0", code_to_equation(scaled_code, "f", [0.25]))
+        formatted = code_to_equation(offset_code, "f", [0.25, -0.75])
+        self.assertIn("0.2500*(1+x0)", formatted)
+        self.assertIn("- 0.7500*(1-x0)", formatted)
+        self.assertEqual(
+            code_to_equation(legacy_multi_code, "f", [0.25, 0.5]),
+            "f = (0.2500*(x0)) + (0.5000*(np.sin(x0)))",
+        )
 
     def test_hypothesis_evidence_variants_are_switchable(self):
         f_code, _ = terms_to_function_code(["x0"], "x0_t", 2, 12)
@@ -129,6 +391,8 @@ class StrictV3PromptRedesignTests(unittest.TestCase):
             self.assertEqual(record["leakage_markers"]["hypothesis"], [])
             self.assertEqual(record["leakage_markers"]["iter2"], [])
         self.assertIn(record["hypothesis_guidance"], record["sampler_prompt_iter2"])
+        self.assertIn("[Best Attempt So Far (Optimized Params + MSE)]", record["sampler_prompt_iter2"])
+        self.assertIn("[Previous Attempt (Optimized Params + MSE)]", record["sampler_prompt_iter2"])
 
     def test_hypothesis_failures_are_visible_in_result_accounting(self):
         with tempfile.TemporaryDirectory() as td:
@@ -201,7 +465,7 @@ class StrictV3PromptRedesignTests(unittest.TestCase):
                         "iteration": 1,
                         "parse_ok": True,
                         "prompt": "Use only observable scalar scores.",
-                        "guidance": "Try a structurally different coefficient-free term.",
+                        "guidance": "Try a structurally different params-placeholder expression.",
                     }
                 ),
                 encoding="utf-8",
@@ -287,7 +551,20 @@ class StrictV3PromptRedesignTests(unittest.TestCase):
             previous_attempt_str="",
         )
         self.assertIn("observable evidence only", prompt)
+        self.assertIn("candidate RHS expressions", prompt)
         self.assertEqual(runner.prompt_has_leakage(prompt, problem=PROBLEM), [])
+
+    def test_legacy_prompt_helper_uses_runtime_candidate_count(self):
+        prompt = make_sampler_ODE_prompt(
+            x_cols=["x0"],
+            func_names="f",
+            max_params=5,
+            describe="Known PDE",
+            dim=1,
+            field_names=["f"],
+            candidate_count=9,
+        )
+        self.assertIn("Propose exactly 9 complete candidate system(s)", prompt)
 
     def test_runtime_kwargs_carry_current_env_api_key_explicitly(self):
         import sys

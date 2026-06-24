@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+# Keep large/canonical experiment data referenced in place, not tracked here.
+datas/
+
+# Generated experiment outputs are ignored, but keep the placeholder.
+outputs/*
+!outputs/.gitignore

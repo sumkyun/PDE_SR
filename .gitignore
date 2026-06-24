@@ -3,12 +3,17 @@
 
 # Python
 __pycache__/
+.pytest_cache/
 *.pyc
 *.pyo
 
 # Experiment outputs
 logs/
-experiments/strict_v2_llm_method_validation/outputs/
+experiments/02_strict_v2_llm_method_validation/outputs/
+
+# Experiment-local raw outputs; template directories keep their own placeholder.
+experiments/**/outputs/**
+!experiments/**/outputs/.gitignore
 
 # Generated benchmark corpora and legacy export mirrors
 # Keep these locally for reproducibility, but do not add large generated datasets
@@ -20,3 +25,20 @@ data/sr/WBENCH_*/
 
 # Backups
 *.bak
+
+# Shared generated outputs may live under results/; keep the README tracked.
+results/**
+!results/README.md
+
+# Local virtual environments
+.venv/
+
+*.egg-info/
+
+# LaTeX build intermediates
+docs/latex/**/*.aux
+docs/latex/**/*.fdb_latexmk
+docs/latex/**/*.fls
+docs/latex/**/*.log
+docs/latex/**/*.vrb
+docs/latex/**/*.xdv

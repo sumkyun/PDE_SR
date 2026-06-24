@@ -4,8 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from experiments.strict_v2_llm_method_validation import strict_v2_adapter as adapter
-from experiments.strict_v2_llm_method_validation.pilot_utils import create_run_dir, enforce_only_model
+from tests.experiment_imports import strict_v2
+
+adapter = strict_v2.strict_v2_adapter
+create_run_dir = strict_v2.pilot_utils.create_run_dir
+enforce_only_model = strict_v2.pilot_utils.enforce_only_model
 
 
 class StrictV2AdapterTests(unittest.TestCase):

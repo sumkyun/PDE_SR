@@ -70,7 +70,7 @@ f(x) = (u_tt - alpha*u_xx - beta*u) / gamma
 파일:
 
 ```text
-experiments/2/2-1_fourier_baseline/run.py
+experiments/05_legacy/id_02_method_comparison/2-1_fourier_baseline/run.py
 ```
 
 ### 핵심 아이디어
@@ -115,7 +115,7 @@ sin(pi*x), cos(pi*x), ..., sin(4*pi*x), cos(4*pi*x)
 파일:
 
 ```text
-experiments/2/2-2_weakform/run.py
+experiments/05_legacy/id_02_method_comparison/2-2_weakform/run.py
 ```
 
 ### 핵심 아이디어
@@ -153,7 +153,7 @@ experiments/2/2-2_weakform/run.py
 파일:
 
 ```text
-experiments/2/2-3_spectral/run.py
+experiments/05_legacy/id_02_method_comparison/2-3_spectral/run.py
 ```
 
 ### 핵심 아이디어
@@ -194,7 +194,7 @@ V_k(t) = ∫ u(t,x) cos(k*pi*x) dx
 파일:
 
 ```text
-experiments/2/2-4_smoothing/run.py
+experiments/05_legacy/id_02_method_comparison/2-4_smoothing/run.py
 ```
 
 ### 핵심 아이디어
@@ -232,7 +232,7 @@ experiments/2/2-4_smoothing/run.py
 파일:
 
 ```text
-experiments/2/2-5_highprecision/run.py
+experiments/05_legacy/id_02_method_comparison/2-5_highprecision/run.py
 ```
 
 ### 핵심 아이디어
@@ -262,7 +262,7 @@ experiments/2/2-5_highprecision/run.py
 파일:
 
 ```text
-experiments/2/2-6_fourier_llm/run.py
+experiments/05_legacy/id_02_method_comparison/2-6_fourier_llm/run.py
 ```
 
 ### 핵심 아이디어

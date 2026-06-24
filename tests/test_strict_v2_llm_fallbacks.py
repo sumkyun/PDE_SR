@@ -2,10 +2,14 @@ from __future__ import annotations
 
 import unittest
 
-from experiments.strict_v2_llm_method_validation import strict_v2_adapter as adapter
-from experiments.strict_v2_llm_method_validation.iterative_sr_pilot import accounting_row
-from experiments.strict_v2_llm_method_validation.pilot_utils import count_status
-from experiments.strict_v2_llm_method_validation.strict_v2_terms import validate_strict_v2_term, validate_strict_v2_terms, strict_v2_sampler_prompt
+from tests.experiment_imports import strict_v2
+
+adapter = strict_v2.strict_v2_adapter
+accounting_row = strict_v2.iterative_sr_pilot.accounting_row
+count_status = strict_v2.pilot_utils.count_status
+validate_strict_v2_term = strict_v2.strict_v2_terms.validate_strict_v2_term
+validate_strict_v2_terms = strict_v2.strict_v2_terms.validate_strict_v2_terms
+strict_v2_sampler_prompt = strict_v2.strict_v2_terms.strict_v2_sampler_prompt
 
 
 class StrictV2TermValidatorTests(unittest.TestCase):

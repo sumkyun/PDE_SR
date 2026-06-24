@@ -1,0 +1,17 @@
+# Copy to config.yaml for a concrete run.
+experiment:
+  slug: <experiment_slug>
+  seed: 0
+  status: draft
+
+data:
+  manifest: dataset_manifest.yaml
+  split: <train|pilot|all>
+
+run:
+  command: python experiments/<experiment_slug>/run.py --config experiments/<experiment_slug>/config.yaml
+  output_dir: outputs/<run_id>
+
+parameters:
+  # Add experiment-specific parameters here.
+  example_parameter: null

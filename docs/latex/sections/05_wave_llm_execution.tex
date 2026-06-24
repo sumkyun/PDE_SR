@@ -1,0 +1,74 @@
+\section{Q4: Wave LLM Execution}
+
+\begin{frame}{Q4. Wave도 동일 LLM 실험을 진행했는가?}
+    \begin{block}{핵심 답변}
+        \small
+        \textbf{진행했다.} Wave 방정식에서도 같은 방식으로 시뮬레이터가 저장한 미분값을 사용했고,
+        오류 없는 LLM 실행 성공을 확인했다.
+    \end{block}
+
+    \vspace{0.5em}
+    \begin{columns}[T,onlytextwidth]
+        \column{0.48\textwidth}
+        \begin{block}{Wave 문제}
+            \small
+            \[
+            u_{tt}=0.02u_{xx}-0.03u+0.04f(x)
+            \]
+            \begin{itemize}
+                \item 초기 속도는 $0$으로 시작했다.
+                \item Robin 경계값은 약 $-0.7476$이다.
+                \item Heat와 마찬가지로 $f(x)$ 후보를 평가했다.
+            \end{itemize}
+        \end{block}
+
+        \column{0.48\textwidth}
+        \begin{block}{저장된 미분값 검산}
+            \small
+            \begin{itemize}
+                \item 저장 기록 수: \sci{1e4}
+                \item PDE 일치 오차: $0.0$
+                \item 복원한 $f(x)$ 최대 오차: \sci{4.4e-15}
+                \item 평균 Robin 경계값: \sci{-7.476e-1}
+            \end{itemize}
+        \end{block}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Q4. Wave 실행 결과 해석}
+    \begin{table}
+    \centering
+    \scriptsize
+    \begin{tabular}{p{0.25\textwidth} p{0.22\textwidth} p{0.43\textwidth}}
+        \toprule
+        실행 조건 & 최종 상태 & 해석 \\
+        \midrule
+        평가 피드백 있음 & 처리 실패 & 수치 성능은 좋았지만 피드백 기록 처리에서 실패했다. \\
+        평가 피드백 없음 & 성공 & 오류 없는 실행 성공을 증명하는 엄격한 성공 실행이다. \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+
+    \vspace{0.5em}
+    \begin{columns}[T,onlytextwidth]
+        \column{0.48\textwidth}
+        \begin{block}{피드백 있는 실행의 성능}
+            \scriptsize
+            OOD NMSE $=\sci{7.1e-6}$, final-time NMSE $=\sci{8.1e-6}$,
+            격자 위 외부 힘 함수 MSE $=\sci{2.5e-3}$.
+        \end{block}
+
+        \column{0.48\textwidth}
+        \begin{block}{피드백 없는 실행의 안정성}
+            \scriptsize
+            실행 성공 $=1$회, 실행 중 오류 $=0$,
+            후보식 오류 $=0$으로 종료됐다.
+        \end{block}
+    \end{columns}
+
+    \vspace{0.4em}
+    \begin{exampleblock}{결론}
+        \small
+        Wave에서도 실험 파이프라인 자체는 정상 실행 가능하다. 다만 성능 비교와 피드백 처리 안정성은 분리해서 봐야 한다.
+    \end{exampleblock}
+\end{frame}
