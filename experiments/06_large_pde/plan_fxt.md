@@ -2,6 +2,14 @@
 
 ## Requirements Summary
 
+
+## Deep-interview decisions: 2026-06-24
+
+- First pass scope: `full-fxt-path` — implement `f(x,t)` prompt/evaluator/fitter/commands plus batch report integration after plan review.
+- Prompt examples policy: use `generic-examples` only — examples may clarify `x,t` syntax but must not resemble exact known target formulas or leak data/file/range/parameter metadata.
+- Execution gate: `need-review-first` — revise/review this plan before implementation.
+- `g(t)` remains explicitly out of scope for implementation; batch/reporting may only skip and explain it.
+
 Goal: add a clean experiment path that can recover time-dependent interior forcing `f(x,t)` from existing datasets, without weakening or confusing the current `f(x)` experiment.
 
 Current evidence from the repo:
