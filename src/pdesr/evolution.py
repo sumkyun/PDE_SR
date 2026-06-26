@@ -208,6 +208,309 @@ def summarize_sampler_image_inputs(
     return summary
 
 
+def sampler_image_input_to_provenance_record(
+    image_input: str,
+    *,
+    attached_iteration: Optional[int],
+    image_index: int,
+    kind: str = "observed_u",
+    source: str = "explicit_sampler_image",
+) -> Dict[str, Any]:
+    """Create a non-base64 provenance record for one sampler image input."""
+    value = str(image_input)
+    record: Dict[str, Any] = {
+        "kind": kind,
+        "source": source,
+        "path": value,
+        "attached_iteration": attached_iteration,
+        "image_index": image_index,
+        "mime_type": None,
+        "bytes": None,
+    }
+    if _is_url(value):
+        mime_type, _ = mimetypes.guess_type(value)
+        record.update({"source": source, "url": value, "mime_type": mime_type})
+        return record
+    if _is_data_image_url(value):
+        payload = value.partition(",")[2]
+        mime_type = _mime_type_from_data_url(value)
+        # Keep base64 out of JSON while still recording approximate payload size.
+        padding = payload.count("=")
+        byte_count = max(0, (len(payload) * 3) // 4 - padding)
+        record.update(
+            {
+                "source": "explicit_sampler_image_data_url",
+                "path": "<data_url omitted>",
+                "mime_type": mime_type,
+                "bytes": byte_count,
+            }
+        )
+        return record
+
+    path = Path(value).expanduser()
+    mime_type, _ = mimetypes.guess_type(path.name)
+    record.update(
+        {
+            "path": str(path),
+            "mime_type": mime_type,
+            "bytes": path.stat().st_size if path.exists() and path.is_file() else None,
+        }
+    )
+    return record
+
+
+def build_sampler_image_provenance_records(
+    image_inputs: Optional[List[str]],
+    *,
+    attached_iteration: Optional[int],
+    start_index: int = 1,
+) -> List[Dict[str, Any]]:
+    """Create non-base64 provenance records for sampler image attachments."""
+    return [
+        sampler_image_input_to_provenance_record(
+            value,
+            attached_iteration=attached_iteration,
+            image_index=start_index + offset,
+        )
+        for offset, value in enumerate(image_inputs or [])
+    ]
+
+
+def _png_chunk(chunk_type: bytes, payload: bytes) -> bytes:
+    crc = zlib.crc32(chunk_type)
+    crc = zlib.crc32(payload, crc)
+    return (
+        struct.pack(">I", len(payload))
+        + chunk_type
+        + payload
+        + struct.pack(">I", crc & 0xFFFFFFFF)
+    )
+
+
+def _write_rgb_png(path: Path, pixels: np.ndarray) -> None:
+    """Write an RGB uint8 image as PNG using only stdlib zlib/struct."""
+    if pixels.dtype != np.uint8 or pixels.ndim != 3 or pixels.shape[2] != 3:
+        raise ValueError("pixels must be a uint8 RGB array")
+    height, width, _channels = pixels.shape
+    raw_rows = b"".join(b"\x00" + pixels[row].tobytes() for row in range(height))
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+        + _png_chunk(b"IDAT", zlib.compress(raw_rows))
+        + _png_chunk(b"IEND", b"")
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(png)
+
+
+def _draw_line(
+    pixels: np.ndarray,
+    x0: int,
+    y0: int,
+    x1: int,
+    y1: int,
+    color: tuple[int, int, int],
+) -> None:
+    """Draw one clipped Bresenham line segment into an RGB image."""
+    height, width, _channels = pixels.shape
+    dx = abs(x1 - x0)
+    dy = -abs(y1 - y0)
+    sx = 1 if x0 < x1 else -1
+    sy = 1 if y0 < y1 else -1
+    err = dx + dy
+    while True:
+        if 0 <= x0 < width and 0 <= y0 < height:
+            pixels[y0, x0] = color
+        if x0 == x1 and y0 == y1:
+            break
+        e2 = 2 * err
+        if e2 >= dy:
+            err += dy
+            x0 += sx
+        if e2 <= dx:
+            err += dx
+            y0 += sy
+
+
+def _render_best_f_feedback_image_stdlib(
+    x_values: np.ndarray,
+    y_values: np.ndarray,
+    output_path: Path,
+) -> None:
+    """Render a simple candidate-derived f(x0) line plot without matplotlib."""
+    width, height = 640, 400
+    margin_left, margin_right, margin_top, margin_bottom = 56, 24, 32, 52
+    pixels = np.full((height, width, 3), 255, dtype=np.uint8)
+
+    x = np.asarray(x_values, dtype=float).reshape(-1)
+    y = np.asarray(y_values, dtype=float).reshape(-1)
+    finite = np.isfinite(x) & np.isfinite(y)
+    x = x[finite]
+    y = y[finite]
+    if x.size == 0:
+        raise ValueError("Cannot render best-f feedback image with no finite values")
+    if x.size == 1:
+        x = np.asarray([x[0] - 0.5, x[0] + 0.5], dtype=float)
+        y = np.asarray([y[0], y[0]], dtype=float)
+
+    x_min, x_max = float(np.min(x)), float(np.max(x))
+    y_min, y_max = float(np.min(y)), float(np.max(y))
+    if np.isclose(x_min, x_max):
+        x_min -= 0.5
+        x_max += 0.5
+    if np.isclose(y_min, y_max):
+        y_min -= 0.5
+        y_max += 0.5
+    y_pad = 0.08 * (y_max - y_min)
+    y_min -= y_pad
+    y_max += y_pad
+
+    plot_left = margin_left
+    plot_right = width - margin_right
+    plot_top = margin_top
+    plot_bottom = height - margin_bottom
+
+    # Axes.
+    _draw_line(pixels, plot_left, plot_top, plot_left, plot_bottom, (0, 0, 0))
+    _draw_line(pixels, plot_left, plot_bottom, plot_right, plot_bottom, (0, 0, 0))
+
+    px = plot_left + ((x - x_min) / (x_max - x_min) * (plot_right - plot_left))
+    py = plot_bottom - ((y - y_min) / (y_max - y_min) * (plot_bottom - plot_top))
+    points = list(zip(px.astype(int), py.astype(int)))
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        _draw_line(pixels, x0, y0, x1, y1, (34, 99, 180))
+        _draw_line(pixels, x0, y0 + 1, x1, y1 + 1, (34, 99, 180))
+
+    # Small top-left color swatch communicates the plotted series even without
+    # text rendering support in the fallback path.
+    pixels[12:24, 12:120] = np.asarray([34, 99, 180], dtype=np.uint8)
+    _write_rgb_png(output_path, pixels)
+
+
+def _evaluate_best_f_values(
+    *,
+    code: str,
+    forcing_col: str,
+    params: np.ndarray,
+    x_values: np.ndarray,
+) -> np.ndarray:
+    """Evaluate candidate-derived best f(x0) on a train-domain x-grid."""
+    import inspect
+
+    func = make_function_from_code(code, forcing_col)
+    zeros = np.zeros_like(x_values, dtype=float)
+    signature = inspect.signature(func)
+    args = []
+    for name in signature.parameters:
+        if name == "params":
+            args.append(params)
+        elif name == "x0":
+            args.append(x_values)
+        elif name == "x1":
+            args.append(zeros)
+        else:
+            args.append(zeros)
+    values = np.asarray(func(*args), dtype=float)
+    if values.shape == ():
+        values = np.full_like(x_values, float(values), dtype=float)
+    values = np.reshape(values, (-1,))
+    if values.size != x_values.size:
+        if values.size == 1:
+            values = np.full_like(x_values, float(values[0]), dtype=float)
+        else:
+            raise ValueError(
+                f"Best-f function returned {values.size} values for "
+                f"{x_values.size} x-grid points"
+            )
+    return values
+
+
+def render_best_f_feedback_image(
+    *,
+    best_ode_system: Dict[str, Any],
+    forcing_col: str,
+    x_values: np.ndarray,
+    output_path: Path,
+    attached_iteration: Optional[int],
+    image_index: int,
+    source_best_iteration: Optional[int],
+    source_score: Optional[float],
+    source_score_name: str,
+) -> Dict[str, Any]:
+    """Render candidate-derived best fitted f(x0) and return provenance.
+
+    The plot is computed only from ``best_ode_system`` code/params and the
+    train-domain x-grid supplied by the caller. It intentionally does not read
+    benchmark formulas, OOD data, or hidden target metadata.
+    """
+    codes = best_ode_system.get("codes", {}) or {}
+    dim_params = best_ode_system.get("dim_params", {}) or {}
+    code = str(codes.get(forcing_col) or "")
+    if not code:
+        raise ValueError(f"best_ode_system has no code for forcing column {forcing_col}")
+    params = np.asarray(dim_params.get(forcing_col, []), dtype=float)
+    x_grid = np.asarray(x_values, dtype=float).reshape(-1)
+    finite_x = x_grid[np.isfinite(x_grid)]
+    if finite_x.size == 0:
+        raise ValueError("Cannot render best-f feedback image without finite x values")
+    x_grid = np.unique(np.sort(finite_x))
+    y_values = _evaluate_best_f_values(
+        code=code,
+        forcing_col=forcing_col,
+        params=params,
+        x_values=x_grid,
+    )
+
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    renderer = "stdlib_png_line"
+    try:
+        import matplotlib.pyplot as plt  # type: ignore
+
+        fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=100)
+        ax.plot(x_grid, y_values, color="#2263b4", linewidth=2)
+        ax.set_title("best fitted f(x0) so far")
+        ax.set_xlabel("x0 (train domain)")
+        ax.set_ylabel("candidate-derived f(x0)")
+        ax.text(
+            0.02,
+            0.02,
+            "not ground truth",
+            transform=ax.transAxes,
+            fontsize=9,
+            color="#7a1f1f",
+            bbox={"facecolor": "white", "alpha": 0.8, "edgecolor": "none"},
+        )
+        fig.tight_layout()
+        fig.savefig(output_path, format="png")
+        plt.close(fig)
+        renderer = "matplotlib"
+    except Exception as exc:  # pragma: no cover - exercised by monkeypatch tests.
+        LOGGER.warning(
+            "Falling back to stdlib PNG renderer for best-f feedback image: %s",
+            exc,
+        )
+        _render_best_f_feedback_image_stdlib(x_grid, y_values, output_path)
+
+    return {
+        "kind": "best_f_plot",
+        "source": "best_ode_system",
+        "path": str(output_path),
+        "attached_iteration": attached_iteration,
+        "image_index": image_index,
+        "source_best_iteration": source_best_iteration,
+        "source_score": float(source_score)
+        if source_score is not None and np.isfinite(source_score)
+        else source_score,
+        "source_score_name": source_score_name,
+        "forcing_col": forcing_col,
+        "source_code": code,
+        "renderer": renderer,
+        "mime_type": "image/png",
+        "bytes": output_path.stat().st_size if output_path.exists() else None,
+    }
+
+
 def should_log_score_improvement(previous_score: float, current_score: float) -> bool:
     """Return True for improvements large enough to be useful in human logs."""
     if not (np.isfinite(previous_score) and np.isfinite(current_score)):
@@ -560,6 +863,14 @@ class GraphState(TypedDict, total=False):
 
     ### made by evolution_chain
     sampler_prompt: Annotated[Optional[str], "Full prompt string sent to LLM"]
+    sampler_prompt_sent: Annotated[
+        Optional[str],
+        "Exact final sampler prompt sent to the LLM after dynamic visual labels",
+    ]
+    sampler_attached_images: Annotated[
+        Optional[List[Dict[str, Any]]],
+        "Non-base64 provenance records for images attached to the sampler call",
+    ]
     func_list: Annotated[
         Optional[List[Callable]], "Executable function objects compiled from code"
     ]
@@ -682,6 +993,8 @@ class evolution_chain(EvolutionBase):
         post_select_best_hook: Optional[Callable[..., GraphState]] = None,
         sampler_api_key: Optional[str] = None,
         sampler_image_inputs: Optional[List[str]] = None,
+        sampler_feedback_image_mode: str = "none",
+        sampler_feedback_dir: Optional[Path] = None,
     ):
         """Initialize evolution chain.
 
@@ -717,6 +1030,12 @@ class evolution_chain(EvolutionBase):
             sampler_image_inputs: Optional image references appended to every
                 sampler message. Each entry may be a local image path, an http(s)
                 URL, or a data:image URL.
+            sampler_feedback_image_mode: "none" preserves legacy image behavior;
+                "best_f_plot" attaches candidate-derived best-f visual feedback
+                after iteration 1.
+            sampler_feedback_dir: Optional directory for generated feedback PNGs
+                and their manifest. It can also be set later via
+                set_sampler_feedback_dir once the run log directory exists.
         """
         self.df_train = df_train
         self.df_test_id = df_test_id
@@ -743,6 +1062,17 @@ class evolution_chain(EvolutionBase):
         self.post_select_best_hook = post_select_best_hook
         self.sampler_api_key = sampler_api_key or get_openrouter_api_key() or openrouter_api_key
         self.sampler_image_inputs = list(sampler_image_inputs or [])
+        sampler_feedback_image_mode = str(sampler_feedback_image_mode or "none")
+        if sampler_feedback_image_mode not in SUPPORTED_SAMPLER_FEEDBACK_IMAGE_MODES:
+            supported = ", ".join(sorted(SUPPORTED_SAMPLER_FEEDBACK_IMAGE_MODES))
+            raise ValueError(
+                f"Unsupported sampler_feedback_image_mode "
+                f"{sampler_feedback_image_mode!r}; supported: {supported}"
+            )
+        self.sampler_feedback_image_mode = sampler_feedback_image_mode
+        self.sampler_feedback_dir = (
+            Path(sampler_feedback_dir) if sampler_feedback_dir is not None else None
+        )
         self.sampler_image_content_blocks = build_sampler_image_content_blocks(
             self.sampler_image_inputs
         )
@@ -815,6 +1145,11 @@ class evolution_chain(EvolutionBase):
             "lam": p.get("lambda_left", 1.0),
             "equation_kind": equation_kind,
         }
+
+    def set_sampler_feedback_dir(self, feedback_dir: Path | str) -> None:
+        """Set the directory used for generated sampler feedback PNG artifacts."""
+        self.sampler_feedback_dir = Path(feedback_dir)
+        self.sampler_feedback_dir.mkdir(parents=True, exist_ok=True)
 
     def get_x_cols(self) -> List[str]:
         """Get x column names from training data."""
