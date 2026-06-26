@@ -1198,11 +1198,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             flush=True,
         )
         contract_validator = validate_strict_v3_solver_trace_contract
-        dataframes_loader = lambda problem_name, dim=2, _root=root: adapter.load_dataframes(
-            problem_name,
-            dim=dim,
-            root=_root,
-        )
+        def dataframes_loader(problem_name, dim=2, _root=root):
+            return adapter.load_dataframes(
+                problem_name,
+                dim=dim,
+                root=_root,
+            )
+
         sidecar_diag: dict[str, Any] | None = None
         if args.derivative_source == "rhs_sidecar":
             sidecar_root = args.sidecar_root.resolve()
@@ -1213,18 +1215,32 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 sidecar_root=sidecar_root,
             )
             write_json(sidecar_diagnostics_dir / f"{problem}.json", sidecar_diag)
-            contract_validator = lambda problem_name, _root=root, _sidecar_root=sidecar_root: validate_strict_v3_sidecar_contract(
+            def contract_validator(
                 problem_name,
-                root=_root,
-                sidecar_root=_sidecar_root,
-            )
-            dataframes_loader = lambda problem_name, dim=2, _root=root, _sidecar_root=sidecar_root, _diag_dir=sidecar_diagnostics_dir: rhs_sidecar_adapter.load_dataframes(
+                _root=root,
+                _sidecar_root=sidecar_root,
+            ):
+                return validate_strict_v3_sidecar_contract(
+                    problem_name,
+                    root=_root,
+                    sidecar_root=_sidecar_root,
+                )
+
+            def dataframes_loader(
                 problem_name,
-                dim=dim,
-                root=_root,
-                sidecar_root=_sidecar_root,
-                diagnostics_dir=_diag_dir,
-            )
+                dim=2,
+                _root=root,
+                _sidecar_root=sidecar_root,
+                _diag_dir=sidecar_diagnostics_dir,
+            ):
+                return rhs_sidecar_adapter.load_dataframes(
+                    problem_name,
+                    dim=dim,
+                    root=_root,
+                    sidecar_root=_sidecar_root,
+                    diagnostics_dir=_diag_dir,
+                )
+
         row = pilot.run_problem(
             problem=problem,
             model=args.model,
