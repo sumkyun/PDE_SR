@@ -431,11 +431,11 @@ def render_best_f_feedback_image(
     forcing_col: str,
     x_values: np.ndarray,
     output_path: Path,
-    attached_iteration: Optional[int],
-    image_index: int,
-    source_best_iteration: Optional[int],
-    source_score: Optional[float],
-    source_score_name: str,
+    attached_iteration: Optional[int] = None,
+    image_index: int = 1,
+    source_best_iteration: Optional[int] = None,
+    source_score: Optional[float] = None,
+    source_score_name: str = "train_mse",
 ) -> Dict[str, Any]:
     """Render candidate-derived best fitted f(x0) and return provenance.
 
