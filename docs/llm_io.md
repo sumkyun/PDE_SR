@@ -251,6 +251,13 @@ data/benchmarks/multimodal_sampler_images/legacy_2d_train_heatmaps/
 SR target CSV의 `x*_t` 컬럼, true formula, candidate family, grammar/shape bucket 같은 hidden
 metadata도 이미지에 넣지 않는다.
 
+`manifest.csv` / `manifest.json` 은 **asset-generation provenance** 다. 각 행은 최소한
+`source_csv`, `image_path`, `split`, grid bounds (`t_min`, `t_max`, `x_min`, `x_max`),
+`u_min`, `u_max`, `renderer`, `llm_visible_contents` 를 남긴다. JSON manifest의
+`non_leakage_contract` 는 이미지가 raw `data/2D/<problem>.csv` 에서만 만들어졌고 true formula,
+candidate-family label, shape metadata, f-target curve를 포함하지 않는다는 점을 명시한다. 이 manifest는
+아래 자동 feedback 모드의 runtime provenance와 구분한다.
+
 ```bash
 python main.py \
   --problem_name ID_01 \
@@ -297,6 +304,9 @@ python main.py \
 
 계약:
 
+- 이 섹션은 자동 feedback 이미지 모드의 I/O 계약이다. 해당 CLI flag와 동적 payload builder가
+  포함된 실행에서만 사용할 수 있으며, 코드가 아직 병합되지 않은 build에서는 정적 `--sampler_image`
+  경로로 smoke를 검증한다.
 - 기본 실행은 자동 feedback 이미지를 만들거나 첨부하지 않는다.
 - `--sampler_feedback_image_mode best_f_plot`를 명시한 실행만 자동 이미지를 첨부한다.
 - 정적 `--sampler_image <path-or-url>` 입력과는 별개다. 정적 이미지는 사용자가 넘긴 그대로 모든
@@ -310,8 +320,10 @@ python main.py \
   정적 sampler images, 자동 feedback images가 서로 다른 코드 경로에서 따로 조립되면 회귀 위험이
   커진다.
 
-자동 feedback artifact는 run logs 아래에 저장되어야 하며, 이미지와 함께 provenance를 남겨야 한다.
-provenance에는 최소한 다음을 기록한다.
+자동 feedback artifact는 run logs 아래에 저장되어야 하며, 이미지와 함께 **runtime provenance** 를
+남겨야 한다. 이는 위의 pre-generated asset manifest와 다르다. runtime provenance는 특정 sampler call에
+실제로 어떤 text prompt와 어떤 이미지 evidence가 전달됐는지 재현하기 위한 기록이며, 최소한 다음을
+기록한다.
 
 | 필드 | 의미 |
 |---|---|
