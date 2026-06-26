@@ -1237,15 +1237,210 @@ class evolution_chain(EvolutionBase):
 
         return {**state, "sampler_prompt": prompt}
 
+    def _feedback_forcing_col(self) -> Optional[str]:
+        """Return the forcing column used for best-f visual feedback."""
+        if "f" in self.llm_field_to_col:
+            return self.llm_field_to_col["f"]
+        func_names = self.get_func_names()
+        return func_names[0] if func_names else None
+
+    def _feedback_x_values(self) -> np.ndarray:
+        """Return sorted unique train-domain x0 values for visual feedback."""
+        x_col = "x0" if "x0" in self.df_train.columns else None
+        if x_col is None:
+            x_cols = self.get_x_cols()
+            x_col = x_cols[0] if x_cols else None
+        if x_col is None:
+            raise ValueError("Cannot build best-f feedback without an x column")
+        values = np.asarray(self.df_train[x_col].values, dtype=float)
+        values = values[np.isfinite(values)]
+        if values.size == 0:
+            raise ValueError("Cannot build best-f feedback with no finite x values")
+        return np.unique(np.sort(values))
+
+    def _feedback_output_dir(self) -> Path:
+        """Return/create feedback artifact dir, falling back loudly if unset."""
+        if self.sampler_feedback_dir is None:
+            self.sampler_feedback_dir = Path("sampler_feedback_images")
+            LOGGER.warning(
+                "sampler_feedback_dir was not set; writing feedback images under %s",
+                self.sampler_feedback_dir,
+            )
+        self.sampler_feedback_dir.mkdir(parents=True, exist_ok=True)
+        return self.sampler_feedback_dir
+
+    def _append_sampler_feedback_manifest(self, record: Dict[str, Any]) -> None:
+        """Append one generated-feedback record to manifest.json without base64."""
+        feedback_dir = self._feedback_output_dir()
+        manifest_path = feedback_dir / "manifest.json"
+        manifest: Dict[str, Any] = {"records": []}
+        if manifest_path.exists():
+            try:
+                loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict) and isinstance(loaded.get("records"), list):
+                    manifest = loaded
+                elif isinstance(loaded, list):
+                    manifest = {"records": loaded}
+            except (OSError, json.JSONDecodeError):
+                LOGGER.warning(
+                    "Could not read sampler feedback manifest %s; recreating",
+                    manifest_path,
+                )
+        manifest["records"].append(record)
+        tmp_path = manifest_path.with_suffix(".json.tmp")
+        tmp_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp_path, manifest_path)
+
+    def _build_best_f_feedback_record(
+        self,
+        state: GraphState,
+        *,
+        image_index: int,
+    ) -> Optional[Dict[str, Any]]:
+        """Generate best-f feedback PNG/provenance when the opt-in mode requires it."""
+        if self.sampler_feedback_image_mode != "best_f_plot":
+            return None
+
+        current_iteration = state.get("current_iteration")
+        if current_iteration is None or int(current_iteration) <= 1:
+            return None
+
+        best_ode_system = state.get("best_ode_system")
+        if not best_ode_system:
+            LOGGER.warning(
+                "[Sampler Feedback] Iteration %s requested best_f_plot but no "
+                "best_ode_system is available; attaching only static sampler images.",
+                current_iteration,
+            )
+            return None
+
+        forcing_col = self._feedback_forcing_col()
+        if not forcing_col:
+            LOGGER.warning(
+                "[Sampler Feedback] Iteration %s requested best_f_plot but no "
+                "forcing column is available; attaching only static sampler images.",
+                current_iteration,
+            )
+            return None
+
+        source_iteration_per_dim = best_ode_system.get("source_iteration_per_dim") or {}
+        fallback_iteration_per_dim = state.get("best_iteration_per_dim") or {}
+        source_best_iteration = source_iteration_per_dim.get(
+            forcing_col, fallback_iteration_per_dim.get(forcing_col)
+        )
+        dim_scores = best_ode_system.get("dim_scores", {}) or {}
+        source_score = dim_scores.get(forcing_col)
+        source_score_name = f"{forcing_col}_train_mse"
+
+        source_iter_token = (
+            f"{int(source_best_iteration):03d}"
+            if source_best_iteration is not None
+            else "unknown"
+        )
+        output_path = (
+            self._feedback_output_dir()
+            / f"iter_{int(current_iteration):03d}_best_f_from_best_iter_{source_iter_token}.png"
+        )
+        try:
+            record = render_best_f_feedback_image(
+                best_ode_system=best_ode_system,
+                forcing_col=forcing_col,
+                x_values=self._feedback_x_values(),
+                output_path=output_path,
+                attached_iteration=int(current_iteration),
+                image_index=image_index,
+                source_best_iteration=source_best_iteration,
+                source_score=source_score,
+                source_score_name=source_score_name,
+            )
+        except Exception as exc:
+            LOGGER.warning(
+                "[Sampler Feedback] Could not render best_f_plot for iteration %s: %s; "
+                "attaching only static sampler images.",
+                current_iteration,
+                exc,
+            )
+            return None
+
+        self._append_sampler_feedback_manifest(record)
+        return record
+
+    @staticmethod
+    def _prompt_with_visual_evidence(
+        sampler_prompt: str,
+        sampler_attached_images: List[Dict[str, Any]],
+    ) -> str:
+        """Append an LLM-visible description of dynamically attached visual evidence."""
+        if not any(r.get("kind") == "best_f_plot" for r in sampler_attached_images):
+            return sampler_prompt
+
+        visual_lines = ["[Attached Visual Evidence]"]
+        for record in sampler_attached_images:
+            image_index = record.get("image_index")
+            if record.get("kind") == "best_f_plot":
+                source_iter = record.get("source_best_iteration")
+                visual_lines.append(
+                    f"- Image {image_index}: candidate-derived best-so-far fitted "
+                    f"f(x0) curve from the run's optimizer"
+                    + (
+                        f" (best source iteration {source_iter})"
+                        if source_iter is not None
+                        else ""
+                    )
+                    + "; this is not ground truth. Use it only as feedback to "
+                    "improve the next skeleton."
+                )
+            else:
+                visual_lines.append(
+                    f"- Image {image_index}: observed training solution u(t,x0) "
+                    "heatmap supplied as a fixed observation anchor."
+                )
+        return f"{sampler_prompt.rstrip()}\n\n" + "\n".join(visual_lines)
+
+    def build_sampler_content_for_state(
+        self, state: GraphState
+    ) -> tuple[List[Dict[str, Any]], List[Dict[str, Any]], str]:
+        """Build the single dynamic multimodal sampler payload for a graph state.
+
+        Returns:
+            (OpenAI-compatible content blocks,
+             non-base64 sampler_attached_images provenance,
+             exact final prompt text sent to the LLM)
+        """
+        current_iteration = state.get("current_iteration")
+        sampler_attached_images = build_sampler_image_provenance_records(
+            self.sampler_image_inputs,
+            attached_iteration=int(current_iteration)
+            if current_iteration is not None
+            else None,
+        )
+
+        image_content_blocks = list(self.sampler_image_content_blocks)
+        best_f_record = self._build_best_f_feedback_record(
+            state,
+            image_index=len(sampler_attached_images) + 1,
+        )
+        if best_f_record is not None:
+            sampler_attached_images.append(best_f_record)
+            image_content_blocks.append(image_input_to_content_block(best_f_record["path"]))
+
+        final_prompt = self._prompt_with_visual_evidence(
+            state["sampler_prompt"],
+            sampler_attached_images,
+        )
+        content = build_sampler_message_content(
+            final_prompt,
+            image_content_blocks=image_content_blocks,
+        )
+        return content, sampler_attached_images, final_prompt
+
     @safe_node
     def sampler(self, state: GraphState) -> GraphState:
         """Sample new functions from LLM based on current state."""
-        message = HumanMessage(
-            content=build_sampler_message_content(
-                state["sampler_prompt"],
-                image_content_blocks=self.sampler_image_content_blocks,
-            )
+        content, sampler_attached_images, final_prompt = self.build_sampler_content_for_state(
+            state
         )
+        message = HumanMessage(content=content)
 
         # Dynamically create FunctionOutput class with the legacy term-list schema.
         FunctionOutput = create_function_output_class(
@@ -1281,7 +1476,14 @@ class evolution_chain(EvolutionBase):
         current_usage = state.get("token_usage") or {}
         current_usage.update(token_usage_update)
 
-        return {**state, "sampler_output": result, "token_usage": current_usage}
+        return {
+            **state,
+            "sampler_prompt": final_prompt,
+            "sampler_prompt_sent": final_prompt,
+            "sampler_attached_images": sampler_attached_images,
+            "sampler_output": result,
+            "token_usage": current_usage,
+        }
 
     @safe_node
     def parse_candidates(self, state: GraphState) -> GraphState:
@@ -1672,6 +1874,8 @@ class evolution_chain(EvolutionBase):
         evaluated_candidates = state.get("evaluated_candidates", [])
         func_names = self.get_func_names()
         prev_best_ode_system = state.get("best_ode_system")
+        current_iter = state.get("current_iteration", 0)
+        best_iteration_per_dim = (state.get("best_iteration_per_dim") or {}).copy()
 
         if not evaluated_candidates:
             return state
@@ -1688,7 +1892,13 @@ class evolution_chain(EvolutionBase):
                 "dim_opt_details": {},
                 "pair_reasoning": "Composite of best equations found so far.",
                 "term_reasonings": {},
+                "source_iteration_per_dim": {},
             }
+        new_best_ode_system.setdefault("source_iteration_per_dim", {})
+        for dim_name, iteration in best_iteration_per_dim.items():
+            new_best_ode_system["source_iteration_per_dim"].setdefault(
+                dim_name, iteration
+            )
 
         # 2. Per-dimension: keep the absolute best equation found so far.
         for func_name in func_names:
@@ -1738,6 +1948,8 @@ class evolution_chain(EvolutionBase):
                     new_best_ode_system["term_reasonings"][func_name] = best_offer_cand[
                         "term_reasonings"
                     ].get(func_name, [])
+                new_best_ode_system["source_iteration_per_dim"][func_name] = current_iter
+                best_iteration_per_dim[func_name] = current_iter
 
         # 3. Batch best (best of current generation) for observation / next prompt.
         batch_best_ode_system = {
@@ -1747,6 +1959,7 @@ class evolution_chain(EvolutionBase):
             "dim_opt_methods": {},
             "dim_opt_details": {},
             "term_reasonings": {},
+            "source_iteration_per_dim": {},
         }
         for func_name in func_names:
             best_score = float("inf")
@@ -1779,6 +1992,7 @@ class evolution_chain(EvolutionBase):
                     batch_best_ode_system["term_reasonings"][func_name] = best_cand[
                         "term_reasonings"
                     ].get(func_name, [])
+                batch_best_ode_system["source_iteration_per_dim"][func_name] = current_iter
 
         # Build func_list, params_list, generated_code from the composite global best.
         final_func_list = []
@@ -1827,6 +2041,7 @@ class evolution_chain(EvolutionBase):
             "best_ode_system": new_best_ode_system,
             "current_ode_system": batch_best_ode_system,
             "previous_generation_ode_system": prev_best_ode_system,
+            "best_iteration_per_dim": best_iteration_per_dim,
         }
         if self.post_select_best_hook is not None:
             return self.post_select_best_hook(self, state, selected_state)
