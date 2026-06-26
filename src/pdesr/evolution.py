@@ -9,10 +9,13 @@ present in the original DoLQ codebase has been removed; the loop is:
 """
 
 import base64
+import json
 import mimetypes
 import os
+import struct
 import time
 import warnings
+import zlib
 from datetime import datetime, timezone
 from typing import List, Optional, Callable, Dict, Any
 from abc import ABC, abstractmethod
@@ -60,6 +63,7 @@ SUPPORTED_SAMPLER_IMAGE_MIME_TYPES = {
     "image/webp",
 }
 MAX_SAMPLER_IMAGE_BYTES = 20 * 1024 * 1024
+SUPPORTED_SAMPLER_FEEDBACK_IMAGE_MODES = {"none", "best_f_plot"}
 
 
 def _is_url(value: str) -> bool:
