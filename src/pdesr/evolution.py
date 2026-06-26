@@ -492,6 +492,15 @@ def render_best_f_feedback_image(
         )
         _render_best_f_feedback_image_stdlib(x_grid, y_values, output_path)
 
+    source_score_value = None
+    if source_score is not None:
+        try:
+            source_score_value = float(source_score)
+            if not np.isfinite(source_score_value):
+                source_score_value = None
+        except (TypeError, ValueError):
+            source_score_value = None
+
     return {
         "kind": "best_f_plot",
         "source": "best_ode_system",
@@ -499,9 +508,7 @@ def render_best_f_feedback_image(
         "attached_iteration": attached_iteration,
         "image_index": image_index,
         "source_best_iteration": source_best_iteration,
-        "source_score": float(source_score)
-        if source_score is not None and np.isfinite(source_score)
-        else source_score,
+        "source_score": source_score_value,
         "source_score_name": source_score_name,
         "forcing_col": forcing_col,
         "source_code": code,
