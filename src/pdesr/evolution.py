@@ -2068,13 +2068,23 @@ class evolution_chain(EvolutionBase):
             new_best_ode_system = copy.deepcopy(current_ode_system)
             best_iteration_per_dim = {}
             current_iter = state.get("current_iteration", 0)
+            new_best_ode_system.setdefault("source_iteration_per_dim", {})
             if "dim_scores" in new_best_ode_system:
                 for dim in new_best_ode_system["dim_scores"]:
-                    best_iteration_per_dim[dim] = current_iter
+                    source_iter = new_best_ode_system["source_iteration_per_dim"].get(
+                        dim, current_iter
+                    )
+                    best_iteration_per_dim[dim] = source_iter
+                    new_best_ode_system["source_iteration_per_dim"][dim] = source_iter
         else:
             new_best_ode_system = copy.deepcopy(best_ode_system)
             best_iteration_per_dim = (state.get("best_iteration_per_dim") or {}).copy()
             current_iter = state.get("current_iteration", 0)
+            new_best_ode_system.setdefault("source_iteration_per_dim", {})
+            for dim_name, iteration in best_iteration_per_dim.items():
+                new_best_ode_system["source_iteration_per_dim"].setdefault(
+                    dim_name, iteration
+                )
 
             curr_scores = current_ode_system.get("dim_scores", {})
             best_scores = new_best_ode_system.get("dim_scores", {})
@@ -2106,7 +2116,13 @@ class evolution_chain(EvolutionBase):
                         new_best_ode_system["dim_params"][dim_name] = (
                             current_ode_system["dim_params"][dim_name]
                         )
-                    best_iteration_per_dim[dim_name] = current_iter
+                    source_iter = (
+                        current_ode_system.get("source_iteration_per_dim") or {}
+                    ).get(dim_name, current_iter)
+                    best_iteration_per_dim[dim_name] = source_iter
+                    new_best_ode_system["source_iteration_per_dim"][
+                        dim_name
+                    ] = source_iter
 
         return {
             **state,
