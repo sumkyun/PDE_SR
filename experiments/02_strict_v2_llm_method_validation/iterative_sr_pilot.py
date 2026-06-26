@@ -70,6 +70,17 @@ STATUS_VALUES = {
 }
 
 
+def sampler_message_content_for_state(evolution_module: Any, chain: Any, state: dict[str, Any]):
+    """Use dynamic sampler content when evolution.py provides it, else legacy static images."""
+    dynamic_builder = getattr(chain, "build_sampler_content_for_state", None)
+    if callable(dynamic_builder):
+        return dynamic_builder(state)
+    return evolution_module.build_sampler_message_content(
+        state["sampler_prompt"],
+        image_content_blocks=getattr(chain, "sampler_image_content_blocks", []),
+    )
+
+
 def accounting_row(problem: str, model: str, root: str | Path, status: str, **extra) -> dict[str, Any]:
     if status not in STATUS_VALUES:
         raise ValueError(f"bad iterative SR status: {status}")
@@ -114,10 +125,7 @@ def make_strict_sampler(raw_dir: Path):
     @evolution.safe_node
     def strict_sampler(self, state):
         message = HumanMessage(
-            content=evolution.build_sampler_message_content(
-                state["sampler_prompt"],
-                image_content_blocks=getattr(self, "sampler_image_content_blocks", []),
-            )
+            content=sampler_message_content_for_state(evolution, self, state)
         )
         FunctionOutput = create_function_output_class(dim=self.dim, num_equations=self.num_equations, max_params=self.max_params, field_names=self.llm_field_names)
         raw_msg = self.llm.invoke([message])
@@ -324,6 +332,7 @@ def run_problem(
     post_select_best_hook: Any = None,
     sampler_node_factory: Any = None,
     sampler_image_inputs: Any = None,
+    sampler_feedback_image_mode: str = "static",
 ) -> dict[str, Any]:
     root_path = Path(root)
     if not root_path.is_absolute():
@@ -364,6 +373,7 @@ def run_problem(
             main_kwargs["sampler_api_key"] = api_key
             if sampler_image_inputs is not None:
                 main_kwargs["sampler_image_inputs"] = sampler_image_inputs
+            main_kwargs["sampler_feedback_image_mode"] = sampler_feedback_image_mode
             main_mod.main(
                 problem_name=problem,
                 evolution_num=evolution_num,
@@ -429,6 +439,18 @@ def parse_args(argv: list[str] | None = None):
             "or a data:image URL. Use a vision-capable model."
         ),
     )
+    p.add_argument(
+        "--sampler-feedback-image-mode",
+        "--sampler_feedback_image_mode",
+        dest="sampler_feedback_image_mode",
+        choices=("static", "best_f_plot"),
+        default="static",
+        help=(
+            "Sampler feedback image mode. Default 'static' preserves text-only "
+            "and explicit --sampler-image behavior; 'best_f_plot' opts into "
+            "dynamic best-f plot feedback when supported by pdesr.evolution."
+        ),
+    )
     p.add_argument("--resume", action="store_true", help="Resume an existing iterative_sr output directory and skip completed problems")
     return p.parse_args(argv)
 
@@ -472,6 +494,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
             "evolution_num": args.evolution_num,
             "prompt_variant": args.prompt_variant,
             "sampler_image_inputs": list(args.sampler_image or []),
+            "sampler_feedback_image_mode": args.sampler_feedback_image_mode,
         },
     )
     api_key = load_key()
@@ -503,6 +526,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
             args.max_params,
             args.prompt_variant,
             sampler_image_inputs=args.sampler_image,
+            sampler_feedback_image_mode=args.sampler_feedback_image_mode,
         )
         write_json(out_dir / "results" / f"{problem}.json", row)
         rows = [r for r in rows if r.get("problem") != problem]

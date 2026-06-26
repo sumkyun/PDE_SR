@@ -12,6 +12,7 @@ the Sampler + numerical-optimizer loop only.
 import os
 import warnings
 import argparse
+import inspect
 import platform
 import sys
 from typing import Callable, Dict, Any, List, Optional
@@ -60,6 +61,31 @@ from .compare import is_better_than
 warnings.filterwarnings("ignore")
 load_dotenv(".env")
 LOGGER = get_experiment_logger(__name__)
+
+
+SAMPLER_FEEDBACK_IMAGE_MODES = ("static", "best_f_plot")
+
+
+def _callable_accepts_keyword(callable_obj: Callable[..., Any], keyword: str) -> bool:
+    """Return whether ``callable_obj`` can accept ``keyword``.
+
+    This keeps main.py forward-compatible with evolution.py changes owned by
+    another lane while preserving current behavior when the optional parameter
+    is not present yet.
+    """
+    try:
+        signature = inspect.signature(callable_obj)
+    except (TypeError, ValueError):
+        return False
+    return any(
+        parameter.kind is inspect.Parameter.VAR_KEYWORD
+        or (
+            parameter.name == keyword
+            and parameter.kind
+            in (inspect.Parameter.KEYWORD_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        )
+        for parameter in signature.parameters.values()
+    )
 
 
 def _read_linux_cpu_model() -> Optional[str]:
@@ -554,11 +580,17 @@ def main(
     post_select_best_hook: Optional[Callable[..., Dict[str, Any]]] = None,
     sampler_api_key: Optional[str] = None,
     sampler_image_inputs: Optional[List[str]] = None,
+    sampler_feedback_image_mode: str = "static",
 ) -> None:
     """Main execution function."""
     configure_experiment_logging()
     LOGGER.info("Using device: cpu")
     start_time = datetime.now().strftime("%Y%m%d_%H%M%S")
+    if sampler_feedback_image_mode not in SAMPLER_FEEDBACK_IMAGE_MODES:
+        raise ValueError(
+            "sampler_feedback_image_mode must be one of "
+            f"{', '.join(SAMPLER_FEEDBACK_IMAGE_MODES)}"
+        )
     sampler_image_inputs = normalize_sampler_image_inputs(
         sampler_image_inputs,
         base_dir=Path.cwd(),
@@ -589,27 +621,30 @@ def main(
     except Exception as e:
         LOGGER.warning("Could not load raw grids for %s: %s", problem_name, e)
 
-    evo = evolution_chain(
-        df_train=df_train,
-        df_test_id=df_test_id,
-        df_test_ood=df_test_ood,
-        max_params=max_params,
-        dim=dim,
-        num_equations=num_equations,
-        de_tolerance=de_tolerance,
-        bfgs_tolerance=bfgs_tolerance,
-        sampler_model_name=sampler_model_name,
-        eval_mode=eval_mode,
-        raw_grids=raw_grids,
-        problem_name=problem_name,
-        pde_params_loader=pde_params_loader,
-        sampler_node=sampler_node,
-        sampler_prompt_builder=sampler_prompt_builder,
-        validate_terms_fn=validate_terms_fn,
-        post_select_best_hook=post_select_best_hook,
-        sampler_api_key=sampler_api_key,
-        sampler_image_inputs=sampler_image_inputs,
-    )
+    evolution_kwargs = {
+        "df_train": df_train,
+        "df_test_id": df_test_id,
+        "df_test_ood": df_test_ood,
+        "max_params": max_params,
+        "dim": dim,
+        "num_equations": num_equations,
+        "de_tolerance": de_tolerance,
+        "bfgs_tolerance": bfgs_tolerance,
+        "sampler_model_name": sampler_model_name,
+        "eval_mode": eval_mode,
+        "raw_grids": raw_grids,
+        "problem_name": problem_name,
+        "pde_params_loader": pde_params_loader,
+        "sampler_node": sampler_node,
+        "sampler_prompt_builder": sampler_prompt_builder,
+        "validate_terms_fn": validate_terms_fn,
+        "post_select_best_hook": post_select_best_hook,
+        "sampler_api_key": sampler_api_key,
+        "sampler_image_inputs": sampler_image_inputs,
+    }
+    if _callable_accepts_keyword(evolution_chain, "sampler_feedback_image_mode"):
+        evolution_kwargs["sampler_feedback_image_mode"] = sampler_feedback_image_mode
+    evo = evolution_chain(**evolution_kwargs)
 
     config = RunnableConfig(
         recursion_limit=recursion_limit,
@@ -636,6 +671,10 @@ def main(
     iteration_json_dir = logs_dir / "iteration_json"
     iteration_json_dir.mkdir(parents=True, exist_ok=True)
     configure_experiment_logging(logs_dir)
+    sampler_feedback_dir = logs_dir / "sampler_feedback"
+    set_sampler_feedback_dir = getattr(evo, "set_sampler_feedback_dir", None)
+    if callable(set_sampler_feedback_dir):
+        set_sampler_feedback_dir(sampler_feedback_dir)
 
     print_experiment_config(
         problem_name,
@@ -673,6 +712,8 @@ def main(
         "max_retries": max_retries,
         "sampler_model_name": sampler_model_name,
         "sampler_image_inputs": summarize_sampler_image_inputs(sampler_image_inputs),
+        "sampler_feedback_image_mode": sampler_feedback_image_mode,
+        "sampler_feedback_dir": str(sampler_feedback_dir),
         "num_equations": num_equations,
         "de_tolerance": de_tolerance,
         "bfgs_tolerance": bfgs_tolerance,
@@ -777,6 +818,17 @@ if __name__ == "__main__":
             "or a data:image URL. Use a vision-capable model."
         ),
     )
+    parser.add_argument(
+        "--sampler_feedback_image_mode",
+        "--sampler-feedback-image-mode",
+        choices=SAMPLER_FEEDBACK_IMAGE_MODES,
+        default="static",
+        help=(
+            "Sampler feedback image mode. 'static' preserves text-only/default "
+            "and explicit --sampler_image behavior; 'best_f_plot' opts into "
+            "dynamic best-f plot feedback when supported by the evolution chain."
+        ),
+    )
 
     args = parser.parse_args()
 
@@ -796,4 +848,5 @@ if __name__ == "__main__":
         bfgs_tolerance=args.bfgs_tolerance,
         eval_mode=args.eval_mode,
         sampler_image_inputs=args.sampler_image,
+        sampler_feedback_image_mode=args.sampler_feedback_image_mode,
     )
