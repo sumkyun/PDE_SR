@@ -408,6 +408,17 @@ def validate_strict_v3_candidate_count(
     return True, ""
 
 
+def sampler_message_content_for_state(evolution_module: Any, chain: Any, state: dict[str, Any]):
+    """Use dynamic sampler content when evolution.py provides it, else legacy static images."""
+    dynamic_builder = getattr(chain, "build_sampler_content_for_state", None)
+    if callable(dynamic_builder):
+        return dynamic_builder(state)
+    return evolution_module.build_sampler_message_content(
+        state["sampler_prompt"],
+        image_content_blocks=getattr(chain, "sampler_image_content_blocks", []),
+    )
+
+
 def make_strict_v3_rhs_sampler(raw_dir: Path):
     """Sampler node for strict-v3 RHS-expression JSON."""
     import evolution
@@ -418,10 +429,7 @@ def make_strict_v3_rhs_sampler(raw_dir: Path):
     @evolution.safe_node
     def strict_v3_rhs_sampler(self, state):
         message = HumanMessage(
-            content=evolution.build_sampler_message_content(
-                state["sampler_prompt"],
-                image_content_blocks=getattr(self, "sampler_image_content_blocks", []),
-            )
+            content=sampler_message_content_for_state(evolution, self, state)
         )
         FunctionOutput = create_function_output_class(
             dim=self.dim,
@@ -1119,6 +1127,18 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     ap.add_argument(
+        "--sampler-feedback-image-mode",
+        "--sampler_feedback_image_mode",
+        dest="sampler_feedback_image_mode",
+        choices=("static", "best_f_plot"),
+        default="static",
+        help=(
+            "Sampler feedback image mode. Default 'static' preserves text-only "
+            "and explicit --sampler-image behavior; 'best_f_plot' opts into "
+            "dynamic best-f plot feedback when supported by pdesr.evolution."
+        ),
+    )
+    ap.add_argument(
         "--derivative-source",
         choices=("sr_csv", "rhs_sidecar"),
         default="sr_csv",
@@ -1228,6 +1248,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             ),
             post_select_best_hook=post_select_hook,
             sampler_image_inputs=args.sampler_image,
+            sampler_feedback_image_mode=args.sampler_feedback_image_mode,
         )
         row["derivative_source"] = args.derivative_source
         if args.derivative_source == "rhs_sidecar":
@@ -1289,6 +1310,7 @@ def run_config(args: argparse.Namespace, root: Path, cases: list[str]) -> dict[s
         "prompt_variant_note": PROMPT_VARIANT_NOTES.get(args.prompt_variant),
         "hypothesis_feedback": args.hypothesis_feedback,
         "sampler_image_inputs": list(getattr(args, "sampler_image", []) or []),
+        "sampler_feedback_image_mode": getattr(args, "sampler_feedback_image_mode", "static"),
         "derivative_source": derivative_source,
         "sidecar_root": str(sidecar_root) if sidecar_root is not None else "",
         "dry_run_hypothesis": args.dry_run_hypothesis,
