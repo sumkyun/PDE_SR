@@ -63,7 +63,7 @@ load_dotenv(".env")
 LOGGER = get_experiment_logger(__name__)
 
 
-SAMPLER_FEEDBACK_IMAGE_MODES = ("static", "best_f_plot")
+SAMPLER_FEEDBACK_IMAGE_MODES = ("none", "best_f_plot")
 
 
 def _callable_accepts_keyword(callable_obj: Callable[..., Any], keyword: str) -> bool:
@@ -580,7 +580,7 @@ def main(
     post_select_best_hook: Optional[Callable[..., Dict[str, Any]]] = None,
     sampler_api_key: Optional[str] = None,
     sampler_image_inputs: Optional[List[str]] = None,
-    sampler_feedback_image_mode: str = "static",
+    sampler_feedback_image_mode: str = "none",
 ) -> None:
     """Main execution function."""
     configure_experiment_logging()
@@ -671,7 +671,7 @@ def main(
     iteration_json_dir = logs_dir / "iteration_json"
     iteration_json_dir.mkdir(parents=True, exist_ok=True)
     configure_experiment_logging(logs_dir)
-    sampler_feedback_dir = logs_dir / "sampler_feedback"
+    sampler_feedback_dir = logs_dir / "sampler_feedback_images"
     set_sampler_feedback_dir = getattr(evo, "set_sampler_feedback_dir", None)
     if callable(set_sampler_feedback_dir):
         set_sampler_feedback_dir(sampler_feedback_dir)
@@ -822,9 +822,9 @@ if __name__ == "__main__":
         "--sampler_feedback_image_mode",
         "--sampler-feedback-image-mode",
         choices=SAMPLER_FEEDBACK_IMAGE_MODES,
-        default="static",
+        default="none",
         help=(
-            "Sampler feedback image mode. 'static' preserves text-only/default "
+            "Sampler feedback image mode. 'none' preserves text-only/default "
             "and explicit --sampler_image behavior; 'best_f_plot' opts into "
             "dynamic best-f plot feedback when supported by the evolution chain."
         ),
