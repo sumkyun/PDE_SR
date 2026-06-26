@@ -70,14 +70,33 @@ STATUS_VALUES = {
 }
 
 
-def sampler_message_content_for_state(evolution_module: Any, chain: Any, state: dict[str, Any]):
-    """Use dynamic sampler content when evolution.py provides it, else legacy static images."""
+def sampler_message_content_for_state(
+    evolution_module: Any,
+    chain: Any,
+    state: dict[str, Any],
+) -> tuple[Any, list[Any], str]:
+    """Return sampler message content plus sent-prompt/image provenance.
+
+    Newer evolution.py implementations return
+    ``(content, sampler_attached_images, final_prompt)`` from
+    ``build_sampler_content_for_state``.  Older implementations only know about
+    static ``--sampler-image`` content blocks, which remain unchanged here.
+    """
     dynamic_builder = getattr(chain, "build_sampler_content_for_state", None)
     if callable(dynamic_builder):
-        return dynamic_builder(state)
-    return evolution_module.build_sampler_message_content(
+        payload = dynamic_builder(state)
+        if isinstance(payload, tuple):
+            content = payload[0]
+            sampler_attached_images = list(payload[1] if len(payload) > 1 else [])
+            final_prompt = str(payload[2] if len(payload) > 2 else state["sampler_prompt"])
+            return content, sampler_attached_images, final_prompt
+        return payload, [], str(state["sampler_prompt"])
+    content = evolution_module.build_sampler_message_content(
         state["sampler_prompt"],
         image_content_blocks=getattr(chain, "sampler_image_content_blocks", []),
+    )
+    return content, list(getattr(chain, "sampler_image_inputs", []) or []), str(
+        state["sampler_prompt"]
     )
 
 
@@ -124,9 +143,12 @@ def make_strict_sampler(raw_dir: Path):
 
     @evolution.safe_node
     def strict_sampler(self, state):
-        message = HumanMessage(
-            content=sampler_message_content_for_state(evolution, self, state)
+        content, sampler_attached_images, final_prompt = sampler_message_content_for_state(
+            evolution,
+            self,
+            state,
         )
+        message = HumanMessage(content=content)
         FunctionOutput = create_function_output_class(dim=self.dim, num_equations=self.num_equations, max_params=self.max_params, field_names=self.llm_field_names)
         raw_msg = self.llm.invoke([message])
         raw_content = _raw_model_content(raw_msg)
@@ -137,8 +159,10 @@ def make_strict_sampler(raw_dir: Path):
             "problem": self.problem_name,
             "iteration": iteration,
             "sampler_prompt": state["sampler_prompt"],
+            "sampler_prompt_sent": final_prompt,
+            "sampler_attached_images": sampler_attached_images,
             "hypothesis_guidance_in_prompt": bool(
-                hypothesis_guidance and hypothesis_guidance in state["sampler_prompt"]
+                hypothesis_guidance and hypothesis_guidance in final_prompt
             ),
             "raw_content": raw_content,
             "parse_ok": False,
@@ -169,7 +193,14 @@ def make_strict_sampler(raw_dir: Path):
             token_usage_update["sampler"] = {"input": usage.get("input_tokens", 0), "output": usage.get("output_tokens", 0)}
         current_usage = state.get("token_usage") or {}
         current_usage.update(token_usage_update)
-        return {**state, "sampler_output": result, "token_usage": current_usage, "strict_v2_raw_response_path": str(raw_path)}
+        return {
+            **state,
+            "sampler_output": result,
+            "token_usage": current_usage,
+            "strict_v2_raw_response_path": str(raw_path),
+            "sampler_prompt_sent": final_prompt,
+            "sampler_attached_images": sampler_attached_images,
+        }
 
     return strict_sampler
 
@@ -332,7 +363,7 @@ def run_problem(
     post_select_best_hook: Any = None,
     sampler_node_factory: Any = None,
     sampler_image_inputs: Any = None,
-    sampler_feedback_image_mode: str = "static",
+    sampler_feedback_image_mode: str = "none",
 ) -> dict[str, Any]:
     root_path = Path(root)
     if not root_path.is_absolute():
@@ -443,10 +474,10 @@ def parse_args(argv: list[str] | None = None):
         "--sampler-feedback-image-mode",
         "--sampler_feedback_image_mode",
         dest="sampler_feedback_image_mode",
-        choices=("static", "best_f_plot"),
-        default="static",
+        choices=("none", "best_f_plot"),
+        default="none",
         help=(
-            "Sampler feedback image mode. Default 'static' preserves text-only "
+            "Sampler feedback image mode. Default 'none' preserves text-only "
             "and explicit --sampler-image behavior; 'best_f_plot' opts into "
             "dynamic best-f plot feedback when supported by pdesr.evolution."
         ),
