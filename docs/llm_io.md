@@ -279,6 +279,59 @@ python main.py \
 - 이 단계의 완료 기준은 offline smoke다. 이미지 생성, sampler payload 연결, text-only regression
   검증은 포함하지만 live LLM 성능 비교나 과학적 결론은 포함하지 않는다.
 
+
+---
+
+## 자동 sampler feedback 이미지 모드
+
+`--sampler_image`는 사용자가 직접 지정한 정적 이미지 입력이다. 별도로, 최신 strict sampler
+실험은 실행 중 관측/피드백 이미지를 만들어 sampler call에 붙이는 자동 feedback 모드를 사용할 수
+있다. 이 모드는 기본값이 text-only이도록 **명시적으로 opt-in** 해야 한다.
+
+```bash
+python main.py \
+  --problem_name ID_01 \
+  --evolution_num 2 \
+  --sampler_feedback_image_mode best_f_plot
+```
+
+계약:
+
+- 기본 실행은 자동 feedback 이미지를 만들거나 첨부하지 않는다.
+- `--sampler_feedback_image_mode best_f_plot`를 명시한 실행만 자동 이미지를 첨부한다.
+- 정적 `--sampler_image <path-or-url>` 입력과는 별개다. 정적 이미지는 사용자가 넘긴 그대로 모든
+  sampler call에 붙고, feedback 이미지는 현재 run의 상태에서 생성된다.
+- 1회차 sampler call에는 train 구간 observed `u(t,x0)` 이미지처럼 관측 가능한 데이터만 들어간다.
+  아직 최적화된 previous/best attempt가 없으므로 `best_f_plot`은 넣지 않는다.
+- 2회차 이후 sampler call에는 observed `u(t,x0)`에 더해 현재까지의 best optimized `f(x0)` plot을
+  넣을 수 있다. 이 plot은 optimizer가 실제로 평가한 best attempt를 시각화한 피드백이며 true
+  formula나 benchmark metadata가 아니다.
+- strict-v2/v3 custom sampler 경로도 같은 동적 payload builder를 사용해야 한다. 프롬프트 text,
+  정적 sampler images, 자동 feedback images가 서로 다른 코드 경로에서 따로 조립되면 회귀 위험이
+  커진다.
+
+자동 feedback artifact는 run logs 아래에 저장되어야 하며, 이미지와 함께 provenance를 남겨야 한다.
+provenance에는 최소한 다음을 기록한다.
+
+| 필드 | 의미 |
+|---|---|
+| `sampler_feedback_image_mode` | 실행에 사용한 feedback mode, 예: `best_f_plot` |
+| `sampler_prompt_sent` | 이미지와 함께 실제 sampler에 전달한 텍스트 프롬프트 |
+| `iteration` | 현재 sampler iteration |
+| `source_iteration_per_dim` | 각 이미지 차원/패널이 어느 iteration의 관측 또는 best attempt에서 왔는지 |
+| `images` | 생성/첨부한 이미지 경로와 역할, 예: `observed_u`, `best_f_plot` |
+| `best_attempt` | best plot이 있을 때 해당 optimized expression/score를 식별할 수 있는 요약 |
+
+주의:
+
+- feedback 이미지에는 true formula, problem id에서 유도되는 family label, grammar/shape bucket,
+  후보 family 같은 hidden metadata를 넣지 않는다.
+- matplotlib이 없는 환경에서도 실행이 깨지면 안 된다. PNG fallback은 dependency-free로 동작하거나,
+  최소한 이미지 생성 실패가 text-only sampler 실행을 막지 않아야 한다.
+- 이 모드는 LLM에 더 많은 관측 evidence를 주기 위한 I/O 옵션이다. 성능 개선 여부는 별도 실험으로
+  검증해야 하며, docs/verification 단계에서는 prompt payload, provenance, fallback, 기존 text-only
+  회귀 여부를 확인한다.
+
 ---
 
 ## RHS → 함수 코드 변환
