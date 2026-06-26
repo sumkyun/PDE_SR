@@ -221,6 +221,66 @@ LLM은 후보마다 `f.expression` 하나를 낸다. `f.expression`은 RHS expre
 
 ---
 
+## 선택적 이미지 입력
+
+기본 Sampler 입력은 텍스트 프롬프트 하나지만, 멀티모달 실험을 위해 같은 sampler call에 이미지를
+붙일 수 있다. CLI에서는 `--sampler_image` 또는 `--sampler-image`를 반복해서 전달한다.
+
+현재 1차 멀티모달 smoke의 canonical 이미지 입력은 **train 구간 observed `u(t,x0)` heatmap** 이다.
+이미지는 실행 중 자동으로 찾지 않는다. 먼저 benchmark 이미지들을 `data/` 아래에 미리 생성한 뒤,
+실행할 때 그 PNG 경로를 명시적으로 붙인다.
+
+```bash
+python gen_data/generate_multimodal_sampler_images.py --overwrite
+```
+
+기본 출력 위치:
+
+```text
+data/benchmarks/multimodal_sampler_images/legacy_2d_train_heatmaps/
+  ID_01_train_u_heatmap.png
+  ID_02_train_u_heatmap.png
+  WAVE_001_train_u_heatmap.png
+  ...
+  manifest.csv
+  manifest.json
+```
+
+이 smoke set은 로컬 legacy raw grids인 `data/2D/ID_01.csv`, `ID_02.csv`,
+`WAVE_001.csv` … `WAVE_005.csv` 에서 만든다. `_ood.csv` 는 이미지에 넣지 않는다.
+SR target CSV의 `x*_t` 컬럼, true formula, candidate family, grammar/shape bucket 같은 hidden
+metadata도 이미지에 넣지 않는다.
+
+```bash
+python main.py \
+  --problem_name ID_01 \
+  --evolution_num 1 \
+  --sampler_model_name <vision-capable-openrouter-model> \
+  --sampler_image data/benchmarks/multimodal_sampler_images/legacy_2d_train_heatmaps/ID_01_train_u_heatmap.png
+```
+
+허용 입력:
+
+- 로컬 `PNG`, `JPEG`, `GIF`, `WebP` 파일
+- `http(s)` 이미지 URL
+- `data:image/...` URL
+
+로컬 파일은 내부에서 base64 `data:image/...` URL로 변환되어 텍스트 content block 뒤에
+`image_url` content block으로 붙는다. 기존 텍스트-only 실행은 `--sampler_image`를 주지 않으면
+동일하게 유지된다.
+
+주의:
+
+- 모델이 vision 입력과 현재 JSON/structured-output 계약을 둘 다 처리할 수 있어야 한다.
+- 이미지는 LLM이 볼 수 있는 추가 관측 evidence일 뿐이며, hidden metadata/true formula 누설 금지
+  원칙은 그대로 유지된다.
+- 자동 benchmark-image lookup flag는 없다. 문제명에서 이미지를 추론하지 말고, 항상
+  `--sampler_image <png>` 로 명시한다.
+- 이 단계의 완료 기준은 offline smoke다. 이미지 생성, sampler payload 연결, text-only regression
+  검증은 포함하지만 live LLM 성능 비교나 과학적 결론은 포함하지 않는다.
+
+---
+
 ## RHS → 함수 코드 변환
 
 시스템은 LLM이 낸 RHS expression을 optimizer가 실행할 수 있는 함수로 감싼다.

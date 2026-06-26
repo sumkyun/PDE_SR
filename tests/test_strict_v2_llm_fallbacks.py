@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import unittest
 
 from tests.experiment_imports import strict_v2
@@ -10,6 +11,7 @@ count_status = strict_v2.pilot_utils.count_status
 validate_strict_v2_term = strict_v2.strict_v2_terms.validate_strict_v2_term
 validate_strict_v2_terms = strict_v2.strict_v2_terms.validate_strict_v2_terms
 strict_v2_sampler_prompt = strict_v2.strict_v2_terms.strict_v2_sampler_prompt
+iterative_sr_pilot = strict_v2.iterative_sr_pilot
 
 
 class StrictV2TermValidatorTests(unittest.TestCase):
@@ -98,6 +100,29 @@ class StrictV2AccountingTests(unittest.TestCase):
         self.assertEqual(counts["parse_error_count"], 1)
         self.assertEqual(counts["validation_error_count"], 1)
         self.assertEqual(counts["fallback_count"], 1)
+
+
+class StrictV2SamplerImageCliTests(unittest.TestCase):
+    def test_sampler_image_cli_collects_repeated_inputs(self):
+        args = iterative_sr_pilot.parse_args(
+            [
+                "--sampler-image",
+                "figures/train_u.png",
+                "--sampler_image",
+                "https://example.test/train_u.webp",
+            ]
+        )
+
+        self.assertEqual(
+            args.sampler_image,
+            ["figures/train_u.png", "https://example.test/train_u.webp"],
+        )
+
+    def test_run_problem_accepts_sampler_image_inputs(self):
+        self.assertIn(
+            "sampler_image_inputs",
+            inspect.signature(iterative_sr_pilot.run_problem).parameters,
+        )
 
 
 if __name__ == "__main__":

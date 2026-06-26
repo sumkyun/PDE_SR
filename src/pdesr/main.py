@@ -29,6 +29,8 @@ from .evolution import (
     init_score,
     start_runtime_metrics,
     finish_runtime_metrics,
+    normalize_sampler_image_inputs,
+    summarize_sampler_image_inputs,
 )
 from .config import (
     DEFAULT_NUM_EQUATIONS,
@@ -551,11 +553,16 @@ def main(
     validate_terms_fn: Optional[Callable[..., tuple[bool, str]]] = None,
     post_select_best_hook: Optional[Callable[..., Dict[str, Any]]] = None,
     sampler_api_key: Optional[str] = None,
+    sampler_image_inputs: Optional[List[str]] = None,
 ) -> None:
     """Main execution function."""
     configure_experiment_logging()
     LOGGER.info("Using device: cpu")
     start_time = datetime.now().strftime("%Y%m%d_%H%M%S")
+    sampler_image_inputs = normalize_sampler_image_inputs(
+        sampler_image_inputs,
+        base_dir=Path.cwd(),
+    )
 
     dataframes_loader = dataframes_loader or load_dataframes
     describe_loader = describe_loader or create_describe
@@ -601,6 +608,7 @@ def main(
         validate_terms_fn=validate_terms_fn,
         post_select_best_hook=post_select_best_hook,
         sampler_api_key=sampler_api_key,
+        sampler_image_inputs=sampler_image_inputs,
     )
 
     config = RunnableConfig(
@@ -664,6 +672,7 @@ def main(
         "timeout": timeout,
         "max_retries": max_retries,
         "sampler_model_name": sampler_model_name,
+        "sampler_image_inputs": summarize_sampler_image_inputs(sampler_image_inputs),
         "num_equations": num_equations,
         "de_tolerance": de_tolerance,
         "bfgs_tolerance": bfgs_tolerance,
@@ -756,6 +765,18 @@ if __name__ == "__main__":
         default="residual",
         help="Candidate evaluation mode: residual (default) or forward (PDE solve)",
     )
+    parser.add_argument(
+        "--sampler_image",
+        "--sampler-image",
+        dest="sampler_image",
+        action="append",
+        default=[],
+        help=(
+            "Attach an image to each sampler LLM call. May be repeated. "
+            "Accepts a local PNG/JPEG/GIF/WebP path, an http(s) image URL, "
+            "or a data:image URL. Use a vision-capable model."
+        ),
+    )
 
     args = parser.parse_args()
 
@@ -774,4 +795,5 @@ if __name__ == "__main__":
         de_tolerance=args.de_tolerance,
         bfgs_tolerance=args.bfgs_tolerance,
         eval_mode=args.eval_mode,
+        sampler_image_inputs=args.sampler_image,
     )

@@ -8,6 +8,8 @@ present in the original DoLQ codebase has been removed; the loop is:
         -> evaluate_candidates -> select_best -> update_global_best -> END
 """
 
+import base64
+import mimetypes
 import os
 import time
 import warnings
@@ -15,6 +17,7 @@ from datetime import datetime, timezone
 from typing import List, Optional, Callable, Dict, Any
 from abc import ABC, abstractmethod
 from functools import wraps
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -49,6 +52,156 @@ from .io_utils import get_experiment_logger
 
 
 LOGGER = get_experiment_logger(__name__)
+
+SUPPORTED_SAMPLER_IMAGE_MIME_TYPES = {
+    "image/jpeg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+}
+MAX_SAMPLER_IMAGE_BYTES = 20 * 1024 * 1024
+
+
+def _is_url(value: str) -> bool:
+    return value.startswith(("http://", "https://"))
+
+
+def _is_data_image_url(value: str) -> bool:
+    return value.startswith("data:image/")
+
+
+def _mime_type_from_data_url(value: str) -> str:
+    header, _, _payload = value.partition(",")
+    mime_part = header.removeprefix("data:").split(";", 1)[0]
+    return mime_part or "application/octet-stream"
+
+
+def _local_image_to_data_url(image_path: Path) -> tuple[str, str, int]:
+    """Encode a local image as an OpenAI/OpenRouter-compatible data URL."""
+    path = image_path.expanduser()
+    if not path.exists():
+        raise FileNotFoundError(f"Sampler image input not found: {path}")
+    if not path.is_file():
+        raise ValueError(f"Sampler image input must be a file: {path}")
+
+    mime_type, _ = mimetypes.guess_type(path.name)
+    if mime_type not in SUPPORTED_SAMPLER_IMAGE_MIME_TYPES:
+        supported = ", ".join(sorted(SUPPORTED_SAMPLER_IMAGE_MIME_TYPES))
+        raise ValueError(
+            f"Unsupported sampler image type for {path}: {mime_type!r}. "
+            f"Supported MIME types: {supported}"
+        )
+
+    image_bytes = path.read_bytes()
+    byte_count = len(image_bytes)
+    if byte_count > MAX_SAMPLER_IMAGE_BYTES:
+        raise ValueError(
+            f"Sampler image input is too large: {path} has {byte_count} bytes "
+            f"(limit {MAX_SAMPLER_IMAGE_BYTES})"
+        )
+    encoded = base64.b64encode(image_bytes).decode("ascii")
+    return f"data:{mime_type};base64,{encoded}", mime_type, byte_count
+
+
+def normalize_sampler_image_inputs(
+    image_inputs: Optional[List[str]],
+    base_dir: Optional[Path] = None,
+) -> List[str]:
+    """Resolve local sampler image paths while leaving URLs/data URLs untouched."""
+    normalized: List[str] = []
+    for raw_value in image_inputs or []:
+        value = str(raw_value)
+        if _is_url(value) or _is_data_image_url(value):
+            normalized.append(value)
+            continue
+        path = Path(value).expanduser()
+        if not path.is_absolute() and base_dir is not None:
+            path = Path(base_dir) / path
+        normalized.append(str(path))
+    return normalized
+
+
+def image_input_to_content_block(image_input: str) -> Dict[str, Any]:
+    """Convert one image reference into an OpenAI-compatible chat content block.
+
+    ``image_input`` may be an http(s) URL, a ``data:image/...`` URL, or a local
+    raster image path. Local files are encoded as data URLs so the sampler can be
+    run through OpenRouter's OpenAI-compatible chat API without extra hosting.
+    """
+    value = str(image_input)
+    if _is_url(value):
+        return {"type": "image_url", "image_url": {"url": value}}
+    if _is_data_image_url(value):
+        mime_type = _mime_type_from_data_url(value)
+        if mime_type not in SUPPORTED_SAMPLER_IMAGE_MIME_TYPES:
+            supported = ", ".join(sorted(SUPPORTED_SAMPLER_IMAGE_MIME_TYPES))
+            raise ValueError(
+                f"Unsupported sampler data URL image type: {mime_type!r}. "
+                f"Supported MIME types: {supported}"
+            )
+        return {"type": "image_url", "image_url": {"url": value}}
+
+    data_url, _mime_type, _byte_count = _local_image_to_data_url(Path(value))
+    return {"type": "image_url", "image_url": {"url": data_url}}
+
+
+def build_sampler_image_content_blocks(
+    image_inputs: Optional[List[str]],
+) -> List[Dict[str, Any]]:
+    """Build immutable image content blocks for sampler LLM messages."""
+    return [image_input_to_content_block(value) for value in image_inputs or []]
+
+
+def build_sampler_message_content(
+    sampler_prompt: str,
+    image_inputs: Optional[List[str]] = None,
+    image_content_blocks: Optional[List[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+    """Return the multimodal content list sent in the HumanMessage."""
+    blocks = (
+        list(image_content_blocks)
+        if image_content_blocks is not None
+        else build_sampler_image_content_blocks(image_inputs)
+    )
+    return [
+        {"type": "text", "text": sampler_prompt},
+        *blocks,
+    ]
+
+
+def summarize_sampler_image_inputs(
+    image_inputs: Optional[List[str]],
+) -> List[Dict[str, Any]]:
+    """Create a non-base64 summary safe to store in run metadata."""
+    summary: List[Dict[str, Any]] = []
+    for raw_value in image_inputs or []:
+        value = str(raw_value)
+        if _is_url(value):
+            summary.append({"source": "url", "url": value})
+            continue
+        if _is_data_image_url(value):
+            mime_type = _mime_type_from_data_url(value)
+            payload_chars = max(0, len(value.partition(",")[2]))
+            summary.append(
+                {
+                    "source": "data_url",
+                    "mime_type": mime_type,
+                    "payload_chars": payload_chars,
+                }
+            )
+            continue
+
+        path = Path(value).expanduser()
+        mime_type, _ = mimetypes.guess_type(path.name)
+        summary.append(
+            {
+                "source": "file",
+                "path": str(path),
+                "mime_type": mime_type,
+                "bytes": path.stat().st_size if path.exists() and path.is_file() else None,
+            }
+        )
+    return summary
 
 
 def should_log_score_improvement(previous_score: float, current_score: float) -> bool:
@@ -283,7 +436,18 @@ from .with_structured_output import create_function_output_class
 
 warnings.filterwarnings("ignore")
 load_dotenv(".env")
-openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
+
+
+def get_openrouter_api_key() -> Optional[str]:
+    """Return the OpenRouter key from supported environment variable names."""
+    return (
+        os.getenv("OPENROUTER_API_KEY")
+        or os.getenv("OPEN_ROUTER_API_KEY")
+        or os.getenv("KEY")
+    )
+
+
+openrouter_api_key = get_openrouter_api_key()
 
 
 def init_score(
@@ -513,6 +677,7 @@ class evolution_chain(EvolutionBase):
         validate_terms_fn: Optional[Callable[..., tuple[bool, str]]] = None,
         post_select_best_hook: Optional[Callable[..., GraphState]] = None,
         sampler_api_key: Optional[str] = None,
+        sampler_image_inputs: Optional[List[str]] = None,
     ):
         """Initialize evolution chain.
 
@@ -545,6 +710,9 @@ class evolution_chain(EvolutionBase):
             post_select_best_hook: Optional hook that augments select_best output
                 after candidate evaluation (for example, hypothesis feedback).
             sampler_api_key: Optional explicit API key for the sampler LLM.
+            sampler_image_inputs: Optional image references appended to every
+                sampler message. Each entry may be a local image path, an http(s)
+                URL, or a data:image URL.
         """
         self.df_train = df_train
         self.df_test_id = df_test_id
@@ -569,7 +737,16 @@ class evolution_chain(EvolutionBase):
         self.sampler_prompt_builder = sampler_prompt_builder
         self.validate_terms_fn = validate_terms_fn
         self.post_select_best_hook = post_select_best_hook
-        self.sampler_api_key = sampler_api_key or os.getenv("OPENROUTER_API_KEY") or openrouter_api_key
+        self.sampler_api_key = sampler_api_key or get_openrouter_api_key() or openrouter_api_key
+        self.sampler_image_inputs = list(sampler_image_inputs or [])
+        self.sampler_image_content_blocks = build_sampler_image_content_blocks(
+            self.sampler_image_inputs
+        )
+        if self.sampler_image_content_blocks:
+            LOGGER.info(
+                "[Sampler Multimodal] Attaching %s image input(s) to each sampler call.",
+                len(self.sampler_image_content_blocks),
+            )
         self.forward_fitter = None
         if self.eval_mode == "forward":
             import pde_solver
@@ -725,7 +902,10 @@ class evolution_chain(EvolutionBase):
     def sampler(self, state: GraphState) -> GraphState:
         """Sample new functions from LLM based on current state."""
         message = HumanMessage(
-            content=[{"type": "text", "text": state["sampler_prompt"]}]
+            content=build_sampler_message_content(
+                state["sampler_prompt"],
+                image_content_blocks=self.sampler_image_content_blocks,
+            )
         )
 
         # Dynamically create FunctionOutput class with the legacy term-list schema.

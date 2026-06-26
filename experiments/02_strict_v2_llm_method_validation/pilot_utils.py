@@ -29,13 +29,21 @@ def enforce_only_model(models: Iterable[str] | str) -> list[str]:
 
 
 def load_key() -> str | None:
-    env_key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("KEY")
+    env_key = (
+        os.environ.get("OPENROUTER_API_KEY")
+        or os.environ.get("OPEN_ROUTER_API_KEY")
+        or os.environ.get("KEY")
+    )
     if env_key:
         return env_key
     if dotenv_values is None:
         return None
     vals = dotenv_values(PROJECT_ROOT / ".env")
-    return vals.get("OPENROUTER_API_KEY") or vals.get("KEY")
+    return (
+        vals.get("OPENROUTER_API_KEY")
+        or vals.get("OPEN_ROUTER_API_KEY")
+        or vals.get("KEY")
+    )
 
 
 def utc_run_id(prefix: str = "pilot") -> str:

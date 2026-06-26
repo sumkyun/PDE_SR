@@ -39,3 +39,24 @@ def test_derivative_source_rhs_sidecar_is_configured(monkeypatch) -> None:
     config = runner.run_config(args, runner.DEFAULT_ROOT, ["HSTRICTV3D_GSTEPSMIX_0071"])
     assert config["derivative_source"] == "rhs_sidecar"
     assert config["sidecar_root"].endswith("strict_v3_diverse_300x2")
+
+
+def test_sampler_image_cli_collects_repeated_inputs(monkeypatch) -> None:
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "heat_llm_top_effect_runner.py",
+            "--sampler-image",
+            "figures/trace.png",
+            "--sampler-image",
+            "https://example.test/trace.webp",
+        ],
+    )
+
+    args = runner.parse_args()
+
+    assert args.sampler_image == [
+        "figures/trace.png",
+        "https://example.test/trace.webp",
+    ]

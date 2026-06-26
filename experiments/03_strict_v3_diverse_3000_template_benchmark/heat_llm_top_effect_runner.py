@@ -417,7 +417,12 @@ def make_strict_v3_rhs_sampler(raw_dir: Path):
 
     @evolution.safe_node
     def strict_v3_rhs_sampler(self, state):
-        message = HumanMessage(content=[{"type": "text", "text": state["sampler_prompt"]}])
+        message = HumanMessage(
+            content=evolution.build_sampler_message_content(
+                state["sampler_prompt"],
+                image_content_blocks=getattr(self, "sampler_image_content_blocks", []),
+            )
+        )
         FunctionOutput = create_function_output_class(
             dim=self.dim,
             num_equations=self.num_equations,
@@ -1102,6 +1107,18 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--prompt-variant", choices=PROMPT_VARIANTS, default="observable_v1")
     ap.add_argument("--hypothesis-feedback", choices=HYPOTHESIS_VARIANTS, default="three_way_plus_residual")
     ap.add_argument(
+        "--sampler-image",
+        "--sampler_image",
+        dest="sampler_image",
+        action="append",
+        default=[],
+        help=(
+            "Attach an image to each sampler call. May be repeated. "
+            "Accepts a local PNG/JPEG/GIF/WebP path, an http(s) image URL, "
+            "or a data:image URL. Use a vision-capable model."
+        ),
+    )
+    ap.add_argument(
         "--derivative-source",
         choices=("sr_csv", "rhs_sidecar"),
         default="sr_csv",
@@ -1210,6 +1227,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 adapter.load_problem_meta(problem_name, root=_root)
             ),
             post_select_best_hook=post_select_hook,
+            sampler_image_inputs=args.sampler_image,
         )
         row["derivative_source"] = args.derivative_source
         if args.derivative_source == "rhs_sidecar":
@@ -1270,6 +1288,7 @@ def run_config(args: argparse.Namespace, root: Path, cases: list[str]) -> dict[s
         "prompt_variant": args.prompt_variant,
         "prompt_variant_note": PROMPT_VARIANT_NOTES.get(args.prompt_variant),
         "hypothesis_feedback": args.hypothesis_feedback,
+        "sampler_image_inputs": list(getattr(args, "sampler_image", []) or []),
         "derivative_source": derivative_source,
         "sidecar_root": str(sidecar_root) if sidecar_root is not None else "",
         "dry_run_hypothesis": args.dry_run_hypothesis,

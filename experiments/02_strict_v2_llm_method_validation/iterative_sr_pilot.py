@@ -113,7 +113,12 @@ def make_strict_sampler(raw_dir: Path):
 
     @evolution.safe_node
     def strict_sampler(self, state):
-        message = HumanMessage(content=[{"type": "text", "text": state["sampler_prompt"]}])
+        message = HumanMessage(
+            content=evolution.build_sampler_message_content(
+                state["sampler_prompt"],
+                image_content_blocks=getattr(self, "sampler_image_content_blocks", []),
+            )
+        )
         FunctionOutput = create_function_output_class(dim=self.dim, num_equations=self.num_equations, max_params=self.max_params, field_names=self.llm_field_names)
         raw_msg = self.llm.invoke([message])
         raw_content = _raw_model_content(raw_msg)
@@ -318,6 +323,7 @@ def run_problem(
     validate_terms_fn: Any = None,
     post_select_best_hook: Any = None,
     sampler_node_factory: Any = None,
+    sampler_image_inputs: Any = None,
 ) -> dict[str, Any]:
     root_path = Path(root)
     if not root_path.is_absolute():
@@ -327,6 +333,13 @@ def run_problem(
     active_contract_validator(problem, root_path)
     if not api_key:
         return accounting_row(problem, model, root_path, "credential_blocked", error="OPENROUTER_API_KEY/KEY not found")
+    if sampler_image_inputs:
+        import evolution
+
+        sampler_image_inputs = evolution.normalize_sampler_image_inputs(
+            list(sampler_image_inputs),
+            base_dir=Path.cwd(),
+        )
     error = None
     before = snapshot_tree([out_dir / "logs"])
     try:
@@ -349,6 +362,8 @@ def run_problem(
             )
             main_kwargs = {key: value for key, value in runtime_kwargs.items() if key != "contract_validator"}
             main_kwargs["sampler_api_key"] = api_key
+            if sampler_image_inputs is not None:
+                main_kwargs["sampler_image_inputs"] = sampler_image_inputs
             main_mod.main(
                 problem_name=problem,
                 evolution_num=evolution_num,
@@ -402,6 +417,18 @@ def parse_args(argv: list[str] | None = None):
     p.add_argument("--timeout", type=int, default=180)
     p.add_argument("--max-retries", type=int, default=1)
     p.add_argument("--prompt-variant", choices=["base", "shape_v2"], default="base")
+    p.add_argument(
+        "--sampler-image",
+        "--sampler_image",
+        dest="sampler_image",
+        action="append",
+        default=[],
+        help=(
+            "Attach an image to each sampler call. May be repeated. "
+            "Accepts a local PNG/JPEG/GIF/WebP path, an http(s) image URL, "
+            "or a data:image URL. Use a vision-capable model."
+        ),
+    )
     p.add_argument("--resume", action="store_true", help="Resume an existing iterative_sr output directory and skip completed problems")
     return p.parse_args(argv)
 
@@ -434,7 +461,19 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         run_dir = create_run_dir(run_id=args.run_id)
     out_dir = run_dir / "iterative_sr"
     out_dir.mkdir(parents=True, exist_ok=args.resume)
-    write_run_config(run_dir, method="iterative_sr", root=args.root, model=args.model, problems=problems, extra={"phase": args.phase, "evolution_num": args.evolution_num, "prompt_variant": args.prompt_variant})
+    write_run_config(
+        run_dir,
+        method="iterative_sr",
+        root=args.root,
+        model=args.model,
+        problems=problems,
+        extra={
+            "phase": args.phase,
+            "evolution_num": args.evolution_num,
+            "prompt_variant": args.prompt_variant,
+            "sampler_image_inputs": list(args.sampler_image or []),
+        },
+    )
     api_key = load_key()
     rows: list[dict[str, Any]] = []
     row_path = out_dir / "rows.json"
@@ -451,7 +490,20 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
             print(f"[iterative_sr] {problem} already complete; skipping", flush=True)
             continue
         print(f"[iterative_sr] {problem} phase={args.phase}", flush=True)
-        row = run_problem(problem, args.model, args.root, out_dir, api_key, args.evolution_num, args.timeout, args.max_retries, args.num_equations, args.max_params, args.prompt_variant)
+        row = run_problem(
+            problem,
+            args.model,
+            args.root,
+            out_dir,
+            api_key,
+            args.evolution_num,
+            args.timeout,
+            args.max_retries,
+            args.num_equations,
+            args.max_params,
+            args.prompt_variant,
+            sampler_image_inputs=args.sampler_image,
+        )
         write_json(out_dir / "results" / f"{problem}.json", row)
         rows = [r for r in rows if r.get("problem") != problem]
         rows.append(row)
