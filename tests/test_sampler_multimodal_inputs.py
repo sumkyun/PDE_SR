@@ -19,6 +19,27 @@ def test_sampler_message_content_is_text_only_without_images() -> None:
     ]
 
 
+def test_explicit_empty_image_blocks_still_send_text_only() -> None:
+    assert build_sampler_message_content("prompt text", image_content_blocks=[]) == [
+        {"type": "text", "text": "prompt text"}
+    ]
+
+
+def test_static_image_blocks_are_preserved_without_implicit_feedback() -> None:
+    image_block = {
+        "type": "image_url",
+        "image_url": {"url": "https://example.test/static-observed-u.png"},
+    }
+
+    assert build_sampler_message_content(
+        "prompt text",
+        image_content_blocks=[image_block],
+    ) == [
+        {"type": "text", "text": "prompt text"},
+        image_block,
+    ]
+
+
 def test_local_sampler_image_is_encoded_as_data_url(tmp_path: Path) -> None:
     image_bytes = b"\x89PNG\r\n\x1a\nfake-png-body"
     image_path = tmp_path / "observable_trace.png"
