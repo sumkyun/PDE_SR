@@ -1,0 +1,644 @@
+% =====================================================================
+%  PDESR 06_large_pde 대표 실험 세팅 정리 — 발표 슬라이드
+%  Clean flat custom theme (no external font/theme dependency).
+%  Build: xelatex (see build.sh). Requires beamer + kotex.
+% =====================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---- engine / fonts -------------------------------------------------
+\usepackage{fontspec}
+\usepackage{kotex}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\setmainhangulfont{Noto Sans CJK KR}
+\setsanshangulfont{Noto Sans CJK KR}
+\setmonohangulfont{Noto Sans Mono CJK KR}[Scale=0.82]
+
+% ---- packages -------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{ragged2e}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+% ---------------------------------------------------------------------
+%  COLOR PALETTE
+% ---------------------------------------------------------------------
+\definecolor{brandink}{HTML}{1B2A4A}   % deep navy (titles / text accents)
+\definecolor{brandsea}{HTML}{1A7A8C}   % teal accent
+\definecolor{brandsky}{HTML}{E8F1F3}   % pale teal fill
+\definecolor{passgreen}{HTML}{2E7D32}
+\definecolor{passfill}{HTML}{E6F4EA}
+\definecolor{failred}{HTML}{C0392B}
+\definecolor{failfill}{HTML}{FBEAE8}
+\definecolor{softgray}{HTML}{F3F5F8}
+\definecolor{linegray}{HTML}{C9D2DD}
+\definecolor{mutetext}{HTML}{5B6675}
+
+% ---------------------------------------------------------------------
+%  CUSTOM FLAT THEME  (built on the default theme)
+% ---------------------------------------------------------------------
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamercolor{normal text}{fg=brandink}
+\setbeamercolor{frametitle}{fg=brandink}
+\setbeamercolor{title}{fg=brandink}
+\setbeamercolor{structure}{fg=brandsea}
+\setbeamercolor{itemize item}{fg=brandsea}
+\setbeamercolor{itemize subitem}{fg=brandsea}
+\setbeamercolor{enumerate item}{fg=brandsea}
+
+\setbeamerfont{frametitle}{series=\bfseries,size=\LARGE}
+\setbeamerfont{title}{series=\bfseries,size=\Huge}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{block title}{series=\bfseries}
+
+\setbeamertemplate{itemize item}{\small\raisebox{0.15ex}{\textcolor{brandsea}{\rule{0.7ex}{0.7ex}}}}
+\setbeamertemplate{itemize subitem}{\footnotesize\textcolor{brandsea}{--}}
+
+% --- frame title: white bg, navy bold text, teal underline rule ------
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0pt]{frametitle}%
+    \vskip0.9ex%
+    \hspace{0.9em}{\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle}%
+    \vskip0.5ex%
+    \hspace{0.9em}{\color{brandsea}\rule{0.965\paperwidth}{1.1pt}}%
+    \vskip0.4ex%
+  \end{beamercolorbox}%
+}
+
+% --- footline: thin, muted, fraction numbering -----------------------
+\setbeamertemplate{footline}{%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.2ex,leftskip=0.9em,rightskip=0.9em]{}%
+      {\scriptsize\color{mutetext}\insertshorttitle}\hfill
+      {\scriptsize\color{mutetext}\insertframenumber\,/\,\inserttotalframenumber}%
+    \end{beamercolorbox}%
+  }%
+}
+
+% --- blocks: flat, soft fill, teal title bar -------------------------
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{bg=brandsea,fg=white}
+\setbeamercolor{block body}{bg=softgray,fg=brandink}
+\setbeamercolor{block title alerted}{bg=failred,fg=white}
+\setbeamercolor{block body alerted}{bg=failfill,fg=brandink}
+
+% ---------------------------------------------------------------------
+%  HELPER MACROS
+% ---------------------------------------------------------------------
+% pass / fail pill badges
+\newcommand{\passbadge}{\tcbox[on line,boxsep=1pt,left=4pt,right=4pt,top=1pt,bottom=1pt,
+  colback=passgreen,colframe=passgreen,sharp corners,
+  fontupper=\bfseries\footnotesize\color{white}]{성공\,/\,PASS}}
+\newcommand{\failbadge}{\tcbox[on line,boxsep=1pt,left=4pt,right=4pt,top=1pt,bottom=1pt,
+  colback=failred,colframe=failred,sharp corners,
+  fontupper=\bfseries\footnotesize\color{white}]{실패\,/\,FAIL}}
+\newcommand{\okmark}{\textcolor{passgreen}{\textbf{\checkmark}}}
+
+% monospace expression / number (auto-detokenized raw text)
+\newcommand{\code}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\codes}[1]{{\ttfamily\small\detokenize{#1}}}
+
+% labelled truth / LLM info boxes
+\newtcolorbox{truthbox}[1][]{enhanced,sharp corners,boxrule=0pt,
+  colback=brandsky,frame hidden,borderline west={2.4pt}{0pt}{brandsea},
+  left=8pt,right=6pt,top=5pt,bottom=5pt,fontupper=\small,
+  title={\bfseries\color{brandink}#1},coltitle=brandink,
+  attach title to upper=\quad,before title={}}
+\newtcolorbox{llmbox}[1][]{enhanced,sharp corners,boxrule=0pt,
+  colback=softgray,frame hidden,borderline west={2.4pt}{0pt}{brandink},
+  left=8pt,right=6pt,top=5pt,bottom=5pt,fontupper=\small,
+  title={\bfseries\color{brandink}#1},coltitle=brandink,
+  attach title to upper=\quad,before title={}}
+
+% residual / metric strip
+\newtcolorbox{metricbox}{enhanced,sharp corners,boxrule=0pt,
+  colback=white,frame hidden,borderline north={1pt}{0pt}{linegray},
+  left=2pt,right=2pt,top=4pt,bottom=2pt,fontupper=\footnotesize}
+
+% figure caption strip
+\newcommand{\figcap}[1]{%
+  \begin{tcolorbox}[enhanced,sharp corners,boxrule=0pt,colback=brandsky,
+    frame hidden,borderline west={2.4pt}{0pt}{brandsea},
+    left=8pt,right=8pt,top=4pt,bottom=4pt,width=0.97\textwidth]
+    {\footnotesize\textbf{해석.}\ #1}
+  \end{tcolorbox}}
+
+\newcommand{\casefig}[1]{\includegraphics[width=0.99\textwidth,height=0.70\textheight,keepaspectratio]{figures/#1}}
+
+% ragged p-column for clean Korean wrapping inside tables
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+\newcommand{\axisdesc}{\textbf{축/색.} 가로축은 공간 $x$($0\!\to\!1$), 세로축은 시간 $t$($0\!\to\!1$, 위$\to$아래), 색은 값의 크기(파랑=낮음, 흰색=중간, 빨강=높음).}
+
+% ---------------------------------------------------------------------
+\title[PDESR 대표 실험 세팅]{PDESR \texttt{06\_large\_pde}\\대표 실험 세팅 정리}
+\subtitle{2$\times$3 데이터 그림 · 해상도 · 샘플 간격 · LLM 입력 · 대표 결과}
+\author{PDESR 실험 정리}
+\date{2026년 6월 25일}
+
+\begin{document}
+
+% =====================================================================
+%  TITLE
+% =====================================================================
+{%
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vfill
+  \begin{tcolorbox}[enhanced,sharp corners,boxrule=0pt,colback=white,
+    frame hidden,borderline west={4pt}{0pt}{brandsea},left=14pt]
+    {\usebeamerfont{title}\color{brandink}\inserttitle\par}
+    \vskip0.8em
+    {\usebeamerfont{subtitle}\color{brandsea}\insertsubtitle\par}
+  \end{tcolorbox}
+  \vskip1.6em
+  \hspace{14pt}{\color{mutetext}\insertauthor\quad\textbullet\quad\insertdate}
+  \vfill
+\end{frame}
+}
+
+% =====================================================================
+\begin{frame}{이번 문서의 범위}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\begin{itemize}
+  \item 기존 Markdown 정리를 발표용 \TeX{} 슬라이드로 옮긴 자료다.
+  \item 새 LLM 실험은 돌리지 않았다. 기존 JSON/MD 결과를 재사용했다.
+  \item ``사진''은 원본 데이터의 2$\times$3 진단 그림을 뜻한다.
+  \item 기본 대표 케이스 6개에, 50회 전체 실패 $f(x,t)$ 사례 1개를 마지막 장에 추가했다.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{핵심 산출물}
+\footnotesize
+\begin{itemize}
+  \item 원본 정리\\ \codes{representative_experiment_settings.md}
+  \item 발표 폴더\\ \codes{presentation/representative_experiment_settings/}
+  \item 요약 스냅샷\\ \codes{summary_snapshot.json}
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{대표 케이스 선정 기준}
+\small
+\setlength{\extrarowheight}{4pt}
+\begin{tabular}{@{}c L{0.30\textwidth} c c L{0.24\textwidth}@{}}
+\toprule
+\textbf{\#} & \textbf{케이스} & \textbf{대상} & \textbf{결과} & \textbf{선정 이유} \\
+\midrule
+1 & \code{01_fx_highres_fail}    & $f(x)$   & \textcolor{failred}{\textbf{실패}}   & 고해상도 실패 사례 \\
+2 & \code{02_fx_validation_pass} & $f(x)$   & \textcolor{passgreen}{\textbf{성공}} & 쉬운 validation 성공 \\
+3 & \code{03_fxt_easy_pass}      & $f(x,t)$ & \textcolor{passgreen}{\textbf{성공}} & 쉬운 시간의존 source \\
+4 & \code{04_gt_pass}            & $g(t)$   & \textcolor{passgreen}{\textbf{성공}} & boundary forcing 성공 \\
+5 & \code{05_strict_fxt_pass}    & $f(x,t)$ & \textcolor{passgreen}{\textbf{성공}} & strict benchmark 성공 \\
+6 & \code{06_strict_fxt_fail}    & $f(x,t)$ & \textcolor{failred}{\textbf{실패}}   & strict benchmark 실패 \\
+\bottomrule
+\end{tabular}
+\vspace{0.7em}
+\begin{itemize}\footnotesize
+  \item 목적은 난이도 ladder 자체가 아니라, 계열별 대표 성공·실패를 한눈에 보는 것.
+  \item 각 케이스는 데이터 그림과 LLM 결과를 함께 기록한다.
+  \item 추가 요청에 따라 ID\_08 50회 전체 실패 사례를 마지막 페이지에 별도로 넣었다.
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{2$\times$3 결과 그림 형식}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\textbf{\color{brandink}6개 패널 (위 3 · 아래 3)}
+\smallskip
+\footnotesize
+\begin{enumerate}
+  \item 정답/저장 데이터 $u(t,x)$
+  \item LLM이 찾은 $f$ 또는 $g$로 forward solve한 $u(t,x)$
+  \item LLM fitted source term 또는 $g(t)$
+  \item $u_{\mathrm{solve}}-u_{\mathrm{truth}}$
+  \item fitted source/$g$ 와 metadata truth 의 차이
+  \item PDE residual 또는 left-boundary residual
+\end{enumerate}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{그림의 목적}
+\footnotesize
+derivative 진단그림이 아니라, LLM이 찾은 식을 실제 PDE에 넣어 다시 풀었을 때 $u$가 맞는지와 source/boundary forcing이 맞는지를 직접 보여준다.
+\end{block}
+\begin{block}{$g(t)$ 케이스}
+\footnotesize
+$g(t)$는 내부 source가 아니라 좌측 Robin boundary forcing이다. 세 번째 패널은 $g(t)$를 $x$방향으로 펼친 그림이고, 마지막 residual은 left-boundary residual이다.
+\end{block}
+\end{column}
+\end{columns}
+\smallskip
+{\footnotesize\axisdesc}
+\smallskip
+\begin{alertblock}{해석 주의}
+\footnotesize
+$f$ 실험의 세 번째 패널은 계수 식별성을 고려해 fitted PDE source 계수까지 곱한 \emph{effective source term}을 그린다.
+\end{alertblock}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{해상도와 샘플 간격}
+\small
+\setlength{\extrarowheight}{4pt}
+\begin{tabular}{@{}L{0.30\textwidth} c c c c@{}}
+\toprule
+\textbf{케이스} & \textbf{저장 grid $(t,x)$} & \textbf{$t$ 범위} & \textbf{sample interval} & \textbf{solver dt} \\
+\midrule
+\code{01_fx_highres_fail}    & $1001\times1001$ & $0\sim1$ & $0.001$ & $10^{-5}$ \\
+\code{02_fx_validation_pass} & $101\times101$   & $0\sim1$ & $0.01$  & $10^{-5}$ \\
+\code{03_fxt_easy_pass}      & $101\times101$   & $0\sim1$ & $0.01$  & $10^{-5}$ \\
+\code{04_gt_pass}            & $101\times101$   & $0\sim1$ & $0.01$  & $10^{-4}$ \\
+\code{05_strict_fxt_pass}    & $101\times101$   & $0\sim1$ & $0.01$  & $10^{-4}$ \\
+\code{06_strict_fxt_fail}    & $101\times101$   & $0\sim1$ & $0.01$  & $10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\vspace{0.9em}
+
+{\footnotesize 모든 케이스의 그림 생성에는 \code{u.csv}, \code{u_t.csv}, \code{u_x.csv}, \code{u_xx.csv}를 사용했다.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{LLM 입력 정보 요약}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\small
+\begin{itemize}
+  \item LLM은 strict JSON만 반환해야 한다.
+  \item 응답 schema는\\ \codes{{"templates": ["<expression template string>"]}}
+  \item \code{params[i]}는 외부 optimizer가 정하는 placeholder다. LLM은 값을 넣지 않는다.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{허용 primitive}
+\footnotesize
+\code{add, sub, mul, neg, pow, sin, cos, exp}\\[2pt]
+실제 Python 표현은 \code{np.sin}, \code{np.cos}, \code{np.exp}, \code{np.power}.
+\end{block}
+\end{column}
+\end{columns}
+\smallskip
+\begin{block}{프롬프트에 \emph{넣지 않은} 것}
+\footnotesize
+raw CSV 행과 truth 식은 프롬프트에 직접 들어가지 않았다. \quad
+$g(t)$ 프롬프트는 interior source가 아니라 \emph{left-boundary forcing} template을 제안하라고 명시한다.
+\end{block}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{LLM 결과 요약}
+\small
+\setlength{\extrarowheight}{4pt}
+\begin{tabular}{@{}L{0.27\textwidth} c c c L{0.31\textwidth}@{}}
+\toprule
+\textbf{케이스} & \textbf{대상} & \textbf{iter} & \textbf{pass} & \textbf{fitted expression} \\
+\midrule
+\code{01_fx_highres_fail}    & $f(x)$   & 11 & \textcolor{failred}{\textbf{✗}}   & \code{cos(5.3715x) exp(-2.2818x)} \\
+\code{02_fx_validation_pass} & $f(x)$   & 1  & \textcolor{passgreen}{\textbf{✓}} & \code{3.5194 sin(x) (+ ~0 cos)} \\
+\code{03_fxt_easy_pass}      & $f(x,t)$ & 3  & \textcolor{passgreen}{\textbf{✓}} & \code{exp(-t) sin(x)} \\
+\code{04_gt_pass}            & $g(t)$   & 1  & \textcolor{passgreen}{\textbf{✓}} & \code{1.0031 exp(-0.9344t)} \\
+\code{05_strict_fxt_pass}    & $f(x,t)$ & 2  & \textcolor{passgreen}{\textbf{✓}} & \code{sin(1.7x) exp(-0.8t)} \\
+\code{06_strict_fxt_fail}    & $f(x,t)$ & \makecell{7 best\\/ 50} & \textcolor{failred}{\textbf{✗}} & \code{cos(-1.0635t)+sin(1.4047x)} \\
+\bottomrule
+\end{tabular}
+\vspace{0.8em}
+
+{\footnotesize Pass 기준은 기존 direct residual evaluator 결과를 그대로 따른다. 새로 재실험하지 않았다.}
+\end{frame}
+
+% =====================================================================
+%  PER-CASE: 01 fail
+% =====================================================================
+\begin{frame}{01 \ $f(x)$ high-resolution — \failbadge}
+\footnotesize
+\textbf{찾는 대상:} 내부 source $f(x)$ 와 PDE 계수 \quad\textbar\quad best iter 11 / 총 20
+\smallskip
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{truthbox}[정답 (Truth)]
+\textbf{PDE} \code{u_t = 0.01 u_xx + 0.03 u + 0.02 f(x)}\\[3pt]
+\textbf{$f(x)$} (Fourier, 4 modes)\\
+\code{0.047 sin(pi x) + 1.802 cos(pi x)}\\
+\code{- 1.423 sin(2pi x) + 1.795 cos(2pi x)}\\
+\code{- 0.753 sin(3pi x) - 0.307 cos(3pi x)}\\
+\code{+ 1.311 sin(4pi x) - 0.363 cos(4pi x)}
+\end{truthbox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{llmbox}[LLM 결과]
+\textbf{$f(x)$}\\
+\code{cos(5.3715 x) * exp(-2.2818 x)}\\[5pt]
+\textbf{계수} (정답 $\to$ fitted)\\
+$\alpha$\,(u\_xx): $0.01 \to$ \textcolor{failred}{$-0.0045$}\\
+$\beta$\,(u): $0.03 \to$ \textcolor{failred}{$0.213$}\\
+source: $0.02 \to 0.0517$
+\end{llmbox}
+\end{column}
+\end{columns}
+\smallskip
+\begin{metricbox}
+\textbf{잔차/안정성:} PDE residual max $=0.0364$, mean $=0.0076$ \quad\textbar\quad
+forward $u$ RMSE $=\mathbf{715.8}$ \quad\textbar\quad
+forward solve가 \textcolor{failred}{$t\approx0.0021$ 부근에서 발산/clip}.
+\end{metricbox}
+\end{frame}
+
+\begin{frame}{01 \ $f(x)$ high-resolution 실패 — 결과 그림}
+\centering
+\casefig{01_fx_highres_fail.png}
+\vspace{0.3em}
+\figcap{고해상도 $f(x)$와 PDE 계수 탐색. LLM fitted diffusion 계수가 불안정해 forward solve가 발산/clip되고 residual이 크게 남는다.}
+\end{frame}
+
+% =====================================================================
+%  PER-CASE: 02 pass
+% =====================================================================
+\begin{frame}{02 \ $f(x)$ validation — \passbadge}
+\footnotesize
+\textbf{찾는 대상:} 내부 source $f(x)$ 와 PDE 계수 \quad\textbar\quad best iter 1 / 총 1
+\smallskip
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{truthbox}[정답 (Truth)]
+\textbf{PDE} \code{u_t = 0.01 u_xx + 0.03 u + 0.02 f(x)}\\[4pt]
+\textbf{$f(x)$} \code{2 sin(x)}\\[4pt]
+\textbf{계수} \code{alpha=0.01, beta=0.03, gamma=0.02}
+\end{truthbox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{llmbox}[LLM 결과]
+\textbf{$f(x)$} \code{3.5194 sin(x) + ~0 cos(...)}\\[4pt]
+\textbf{계수} (정답 $\to$ fitted)\\
+$\alpha$: $0.01 \to$ \textcolor{passgreen}{$0.0100$} \okmark\\
+$\beta$: $0.03 \to$ \textcolor{passgreen}{$0.0300$} \okmark\\
+source: $0.02 \to 0.0114$ \ (스케일 식별성)
+\end{llmbox}
+\end{column}
+\end{columns}
+\smallskip
+\begin{metricbox}
+\textbf{잔차:} PDE residual max $=3.2\times10^{-14}$, mean $=1.8\times10^{-14}$ \quad\textbar\quad
+forward $u$ RMSE $=\mathbf{7.4\times10^{-5}}$. \quad effective source: \code{0.02*2sin(x)} 대 \code{0.0114*f_LLM}.
+\end{metricbox}
+\end{frame}
+
+\begin{frame}{02 \ $f(x)$ validation 성공 — 결과 그림}
+\centering
+\casefig{02_fx_validation_pass.png}
+\vspace{0.3em}
+\figcap{LLM source로 다시 푼 $u$가 정답 $u$와 거의 겹치고, source/PDE residual이 작다.}
+\end{frame}
+
+% =====================================================================
+%  PER-CASE: 03 pass
+% =====================================================================
+\begin{frame}{03 \ 쉬운 $f(x,t)$ — \passbadge}
+\footnotesize
+\textbf{찾는 대상:} 시간/공간 의존 내부 source $f(x,t)$ 와 PDE 계수 \quad\textbar\quad best iter 3 / 총 3
+\smallskip
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{truthbox}[정답 (Truth)]
+\textbf{PDE} \code{u_t = 0.01 u_xx + 0.03 u + 0.02 f(x,t)}\\[4pt]
+\textbf{$f(x,t)$} \code{2 sin(x) exp(-t)}\\[4pt]
+\textbf{계수} \code{alpha=0.01, beta=0.03, gamma=0.02}
+\end{truthbox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{llmbox}[LLM 결과]
+\textbf{$f(x,t)$} \code{exp(-t) sin(x)}\\[4pt]
+\textbf{계수} (정답 $\to$ fitted)\\
+$\alpha$: $0.01 \to$ \textcolor{passgreen}{$0.0100$} \okmark\\
+$\beta$: $0.03 \to$ \textcolor{passgreen}{$0.0300$} \okmark\\
+source: $0.02 \to 0.0400$ \ (스케일 식별성)
+\end{llmbox}
+\end{column}
+\end{columns}
+\smallskip
+\begin{metricbox}
+\textbf{잔차:} PDE residual max $=3.5\times10^{-17}$, mean $=6.1\times10^{-18}$ \quad\textbar\quad
+forward $u$ RMSE $=\mathbf{5.4\times10^{-5}}$. \quad effective source가 truth와 일치.
+\end{metricbox}
+\end{frame}
+
+\begin{frame}{03 \ 쉬운 $f(x,t)$ 성공 — 결과 그림}
+\centering
+\casefig{03_fxt_easy_pass.png}
+\vspace{0.3em}
+\figcap{세 번째 패널은 LLM fitted $f(x,t)$ source이며, forward-solved $u$와 정답 $u$가 거의 일치한다.}
+\end{frame}
+
+% =====================================================================
+%  PER-CASE: 04 g(t) pass
+% =====================================================================
+\begin{frame}{04 \ $g(t)$ boundary forcing — \passbadge}
+\footnotesize
+\textbf{찾는 대상:} 좌측 Robin boundary forcing $g(t)$ 와 PDE 계수 \quad\textbar\quad best iter 1 / 총 1
+\smallskip
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{truthbox}[정답 (Truth)]
+\textbf{PDE} \code{u_t = 0.01 u_xx + 0.03 u}\\[4pt]
+\textbf{boundary}\\
+\code{left:  u(0,t)+u_x(0,t)=g(t)}\\
+\code{right: u(1,t)+u_x(1,t)=0}\\[4pt]
+\textbf{$g(t)$} \code{exp(-t)}
+\end{truthbox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{llmbox}[LLM 결과]
+\textbf{$g(t)$} \code{1.0031 exp(-0.9344 t)}\\[4pt]
+\textbf{계수} (정답 $\to$ fitted)\\
+$\alpha$: $0.01 \to$ \textcolor{passgreen}{$0.0100$} \okmark\\
+$\beta$: $0.03 \to$ \textcolor{passgreen}{$0.0300$} \okmark
+\end{llmbox}
+\end{column}
+\end{columns}
+\smallskip
+\begin{metricbox}
+\textbf{잔차:} PDE residual max $=1.1\times10^{-16}$ \quad\textbar\quad
+left-boundary residual max $=0.0106$ \quad\textbar\quad
+forward $u$ RMSE $=\mathbf{7.1\times10^{-4}}$.
+\end{metricbox}
+\end{frame}
+
+\begin{frame}{04 \ $g(t)$ boundary forcing 성공 — 결과 그림}
+\centering
+\casefig{04_gt_pass.png}
+\vspace{0.3em}
+\figcap{내부 source가 아니라 좌측 Robin boundary forcing $g(t)$를 찾는 실험이다. 마지막 패널은 left-boundary residual이다.}
+\end{frame}
+
+% =====================================================================
+%  PER-CASE: 05 strict pass
+% =====================================================================
+\begin{frame}{05 \ strict $f(x,t)$ — \passbadge}
+\footnotesize
+\textbf{찾는 대상:} strict benchmark 내부 source $f(x,t)$ 와 PDE 계수 \quad\textbar\quad best iter 2 / 총 2
+\smallskip
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{truthbox}[정답 (Truth)]
+\textbf{PDE} \code{u_t = a u_xx + b u + g f(x,t)}\\[4pt]
+\textbf{$f(x,t)$} \code{1.2 sin(1.7 x) exp(-0.8 t)}\\[4pt]
+\textbf{계수} \code{alpha=0.01, beta=0.03, gamma=0.8}
+\end{truthbox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{llmbox}[LLM 결과]
+\textbf{$f(x,t)$} \code{sin(1.7 x) exp(-0.8 t)}\\[4pt]
+\textbf{계수} (정답 $\to$ fitted)\\
+$\alpha$: $0.01 \to$ \textcolor{passgreen}{$0.0100$} \okmark\\
+$\beta$: $0.03 \to$ \textcolor{passgreen}{$0.0300$} \okmark\\
+$\gamma$\,(source): $0.8 \to 0.96$ \ (스케일 식별성)
+\end{llmbox}
+\end{column}
+\end{columns}
+\smallskip
+\begin{metricbox}
+\textbf{잔차:} PDE residual max $=6.6\times10^{-14}$, mean $=4.5\times10^{-16}$ \quad\textbar\quad
+forward $u$ RMSE $=\mathbf{1.2\times10^{-7}}$. \quad effective source: \code{0.8*1.2sin..} 대 \code{0.96*f_LLM}.
+\end{metricbox}
+\end{frame}
+
+\begin{frame}{05 \ strict $f(x,t)$ 성공 — 결과 그림}
+\centering
+\casefig{05_strict_fxt_pass.png}
+\vspace{0.3em}
+\figcap{LLM source로 forward solve한 $u$가 정답과 거의 같고, source residual과 PDE residual이 작다.}
+\end{frame}
+
+% =====================================================================
+%  PER-CASE: 06 strict fail
+% =====================================================================
+\begin{frame}{06 \ strict $f(x,t)$ — \failbadge}
+\footnotesize
+\textbf{찾는 대상:} strict benchmark 내부 source $f(x,t)$ 와 PDE 계수 \quad\textbar\quad best iter 7 / 총 50
+\smallskip
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{truthbox}[정답 (Truth)]
+\textbf{PDE} \code{u_t = a u_xx + b u + g f(x,t)}\\[4pt]
+\textbf{$f(x,t)$} \code{0.8 sin(1.3 x) + 0.7 cos(1.1 t)}\\[4pt]
+\textbf{계수} \code{alpha=0.01, beta=0.03, gamma=0.8}
+\end{truthbox}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{llmbox}[LLM 결과]
+\textbf{$f(x,t)$} \code{cos(-1.0635 t) + sin(1.4047 x)}\\[4pt]
+\textbf{계수} (정답 $\to$ fitted)\\
+$\alpha$: $0.01 \to 0.00999$\\
+$\beta$: $0.03 \to$ \textcolor{failred}{$0.00695$}\\
+$\gamma$\,(source): $0.8 \to$ \textcolor{failred}{$0.582$}
+\end{llmbox}
+\end{column}
+\end{columns}
+\smallskip
+\begin{metricbox}
+\textbf{잔차:} PDE residual max $=\mathbf{0.0496}$, mean $=0.0108$ \quad\textbar\quad
+forward $u$ RMSE $=\mathbf{0.0050}$. \quad
+\textcolor{failred}{주파수/구조가 truth와 달라 residual이 남는다.}
+\end{metricbox}
+\end{frame}
+
+\begin{frame}{06 \ strict $f(x,t)$ 실패 — 결과 그림}
+\centering
+\casefig{06_strict_fxt_fail.png}
+\vspace{0.3em}
+\figcap{LLM source가 정답 source와 다르기 때문에 forward-solved $u$와 residual 패널에서 오차가 남는다.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{케이스별 truth vs fitted 식}
+\small
+\setlength{\extrarowheight}{4pt}
+\begin{tabular}{@{}c L{0.33\textwidth} L{0.40\textwidth}@{}}
+\toprule
+\textbf{\#} & \textbf{truth / target} & \textbf{fitted expression} \\
+\midrule
+01 & Fourier 형태의 복합 $f(x)$ & \code{cos(5.3715x) exp(-2.2818x)} \\
+02 & $2\sin(x)$ & \code{3.5194 sin(x) + ~0 cos(...)} \\
+03 & $2\sin(x)\,e^{-t}$ & \code{exp(-t) sin(x)} \\
+04 & $g(t)=e^{-t}$ & \code{1.0031 exp(-0.9344t)} \\
+05 & $1.2\sin(1.7x)\,e^{-0.8t}$ & \code{sin(1.7x) exp(-0.8t)} \\
+06 & $0.8\sin(1.3x)+0.7\cos(1.1t)$ & \code{cos(-1.0635t)+sin(1.4047x)} \\
+\bottomrule
+\end{tabular}
+\vspace{0.7em}
+\begin{block}{식별성 주의}
+\footnotesize
+source 계수와 template amplitude는 분리 식별이 안 될 수 있으므로 fitted expression과 coefficient를 \emph{함께} 해석해야 한다.
+\end{block}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{정리}
+\begin{itemize}
+  \item 단순 $f(x)$ · 쉬운 $f(x,t)$ · strict $f(x,t)$ · boundary $g(t)$ 계열을 한 자료에 모았다.
+  \item 데이터 사진은 2$\times$3 고정 형식으로 만들었다.
+  \item 해상도와 샘플 간격을 케이스별로 분리해 기록했다.
+  \item LLM 입력에는 raw CSV와 truth 식을 넣지 않았다는 점을 명시했다.
+  \item 성공뿐 아니라 \textcolor{failred}{실패 사례}도 포함해 현재 탐색의 한계를 보여준다.
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{재생성 방법}
+\begin{block}{그림 / 요약 재생성}
+\codes{python3 experiments/06_large_pde/plot_representative_cases.py}
+\end{block}
+\begin{block}{발표 PDF 빌드}
+\codes{cd experiments/06_large_pde/presentation/representative_experiment_settings}\\
+\codes{./build.sh}
+\end{block}
+\vspace{0.4em}
+{\footnotesize TeX 빌드는 로컬 LaTeX 환경에 \texttt{beamer}와 \texttt{kotex}(xelatex/lualatex)가 있어야 한다.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}[t]{추가: $f(x,t)$ 50회 전체 실패 — ID\_08}
+\vspace{-0.4em}
+\tiny
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{결과:} \textcolor{failred}{\bfseries 실패 / FAIL}; best iter 38 / 총 50 iter, early stop 없음\\[0.18em]
+\textbf{찾는 대상:} 내부 source $f(x,t)$ 와 PDE 계수. $g(t)$ boundary forcing은 대상 아님.\\[0.18em]
+\textbf{정답 PDE}\\
+{\ttfamily\detokenize{u_t = alpha * u_xx + beta * u + gamma * f(x,t)}}\\[0.12em]
+\textbf{정답 $f(x,t)$}\\
+{\ttfamily\detokenize{0.85 * (sin(2.2*x*t + 0.3*t) + 0.45*cos(2.7*x + 1.1*t)) * exp(-0.4*t)}}\\[0.12em]
+\textbf{LLM이 찾은 $f(x,t)$}\\
+{\ttfamily\detokenize{np.power(x,-0.11211252237)*np.power(t,0.0448153038224) + np.sin(-1.12665686387*x + 2.97715842985*t)}}\\[0.12em]
+\textbf{정답 계수}\\
+{\ttfamily\detokenize{alpha=0.01, beta=0.03, gamma=0.8}}\\[0.12em]
+\textbf{fitted 계수}\\
+{\ttfamily\detokenize{c_u_xx=0.009966095167294577, c_u=-0.1802904851565199, c_source=0.1592780878812341}}\\[0.12em]
+\textbf{잔차 / 해석}\\
+{\ttfamily\detokenize{PDE residual max=0.34446841797039846, mean=0.034943365592247234}}\\
+{\ttfamily\detokenize{raw NMSE=0.0153482983221455, forward u RMSE=0.010668140392855852}}\\[0.15em]
+\textbf{실패 원인:} 정답은 $x t$ 상호작용+mixed phase+지수 envelope 구조인데,
+LLM 후보는 다른 구조이고 \texttt{power(x, negative)} 특이성도 있다.
+\end{column}
+\begin{column}{0.50\textwidth}
+\centering
+\includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figures/07_hard_fxt_50iter_fail.png}
+\vspace{0.2em}
+{\tiny 2$\times$3: 정답 $u$, LLM $f$로 forward-solve한 $u$, LLM source, 그리고 residual들.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}

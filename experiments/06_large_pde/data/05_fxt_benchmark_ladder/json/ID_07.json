@@ -1,0 +1,45 @@
+{
+  "benchmark_suite": "05_fxt_benchmark_ladder",
+  "category": "Diffusion / Heat Equation",
+  "dimension": 1,
+  "display_name": "time_modulated_spatial_sum",
+  "equation": {
+    "python": [
+      "u_t = alpha * u_xx + beta * u + gamma * f(x,t)"
+    ]
+  },
+  "f": {
+    "python": "(0.8 + 0.5 * sin(1.3 * t)) * (sin(1.7 * x) + 0.4 * cos(2.5 * x))"
+  },
+  "forcing_term": {
+    "python": "(0.8 + 0.5 * sin(1.3 * t)) * (sin(1.7 * x) + 0.4 * cos(2.5 * x))"
+  },
+  "forcing_type": "time-dependent interior source f(x,t)",
+  "grammar_note": "time-modulated spatial sum",
+  "name": "ID_07",
+  "ode_id": 507,
+  "parameters": {
+    "alpha": 0.01,
+    "beta": 0.03,
+    "g_left": 0.0,
+    "g_right": 0.0,
+    "gamma": 0.8,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "s_left": 1.0,
+    "s_right": 1.0
+  },
+  "pde_id": 507,
+  "problem_id": "ID_07",
+  "time_domain": {
+    "L": 1.0,
+    "Nx": 101,
+    "dt": 0.0001,
+    "n_t_save": 101,
+    "save_interval": 0.01,
+    "t_end": 1.0,
+    "t_ood_end": 2.0,
+    "t_start": 0.0
+  },
+  "truth_usage": "evaluation_only_not_prompt_input"
+}

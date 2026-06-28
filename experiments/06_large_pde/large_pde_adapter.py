@@ -338,23 +338,22 @@ def load_dataframes(problem: str = DEFAULT_PROBLEM, dim: int = 2, root: str | Pa
 
 
 def create_describe(problem: str = DEFAULT_PROBLEM, root: str | Path | None = None) -> str:
-    meta = load_metadata(problem, root)
-    params = pde_parameters(meta)
-    td = meta.get("time_domain") or {}
+    """Return symbolic, non-leaking problem context for diagnostics.
+
+    This intentionally omits numeric PDE coefficients, grid ranges, metadata
+    formula text, and file names. LLM prompts use an even smaller sanitized
+    contract in run.py.
+    """
+    _ = load_metadata(problem, root)
     text = "\n".join(
         [
-            f"Known 1D heat equation problem {problem} with spatial x0 in [0, {float(td.get('L', 1.0))}]:",
-            f"    u_t = {params['alpha']}*u_xx + {params['beta']}*u + {params['gamma']}*f(x0)",
+            "Known 1D heat-equation source-discovery problem.",
+            "Symbolic PDE role: u_t = alpha*u_xx + beta*u + gamma*f_source.",
             "Definitions:",
-            "    u(t,x0) is the measured PDE solution.",
+            "    u(t,x) is the measured PDE solution.",
             "    u_t and u_xx are measured derivatives of u.",
-            "    f(x0) is the unknown time-independent forcing/source term to recover.",
-            "    g is the boundary-condition target, not the forcing term.",
-            "Robin boundary conditions:",
-            f"    at x0=0: {params['s_left']}*u_x(t,0) + {params['lambda_left']}*u(t,0) = {params['g_left']}",
-            f"    at x0={float(td.get('L', 1.0))}: {params['s_right']}*u_x(t,L) + {params['lambda_right']}*u(t,L) = {params['g_right']}",
-            f"Time/grid summary: t in [{float(td.get('t_start', 0.0))}, {float(td.get('t_end', 1.0))}], Nx={int(td.get('Nx', 0) or 0)}, dt={float(td.get('dt', 0.0))}.",
-            "Find the forcing f(x0) from the measured PDE rows.",
+            "    f_source is the unknown source term selected by the experiment target class.",
+            "    g(t) is a boundary-condition target and is not recovered by this source-forcing runner.",
         ]
     ).strip()
     assert_no_prompt_leakage(text)

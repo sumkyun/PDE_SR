@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import inspect
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -11,6 +13,10 @@ import json as jsonlib
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_PATH = ROOT / "experiments" / "06_large_pde" / "large_pde_adapter.py"
 DATA_06_24_ROOT = ROOT / "experiments" / "06_large_pde" / "data" / "02_validation_06_24"
+DATA_FXT_ROOT = ROOT / "experiments" / "06_large_pde" / "data" / "03_validation_06_24_regenerated"
+DATA_G_ROOT = ROOT / "experiments" / "06_large_pde" / "data" / "04_validation_06_24_g"
+DATA_FXT_LADDER_ROOT = ROOT / "experiments" / "06_large_pde" / "data" / "05_fxt_benchmark_ladder"
+sys.path.insert(0, str(MODULE_PATH.parent))
 spec = importlib.util.spec_from_file_location("large_pde_adapter_test", MODULE_PATH)
 assert spec is not None and spec.loader is not None
 adapter = importlib.util.module_from_spec(spec)
@@ -22,7 +28,6 @@ run_spec = importlib.util.spec_from_file_location("large_pde_run_test", RUNNER_P
 assert run_spec is not None and run_spec.loader is not None
 runner = importlib.util.module_from_spec(run_spec)
 sys.modules[run_spec.name] = runner
-sys.path.insert(0, str(RUNNER_PATH.parent))
 try:
     run_spec.loader.exec_module(runner)
 finally:
@@ -75,13 +80,14 @@ def test_sr_splits_contract_and_placeholder_semantics() -> None:
     assert np.allclose(splits.train["x1_t"].to_numpy(), 0.0)
 
 
-def test_describe_has_no_ground_truth_leakage() -> None:
+def test_describe_has_no_ground_truth_or_numeric_pde_leakage() -> None:
     text = adapter.create_describe()
     adapter.assert_no_prompt_leakage(text)
     assert "forcing_coefficients" not in text
-    assert "Find the forcing" in text
-    assert "g is the boundary-condition target" in text
-    assert "1.0*u_x(t,0) + 1.0*u(t,0) = 0.0" in text
+    assert "alpha*u_xx" in text
+    assert "0.01" not in text
+    assert "0.02" not in text
+    assert "g(t) is a boundary-condition target" in text
 
 
 def test_fourier_baseline_recovers_dense_truth() -> None:
@@ -91,97 +97,334 @@ def test_fourier_baseline_recovers_dense_truth() -> None:
     assert result["max_abs_error"] < 1e-6
 
 
-def test_llm_prompt_is_template_task_with_format_example_without_truth_leakage() -> None:
+def test_llm_prompts_are_sanitized_for_fx_and_fxt() -> None:
     args = runner.build_parser().parse_args([
         "llm",
         "--config",
         str(ROOT / "experiments" / "06_large_pde" / "config.example.yaml"),
     ])
     runner.apply_config(args)
-    prompt = runner._llm_prompt(args)
+    prompts = [runner._llm_prompt(args), runner._llm_prompt_fxt(args)]
+    for prompt in prompts:
+        payload = jsonlib.loads(prompt.split("\n", 1)[1])
+        assert set(payload["response_shape"]) == {"templates"}
+        assert payload["allowed_primitives"] == ["add", "sub", "mul", "neg", "pow", "sin", "cos", "exp"]
+        assert "params[i]" in payload["symbols"]
+        assert "known_pde" not in prompt
+        assert "available_data_not_in_prompt" not in prompt
+        assert "output_schema" not in prompt
+        assert "candidate_dictionaries" not in prompt
+        assert "family" not in prompt
+        assert "parameter_grid" not in prompt
+        assert "u.csv" not in prompt
+        assert "ID_01.json" not in prompt
+        assert "np.pi" not in prompt
+        assert "Fourier" not in prompt
+        assert "frequency" not in prompt.lower()
+        assert "harmonic" not in prompt.lower()
+        assert "previous-best" not in prompt
+        assert "best_known" not in prompt
+        assert "target_mean" not in prompt
+        assert "f_data" not in prompt
+        assert "f_by_time" not in prompt
+        assert "f_hat" not in prompt
+        assert "0.01*u_xx" not in prompt
+        assert "0.02*f" not in prompt
+        assert "params[0] * np.sin(params[1] * x)" not in prompt
+    assert '"t"' not in prompts[0]
+    assert '"t"' in prompts[1]
 
-    assert "Return numeric coefficients" not in prompt
-    assert "Prefer the sparsest accurate expression" not in prompt
-    assert "coefficient-free" not in prompt
-    assert "Do not assign parameter values" in prompt
-    assert "historical_best_performance" not in prompt
-    assert "best_known_pde_residual_max_abs" not in prompt
-    assert "best_known_f_expression" not in prompt
-    assert "0.047286 * sin(1 * pi * x)" not in prompt
-    assert '"example"' in prompt
-    assert '"Use example only to understand the JSON format."' in prompt
-    assert "params[0] * np.sin(params[1] * x)" in prompt
-    assert "params[0] * np.exp(params[1] * x)" in prompt
-    assert "params[0] * np.power(x, params[1])" in prompt
-    assert "add(...)" in prompt
-    assert "mul(...)" in prompt
-    assert "valid Python expression syntax" in prompt
-    assert "f_allowed_building_blocks" in prompt
-    for operator in ['"np.sin"', '"np.cos"', '"np.exp"', '"np.power"', '"+"', '"*"']:
-        assert operator in prompt
-    assert '"np.pi"' not in prompt
-    assert '"templates"' in prompt
-    assert "candidate_dictionaries" not in prompt
-    assert "family" not in prompt
-    assert "parameter_grid" not in prompt
-    assert "search ranges" in prompt
-    assert '"samples"' not in prompt
-    assert "available_data_not_in_prompt" not in prompt
-    assert "u.csv" not in prompt
-    assert "output_schema" not in prompt
-    assert "params[0] * sin(params[1] * x)" not in prompt
-    assert "mul(params[0]" not in prompt
+
+def test_llm_prompt_is_sanitized_for_gt_boundary_target() -> None:
+    args = runner.build_parser().parse_args([
+        "llm-gt",
+        "--problem",
+        "ID_01",
+        "--data-root",
+        str(DATA_G_ROOT),
+    ])
+    prompt = runner._llm_prompt_gt(args)
     payload = jsonlib.loads(prompt.split("\n", 1)[1])
-    assert payload["response_contract"]["json_keys"] == ["templates"]
-    assert set(payload["example"]) == {"templates"}
-    smoke_x = np.array([0.25, 0.5])
-    smoke_params = np.ones(8)
-    for template in payload["example"]["templates"]:
-        values = eval(template, {"__builtins__": {}, "np": np}, {"x": smoke_x, "params": smoke_params})  # noqa: S307
-        assert np.asarray(values).shape == smoke_x.shape
+    assert set(payload["response_shape"]) == {"templates"}
+    assert payload["allowed_primitives"] == ["add", "sub", "mul", "neg", "pow", "sin", "cos", "exp"]
+    assert "t" in payload["symbols"]
+    assert "x" not in payload["symbols"]
+    forbidden = [
+        "known_pde",
+        "available_data_not_in_prompt",
+        "output_schema",
+        "candidate_dictionaries",
+        "family",
+        "parameter_grid",
+        "u.csv",
+        "u_t.csv",
+        "u_x.csv",
+        "u_xx.csv",
+        "ID_01.json",
+        "np.pi",
+        "Fourier",
+        "frequency",
+        "harmonic",
+        "previous-best",
+        "best_known",
+        "target_mean",
+        "f_data",
+        "f_by_time",
+        "f_hat",
+        "2 * sin(t)",
+        "exp(-t)",
+        "t**2",
+        "0.01",
+        "0.03",
+    ]
+    for token in forbidden:
+        assert token.lower() not in prompt.lower()
 
 
-def test_llm_template_contract_rejects_old_dsl() -> None:
+
+def test_evolve_prompt_feedback_does_not_echo_formulas_or_templates() -> None:
+    history = [
+        {
+            "iteration": 1,
+            "templates": ["params[0] * np.sin(params[1] * x)"],
+            "fitted_expression": "2 * np.sin(1 * x)",
+            "target_kind": "fx",
+            "direct_pde_residual_max_abs": 0.1,
+            "direct_pde_residual_mean_abs": 0.01,
+            "pde_ut_nmse_raw": 0.2,
+            "pass": False,
+            "residual_pass": False,
+        }
+    ]
+    prompt = runner._llm_prompt_for_kind("fx", history)
+    payload = jsonlib.loads(prompt.split("\n", 1)[1])
+    feedback = payload["previous_attempt_feedback"][0]
+    assert "templates" not in feedback
+    assert "fitted_expression" not in feedback
+    assert "params[0] * np.sin(params[1] * x)" not in prompt
+    assert "2 * np.sin(1 * x)" not in prompt
+    assert feedback["direct_pde_residual_max_abs"] == 0.1
+
+
+def test_llm_fit_rejects_non_string_templates() -> None:
     with np.testing.assert_raises(ValueError):
-        runner._assert_python_template_contract(
-            {"templates": ["mul(params[0], sin(mul(params[1], x)))"]}
-        )
+        runner._fit_llm_dictionaries({"templates": ["params[0] * x", 123]}, "ID_01", str(DATA_06_24_ROOT), target_kind="fx")
+
+
+def test_llm_and_evolve_skip_g_t_boundary_without_calling_llm(monkeypatch) -> None:
+    def fail_call(*_args, **_kwargs):
+        raise AssertionError("LLM should not be called for g(t) boundary data")
+
+    monkeypatch.setattr(runner, "_call_openrouter", fail_call)
+    llm_args = runner.build_parser().parse_args([
+        "llm",
+        "--problem",
+        "ID_01",
+        "--data-root",
+        str(DATA_G_ROOT),
+    ])
+    llm_payload = runner.command_llm(llm_args)
+    assert llm_payload["status"] == "skipped"
+    assert llm_payload["problem_class"] == "boundary_g_t"
+
+    evolve_args = runner.build_parser().parse_args([
+        "evolve",
+        "--problem",
+        "ID_01",
+        "--data-root",
+        str(DATA_G_ROOT),
+        "--max-iterations",
+        "3",
+    ])
+    evolve_payload = runner.command_evolve(evolve_args)
+    assert evolve_payload["status"] == "skipped"
+    assert evolve_payload["iterations_run"] == 0
+    assert evolve_payload["valid_fit_attempts"] == 0
+
+
+def test_gt_specific_llm_path_does_not_skip_g_t_boundary(monkeypatch) -> None:
+    def fake_call(_args, _prompt):
+        return {"templates": ["params[0] * np.sin(params[1] * t)"]}, json.dumps({"choices": [{"message": {"content": "{}"}}]})
+
+    monkeypatch.setattr(runner, "_call_openrouter", fake_call)
+    args = runner.build_parser().parse_args([
+        "llm-gt",
+        "--problem",
+        "ID_01",
+        "--data-root",
+        str(DATA_G_ROOT),
+    ])
+    payload = runner.command_llm_gt(args)
+    assert payload["target_kind"] == "gt"
+    assert payload["evaluation"]["pde_residual_pass"] is True
+    assert "left_boundary_residual_max_abs" in payload["evaluation"]
+
+def test_template_contract_rejects_old_dsl_pi_constants_and_wrong_symbols() -> None:
+    with np.testing.assert_raises(ValueError):
+        runner._assert_python_template_contract({"templates": ["mul(params[0], sin(mul(params[1], x)))"]})
+    with np.testing.assert_raises(ValueError):
+        runner._assert_python_template_contract({"templates": ["params[0] * np.sin(params[1] * np.pi * x)"]})
+    with np.testing.assert_raises(ValueError):
+        runner._assert_python_template_contract({"templates": ["params[0] * np.sin(2 * x)"]})
+    with np.testing.assert_raises(ValueError):
+        runner._assert_python_template_contract({"templates": ["params[0] * x**2"]})
+    with np.testing.assert_raises(ValueError):
+        runner._assert_python_template_contract({"templates": ["params[name] * np.sin(x)"]})
+    with np.testing.assert_raises(ValueError):
+        runner._assert_python_template_contract({"templates": ["params[0] * t"]}, target_kind="fx")
+    with np.testing.assert_raises(ValueError):
+        runner._assert_python_template_contract({"templates": ["params[0] * np.sin(params[1] * x)"]}, target_kind="fxt")
     runner._assert_python_template_contract(
         {"templates": ["params[0] * np.sin(params[1] * x) + params[2] * np.cos(params[3] * x)"]}
     )
-
-
-def test_llm_template_contract_rejects_pi_and_metadata_shapes() -> None:
+    runner._assert_python_template_contract(
+        {"templates": ["params[0] * np.sin(params[1] * x) * np.exp(params[2] * t)"]},
+        target_kind="fxt",
+    )
     with np.testing.assert_raises(ValueError):
-        runner._fit_llm_dictionaries(
-            {"templates": ["params[0] * np.sin(params[1] * np.pi * x)"]},
-            adapter.DEFAULT_PROBLEM,
-            str(adapter.DEFAULT_DATA_ROOT),
-        )
-    with np.testing.assert_raises(ValueError):
-        runner._fit_llm_dictionaries(
-            {"candidate_dictionaries": [{"family": "sin"}]},
-            adapter.DEFAULT_PROBLEM,
-            str(adapter.DEFAULT_DATA_ROOT),
-        )
-    with np.testing.assert_raises(ValueError):
-        runner._fit_llm_dictionaries(
-            {"templates": ["params[0] * np.sin(params[1] * x)"], "params": [1, 2]},
-            adapter.DEFAULT_PROBLEM,
-            str(adapter.DEFAULT_DATA_ROOT),
-        )
+        runner._assert_python_template_contract({"templates": ["params[0] * np.sin(params[1] * x)"]}, target_kind="gt")
+    runner._assert_python_template_contract({"templates": ["params[0] * np.exp(params[1] * t)"]}, target_kind="gt")
 
 
-def test_llm_template_fit_covers_data_06_24_truth_families() -> None:
+def test_llm_fit_source_has_no_implied_forcing_proxy_objective() -> None:
+    source = inspect.getsource(runner._fit_one_python_template)
+    forbidden = ["target_mean", "f_data", "f_by_time", "f_hat", "f_truth", "metadata_truth", "pde_parameters"]
+    for token in forbidden:
+        assert token not in source
+    assert "_solve_pde_coefficients" in source
+    assert "direct_pde_residual_with_unknown_pde_coefficients" in source
+
+
+def test_fx_template_fit_uses_direct_residual_for_validation_families() -> None:
     proposals = {
-        "ID_01": {"templates": ["params[0] * np.sin(params[1] * x)"]},
-        "ID_02": {"templates": ["params[0] * np.exp(params[1] * x)"]},
-        "ID_03": {"templates": ["params[0] * np.power(x, params[1])"]},
+        "ID_01": ({"templates": ["np.sin(params[0] * x)"]}, 0.04),
+        "ID_02": ({"templates": ["np.exp(params[0] * x)"]}, 0.02),
+        "ID_03": ({"templates": ["np.power(x, params[0])"]}, 0.02),
     }
-    for problem, proposal in proposals.items():
-        fit = runner._fit_llm_dictionaries(proposal, problem, str(DATA_06_24_ROOT))
+    for problem, (proposal, expected_source_coeff) in proposals.items():
+        fit = runner._fit_llm_dictionaries(proposal, problem, str(DATA_06_24_ROOT), target_kind="fx")
+        assert fit["fit_threshold"] == runner.BENCHMARK_PDE_RESIDUAL_MAX_ABS_THRESHOLD
+        assert fit["benchmark_pass_criteria"]["criteria"]["pass"] == (
+            "coverage_pass and residual_pass and active_harmonics_pass"
+        )
+        assert fit["objective"] == "direct_pde_residual_with_unknown_pde_coefficients"
+        assert fit["best"]["acceptance"] == {
+            "coverage_pass": True,
+            "residual_pass": True,
+            "active_harmonics_pass": True,
+            "pass": True,
+        }
         assert fit["best"]["acceptance"]["pass"] is True
+        assert fit["best"]["evaluation"]["comparison"] == "direct_pde_residual_with_unknown_pde_coefficients"
         assert fit["best"]["evaluation"]["pde_residual_max_abs"] < 1e-8
+        coefs = fit["best"]["evaluation"]["pde_coefficients"]
+        assert np.isclose(coefs["u_xx"], 0.01, atol=1e-10)
+        assert np.isclose(coefs["u"], 0.03, atol=1e-10)
+        assert np.isclose(abs(coefs["source"]), expected_source_coeff, atol=1e-10)
+
+
+def test_fxt_classification_and_direct_residual_fit() -> None:
+    assert runner.classify_problem("ID_01", DATA_FXT_ROOT) == "time_dependent_f_xt"
+    assert runner.classify_problem("ID_01", DATA_G_ROOT) == "boundary_g_t"
+    proposals = {
+        "ID_01": ({"templates": ["np.sin(params[0] * x) * np.exp(params[1] * t)"]}, 0.04),
+        "ID_02": ({"templates": ["np.exp(params[0] * x) * np.power(t, params[1])"]}, 0.02),
+        "ID_03": ({"templates": ["np.power(x, params[0]) * np.sin(params[1] * t)"]}, 0.04),
+    }
+    for problem, (proposal, expected_source_coeff) in proposals.items():
+        fit = runner._fit_llm_dictionaries(proposal, problem, str(DATA_FXT_ROOT), target_kind="fxt")
+        assert fit["fit_threshold"] == runner.BENCHMARK_PDE_RESIDUAL_MAX_ABS_THRESHOLD
+        assert fit["benchmark_pass_criteria"]["criteria"]["residual_pass"] == "pde_residual_max_abs < 1e-08"
+        assert fit["best"]["acceptance"] == {
+            "coverage_pass": True,
+            "residual_pass": True,
+            "active_harmonics_pass": True,
+            "pass": True,
+        }
+        assert fit["best"]["acceptance"]["pass"] is True
+        assert fit["best"]["evaluation"]["comparison"] == "direct_pde_residual_with_unknown_pde_coefficients"
+        assert fit["best"]["evaluation"]["pde_residual_max_abs"] < 1e-8
+        coefs = fit["best"]["evaluation"]["pde_coefficients"]
+        assert np.isclose(coefs["u_xx"], 0.01, atol=1e-10)
+        assert np.isclose(coefs["u"], 0.03, atol=1e-10)
+        assert np.isclose(abs(coefs["source"]), expected_source_coeff, atol=1e-10)
+
+
+def test_fxt_benchmark_ladder_verify_only_recomputes_main_style_gates() -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(DATA_FXT_LADDER_ROOT / "generate_fxt_ladder.py"),
+            "--verify-only",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=90,
+    )
+    summary = json.loads(result.stdout)
+    assert summary["accepted_count"] == 9
+    assert summary["target_count"] == 9
+    assert summary["underfilled"] is False
+    assert summary["all_gates_verified"] is True
+    assert summary["expression_quality_gate_verified"] is True
+    assert summary["effect_gate_verified"] is True
+    assert summary["numerics_gate_verified"] is True
+    assert summary["recovery_gate_verified"] is True
+    assert summary["f_u_shape_gate_verified"] is True
+    assert summary["diversity_gate_verified"] is True
+    assert summary["min_effect_rel_id"] >= summary["thresholds"]["effect_rel_id_min"]
+    assert summary["min_effect_rel_ood"] >= summary["thresholds"]["effect_rel_ood_min"]
+    assert summary["min_effect_rel_late_ood"] >= summary["thresholds"]["effect_rel_late_ood_min"]
+    assert summary["max_f_u_abs_corr"] <= summary["thresholds"]["f_u_max_abs_corr_max"]
+    assert summary["min_f_u_shape_residual"] >= summary["thresholds"]["f_u_min_shape_residual_min"]
+    assert summary["max_diversity_similarity"] < summary["thresholds"]["diversity_max_similarity_max"]
+
+
+def test_fxt_benchmark_ladder_metadata_classifies_as_source_fxt_not_boundary() -> None:
+    accepted = json.loads((DATA_FXT_LADDER_ROOT / "accepted.json").read_text())
+    assert [row["problem_id"] for row in accepted] == [f"ID_{index:02d}" for index in range(1, 10)]
+    for row in accepted:
+        assert row["gates"]["pass"] is True
+        assert row["f_expr"]
+        meta = adapter.load_metadata(row["problem_id"], DATA_FXT_LADDER_ROOT)
+        assert "boundary_conditions" not in meta
+        assert "left_forcing" not in meta
+        assert runner.classify_problem(row["problem_id"], DATA_FXT_LADDER_ROOT) == "time_dependent_f_xt"
+
+
+def test_control_fit_skips_g_t_boundary_data() -> None:
+    args = runner.build_parser().parse_args([
+        "control-fit",
+        "--problem",
+        "ID_01",
+        "--data-root",
+        str(DATA_G_ROOT),
+    ])
+    payload = runner.command_control_fit(args)
+    assert payload["status"] == "skipped"
+    assert payload["problem_class"] == "boundary_g_t"
+
+
+def test_gt_control_fit_recovers_boundary_trace_and_pde_coefficients() -> None:
+    for problem in ["ID_01", "ID_02", "ID_03"]:
+        args = runner.build_parser().parse_args([
+            "control-fit-gt",
+            "--problem",
+            problem,
+            "--data-root",
+            str(DATA_G_ROOT),
+        ])
+        payload = runner.command_control_fit_gt(args)
+        assert payload["status"] == "fit"
+        assert payload["target_kind"] == "gt"
+        assert payload["evaluation"]["pde_residual_max_abs"] < 1e-8
+        assert payload["evaluation"]["left_boundary_residual_max_abs"] < 2e-2
+        assert payload["evaluation"]["pass"] is True
+        coefs = payload["evaluation"]["pde_coefficients"]
+        assert np.isclose(coefs["alpha"], 0.01, atol=1e-10)
+        assert np.isclose(coefs["beta"], 0.03, atol=1e-10)
+        assert payload["candidate"]["expression"]
 
 
 def test_load_dataframes_uses_canonical_third_split_name() -> None:

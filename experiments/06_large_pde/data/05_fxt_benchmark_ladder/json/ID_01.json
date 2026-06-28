@@ -1,0 +1,45 @@
+{
+  "benchmark_suite": "05_fxt_benchmark_ladder",
+  "category": "Diffusion / Heat Equation",
+  "dimension": 1,
+  "display_name": "separable_sin_exp_decay",
+  "equation": {
+    "python": [
+      "u_t = alpha * u_xx + beta * u + gamma * f(x,t)"
+    ]
+  },
+  "f": {
+    "python": "1.2 * sin(1.7 * x) * exp(-0.8 * t)"
+  },
+  "forcing_term": {
+    "python": "1.2 * sin(1.7 * x) * exp(-0.8 * t)"
+  },
+  "forcing_type": "time-dependent interior source f(x,t)",
+  "grammar_note": "separable product: sin(x-scale) times exp(t-scale)",
+  "name": "ID_01",
+  "ode_id": 501,
+  "parameters": {
+    "alpha": 0.01,
+    "beta": 0.03,
+    "g_left": 0.0,
+    "g_right": 0.0,
+    "gamma": 0.8,
+    "lambda_left": 1.0,
+    "lambda_right": 1.0,
+    "s_left": 1.0,
+    "s_right": 1.0
+  },
+  "pde_id": 501,
+  "problem_id": "ID_01",
+  "time_domain": {
+    "L": 1.0,
+    "Nx": 101,
+    "dt": 0.0001,
+    "n_t_save": 101,
+    "save_interval": 0.01,
+    "t_end": 1.0,
+    "t_ood_end": 2.0,
+    "t_start": 0.0
+  },
+  "truth_usage": "evaluation_only_not_prompt_input"
+}

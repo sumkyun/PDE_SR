@@ -1,0 +1,562 @@
+{
+  "cases": [
+    {
+      "slug": "01_fx_highres_fail",
+      "title": "f(x) high-res fail",
+      "selection_role": "f(x) high-resolution failure",
+      "target_kind": "fx",
+      "data_root": "data/01_high_resolution_id01",
+      "problem": "ID_01",
+      "figure": "figures/representative_settings/01_fx_highres_fail.png",
+      "figure_contract": [
+        "truth u",
+        "forward u from LLM f/g",
+        "LLM f/g",
+        "u residual",
+        "f/g residual",
+        "PDE or boundary residual"
+      ],
+      "forward_solve_note": "forward_solve=unstable/clipped near t=0.00207",
+      "forward_u_rmse": 715.8139841796242,
+      "f_or_g_effective_residual_rmse": 0.019319831550573638,
+      "metadata": "data/01_high_resolution_id01/json/ID_01.json",
+      "summary": "outputs/reports/01_high_resolution_id01_ID_01_evolve_summary.json",
+      "prompt": "outputs/reports/01_high_resolution_id01_ID_01_evolve_iter01_prompt.txt",
+      "grid_shape": [
+        1001,
+        1001
+      ],
+      "t_range": [
+        0.0,
+        1.0
+      ],
+      "x_range": [
+        0.0,
+        1.0
+      ],
+      "save_interval": 0.001,
+      "metadata_dt": 1e-05,
+      "metadata_Nx": 1001,
+      "truth_expression": "0.047286 * sin(1 * pi * x) + 1.801855 * cos(1 * pi * x) - 1.423362 * sin(2 * pi * x) + 1.794598 * cos(2 * pi * x) - 0.752674 * sin(3 * pi * x) - 0.306694 * cos(3 * pi * x) + 1.310810 * sin(4 * pi * x) - 0.363203 * cos(4 * pi * x)",
+      "fitted_expression": "np.cos(5.37150986906 * x) * np.exp(-2.28179177449 * x)",
+      "equation": [
+        "u_t = 0.01 * u_xx + 0.03 * u + 0.02 * f"
+      ],
+      "parameters": {
+        "alpha": 0.01,
+        "beta": 0.03,
+        "gamma": 0.02,
+        "s_left": 1.0,
+        "s_right": 1.0,
+        "lambda_left": 1.0,
+        "lambda_right": 1.0,
+        "g_left": 0.0,
+        "g_right": 0.0
+      },
+      "initial_condition": null,
+      "boundary_conditions": null,
+      "model": "google/gemini-2.5-flash-lite",
+      "iterations_run": 20,
+      "best_iteration": 11,
+      "stopped_early": false,
+      "valid_fit_attempts": 20,
+      "prompt_leakage_check": "pass",
+      "pass": false,
+      "pde_residual_max_abs": 0.03635329214158459,
+      "pde_residual_mean_abs": 0.007610913819908894,
+      "pde_ut_nmse_raw": 0.1589573931517987,
+      "left_boundary_residual_max_abs": null,
+      "pde_coefficients": {
+        "source": 0.0516461385400267,
+        "u": 0.21280062670331046,
+        "u_xx": -0.004480055021465566
+      },
+      "llm_input_summary": {
+        "prompt_chars": 1563,
+        "first_line": "You design symbolic expression templates for a PDE source term. Return strict JSON only, no markdown.",
+        "contains_allowed_primitives": true,
+        "contains_raw_csv_names": false,
+        "contains_truth_expression": false
+      }
+    },
+    {
+      "slug": "02_fx_validation_pass",
+      "title": "f(x) validation pass",
+      "selection_role": "f(x) validation success",
+      "target_kind": "fx",
+      "data_root": "data/02_validation_06_24",
+      "problem": "ID_01",
+      "figure": "figures/representative_settings/02_fx_validation_pass.png",
+      "figure_contract": [
+        "truth u",
+        "forward u from LLM f/g",
+        "LLM f/g",
+        "u residual",
+        "f/g residual",
+        "PDE or boundary residual"
+      ],
+      "forward_solve_note": "forward_solve=ok",
+      "forward_u_rmse": 7.442689977667149e-05,
+      "f_or_g_effective_residual_rmse": 1.990377791676402e-14,
+      "metadata": "data/02_validation_06_24/json/ID_01.json",
+      "summary": "outputs/reports/02_validation_06_24_ID_01_evolve_summary.json",
+      "prompt": "outputs/reports/02_validation_06_24_ID_01_evolve_iter01_prompt.txt",
+      "grid_shape": [
+        101,
+        101
+      ],
+      "t_range": [
+        0.0,
+        1.0
+      ],
+      "x_range": [
+        0.0,
+        1.0
+      ],
+      "save_interval": 0.01,
+      "metadata_dt": 1e-05,
+      "metadata_Nx": 101,
+      "truth_expression": "2 * sin(x)",
+      "fitted_expression": "3.519398808 * np.sin(1 * x) + -4.14876883149e-16 * np.cos(-0.872524150624 * x)",
+      "equation": [
+        "u_t = 0.01 * u_xx + 0.03 * u + 0.02 * f"
+      ],
+      "parameters": {
+        "alpha": 0.01,
+        "beta": 0.03,
+        "gamma": 0.02,
+        "s_left": 1.0,
+        "s_right": 1.0,
+        "lambda_left": 1.0,
+        "lambda_right": 1.0,
+        "g_left": 0.0,
+        "g_right": 0.0
+      },
+      "initial_condition": null,
+      "boundary_conditions": null,
+      "model": "google/gemini-2.5-flash-lite",
+      "iterations_run": 1,
+      "best_iteration": 1,
+      "stopped_early": true,
+      "valid_fit_attempts": 1,
+      "prompt_leakage_check": "pass",
+      "pass": true,
+      "pde_residual_max_abs": 3.1828706337222457e-14,
+      "pde_residual_mean_abs": 1.750075067973601e-14,
+      "pde_ut_nmse_raw": 9.13976400566455e-25,
+      "left_boundary_residual_max_abs": null,
+      "pde_coefficients": {
+        "source": 0.011365577526774553,
+        "u": 0.030000000000001317,
+        "u_xx": 0.010000000000000083
+      },
+      "llm_input_summary": {
+        "prompt_chars": 1563,
+        "first_line": "You design symbolic expression templates for a PDE source term. Return strict JSON only, no markdown.",
+        "contains_allowed_primitives": true,
+        "contains_raw_csv_names": false,
+        "contains_truth_expression": false
+      }
+    },
+    {
+      "slug": "03_fxt_easy_pass",
+      "title": "easy f(x,t) pass",
+      "selection_role": "easy f(x,t) success",
+      "target_kind": "fxt",
+      "data_root": "data/03_validation_06_24_regenerated",
+      "problem": "ID_01",
+      "figure": "figures/representative_settings/03_fxt_easy_pass.png",
+      "figure_contract": [
+        "truth u",
+        "forward u from LLM f/g",
+        "LLM f/g",
+        "u residual",
+        "f/g residual",
+        "PDE or boundary residual"
+      ],
+      "forward_solve_note": "forward_solve=ok",
+      "forward_u_rmse": 5.403582566258669e-05,
+      "f_or_g_effective_residual_rmse": 1.1998416639411377e-17,
+      "metadata": "data/03_validation_06_24_regenerated/json/ID_01.json",
+      "summary": "outputs/reports/03_validation_06_24_regenerated_ID_01_evolve_fxt_summary.json",
+      "prompt": "outputs/reports/03_validation_06_24_regenerated_ID_01_evolve_fxt_iter01_prompt.txt",
+      "grid_shape": [
+        101,
+        101
+      ],
+      "t_range": [
+        0.0,
+        1.0
+      ],
+      "x_range": [
+        0.0,
+        1.0
+      ],
+      "save_interval": 0.01,
+      "metadata_dt": 1e-05,
+      "metadata_Nx": 101,
+      "truth_expression": "2 * sin(x) * exp(-t)",
+      "fitted_expression": "np.exp(-1 * t) * np.sin(1 * x)",
+      "equation": [
+        "u_t = 0.01 * u_xx + 0.03 * u + 0.02 * f"
+      ],
+      "parameters": {
+        "alpha": 0.01,
+        "beta": 0.03,
+        "gamma": 0.02,
+        "s_left": 1.0,
+        "s_right": 1.0,
+        "lambda_left": 1.0,
+        "lambda_right": 1.0,
+        "g_left": 0.0,
+        "g_right": 0.0
+      },
+      "initial_condition": null,
+      "boundary_conditions": null,
+      "model": "google/gemini-2.5-flash-lite",
+      "iterations_run": 3,
+      "best_iteration": 3,
+      "stopped_early": true,
+      "valid_fit_attempts": 3,
+      "prompt_leakage_check": "pass",
+      "pass": true,
+      "pde_residual_max_abs": 3.469446951953614e-17,
+      "pde_residual_mean_abs": 6.089894965989874e-18,
+      "pde_ut_nmse_raw": 4.1407302873911395e-31,
+      "left_boundary_residual_max_abs": null,
+      "pde_coefficients": {
+        "source": 0.040000000000000036,
+        "u": 0.02999999999999913,
+        "u_xx": 0.009999999999999985
+      },
+      "llm_input_summary": {
+        "prompt_chars": 2009,
+        "first_line": "You design symbolic expression templates for a PDE source term. Return strict JSON only, no markdown.",
+        "contains_allowed_primitives": true,
+        "contains_raw_csv_names": false,
+        "contains_truth_expression": false
+      }
+    },
+    {
+      "slug": "04_gt_pass",
+      "title": "g(t) boundary pass",
+      "selection_role": "g(t) success",
+      "target_kind": "gt",
+      "data_root": "data/04_validation_06_24_g",
+      "problem": "ID_02",
+      "figure": "figures/representative_settings/04_gt_pass.png",
+      "figure_contract": [
+        "truth u",
+        "forward u from LLM f/g",
+        "LLM f/g",
+        "u residual",
+        "f/g residual",
+        "PDE or boundary residual"
+      ],
+      "forward_solve_note": "forward_solve=ok",
+      "forward_u_rmse": 0.0007080984669757001,
+      "f_or_g_effective_residual_rmse": 0.0207457465352326,
+      "metadata": "data/04_validation_06_24_g/json/ID_02.json",
+      "summary": "outputs/reports/ID_02_evolve_gt_summary.json",
+      "prompt": "outputs/reports/ID_02_evolve_gt_iter01_prompt.txt",
+      "grid_shape": [
+        101,
+        101
+      ],
+      "t_range": [
+        0.0,
+        1.0
+      ],
+      "x_range": [
+        0.0,
+        1.0
+      ],
+      "save_interval": 0.01,
+      "metadata_dt": 0.0001,
+      "metadata_Nx": 101,
+      "truth_expression": "exp(-t)",
+      "fitted_expression": "1.00310551759 * np.exp(-0.934432564588 * t)",
+      "equation": [
+        "u_t = 0.01 * u_xx + 0.03 * u"
+      ],
+      "parameters": {
+        "alpha": 0.01,
+        "beta": 0.03,
+        "s_left": 1.0,
+        "s_right": 1.0,
+        "lambda_left": 1.0,
+        "lambda_right": 1.0
+      },
+      "initial_condition": {
+        "type": "linear (satisfies Robin BC at t=0)",
+        "python": "u(x,0) = -1*x + 2",
+        "a": -1.0,
+        "b": 2.0
+      },
+      "boundary_conditions": {
+        "type": "Robin",
+        "left": "u(0,t) + u_x(0,t) = g(t),  g(t) = exp(-t)",
+        "right": "u(L,t) + u_x(L,t) = 0"
+      },
+      "model": "google/gemini-2.5-flash-lite",
+      "iterations_run": 1,
+      "best_iteration": 1,
+      "stopped_early": true,
+      "valid_fit_attempts": 1,
+      "prompt_leakage_check": "pass",
+      "pass": true,
+      "pde_residual_max_abs": 1.1102230246251565e-16,
+      "pde_residual_mean_abs": 2.22177845011995e-17,
+      "pde_ut_nmse_raw": 2.250132434131944e-31,
+      "left_boundary_residual_max_abs": 0.010593079779064096,
+      "pde_coefficients": {
+        "alpha": 0.010000000000000005,
+        "beta": 0.030000000000000013
+      },
+      "llm_input_summary": {
+        "prompt_chars": 1907,
+        "first_line": "You design symbolic expression templates for a PDE source term. Return strict JSON only, no markdown.",
+        "contains_allowed_primitives": true,
+        "contains_raw_csv_names": false,
+        "contains_truth_expression": false
+      }
+    },
+    {
+      "slug": "05_strict_fxt_pass",
+      "title": "strict f(x,t) pass",
+      "selection_role": "strict f(x,t) success",
+      "target_kind": "fxt",
+      "data_root": "data/05_fxt_benchmark_ladder",
+      "problem": "ID_01",
+      "figure": "figures/representative_settings/05_strict_fxt_pass.png",
+      "figure_contract": [
+        "truth u",
+        "forward u from LLM f/g",
+        "LLM f/g",
+        "u residual",
+        "f/g residual",
+        "PDE or boundary residual"
+      ],
+      "forward_solve_note": "forward_solve=ok",
+      "forward_u_rmse": 1.2017303193735134e-07,
+      "f_or_g_effective_residual_rmse": 5.881463743997427e-17,
+      "metadata": "data/05_fxt_benchmark_ladder/json/ID_01.json",
+      "summary": "outputs/reports/ID_01_evolve_fxt_summary.json",
+      "prompt": "outputs/reports/ID_01_evolve_fxt_iter01_prompt.txt",
+      "grid_shape": [
+        101,
+        101
+      ],
+      "t_range": [
+        0.0,
+        1.0
+      ],
+      "x_range": [
+        0.0,
+        1.0
+      ],
+      "save_interval": 0.01,
+      "metadata_dt": 0.0001,
+      "metadata_Nx": 101,
+      "truth_expression": "1.2 * sin(1.7 * x) * exp(-0.8 * t)",
+      "fitted_expression": "np.sin(1.7 * x) * np.exp(-0.8 * t)",
+      "equation": [
+        "u_t = alpha * u_xx + beta * u + gamma * f(x,t)"
+      ],
+      "parameters": {
+        "alpha": 0.01,
+        "beta": 0.03,
+        "g_left": 0.0,
+        "g_right": 0.0,
+        "gamma": 0.8,
+        "lambda_left": 1.0,
+        "lambda_right": 1.0,
+        "s_left": 1.0,
+        "s_right": 1.0
+      },
+      "initial_condition": null,
+      "boundary_conditions": null,
+      "model": "google/gemini-2.5-flash-lite",
+      "iterations_run": 2,
+      "best_iteration": 2,
+      "stopped_early": true,
+      "valid_fit_attempts": 2,
+      "prompt_leakage_check": "pass",
+      "pass": true,
+      "pde_residual_max_abs": 6.572520305780927e-14,
+      "pde_residual_mean_abs": 4.508799354207719e-16,
+      "pde_ut_nmse_raw": 4.885815377780801e-30,
+      "left_boundary_residual_max_abs": null,
+      "pde_coefficients": {
+        "source": 0.96,
+        "u": 0.029999999999998694,
+        "u_xx": 0.00999999999999995
+      },
+      "llm_input_summary": {
+        "prompt_chars": 2009,
+        "first_line": "You design symbolic expression templates for a PDE source term. Return strict JSON only, no markdown.",
+        "contains_allowed_primitives": true,
+        "contains_raw_csv_names": false,
+        "contains_truth_expression": false
+      }
+    },
+    {
+      "slug": "06_strict_fxt_fail",
+      "title": "strict f(x,t) fail",
+      "selection_role": "strict f(x,t) failure",
+      "target_kind": "fxt",
+      "data_root": "data/05_fxt_benchmark_ladder",
+      "problem": "ID_04",
+      "figure": "figures/representative_settings/06_strict_fxt_fail.png",
+      "figure_contract": [
+        "truth u",
+        "forward u from LLM f/g",
+        "LLM f/g",
+        "u residual",
+        "f/g residual",
+        "PDE or boundary residual"
+      ],
+      "forward_solve_note": "forward_solve=ok",
+      "forward_u_rmse": 0.005022548774091787,
+      "f_or_g_effective_residual_rmse": 0.015859087161214275,
+      "metadata": "data/05_fxt_benchmark_ladder/json/ID_04.json",
+      "summary": "outputs/reports/ID_04_evolve_fxt_summary.json",
+      "prompt": "outputs/reports/ID_04_evolve_fxt_iter01_prompt.txt",
+      "grid_shape": [
+        101,
+        101
+      ],
+      "t_range": [
+        0.0,
+        1.0
+      ],
+      "x_range": [
+        0.0,
+        1.0
+      ],
+      "save_interval": 0.01,
+      "metadata_dt": 0.0001,
+      "metadata_Nx": 101,
+      "truth_expression": "0.8 * sin(1.3 * x) + 0.7 * cos(1.1 * t)",
+      "fitted_expression": "np.cos(-1.06350947401 * t) + np.sin(1.40465804121 * x)",
+      "equation": [
+        "u_t = alpha * u_xx + beta * u + gamma * f(x,t)"
+      ],
+      "parameters": {
+        "alpha": 0.01,
+        "beta": 0.03,
+        "g_left": 0.0,
+        "g_right": 0.0,
+        "gamma": 0.8,
+        "lambda_left": 1.0,
+        "lambda_right": 1.0,
+        "s_left": 1.0,
+        "s_right": 1.0
+      },
+      "initial_condition": null,
+      "boundary_conditions": null,
+      "model": "google/gemini-2.5-flash-lite",
+      "iterations_run": 50,
+      "best_iteration": 7,
+      "stopped_early": false,
+      "valid_fit_attempts": 49,
+      "prompt_leakage_check": "pass",
+      "pass": false,
+      "pde_residual_max_abs": 0.049590876549700624,
+      "pde_residual_mean_abs": 0.01078855600222236,
+      "pde_ut_nmse_raw": 0.00023366393112751293,
+      "left_boundary_residual_max_abs": null,
+      "pde_coefficients": {
+        "source": 0.5819440195531453,
+        "u": 0.0069465201883063266,
+        "u_xx": 0.009986489346818724
+      },
+      "llm_input_summary": {
+        "prompt_chars": 2009,
+        "first_line": "You design symbolic expression templates for a PDE source term. Return strict JSON only, no markdown.",
+        "contains_allowed_primitives": true,
+        "contains_raw_csv_names": false,
+        "contains_truth_expression": false
+      }
+    },
+    {
+      "slug": "07_hard_fxt_50iter_fail",
+      "title": "hard f(x,t) 50-run fail",
+      "selection_role": "hard f(x,t) failure after full 50 iterations",
+      "target_kind": "fxt",
+      "data_root": "data/05_fxt_benchmark_ladder",
+      "problem": "ID_08",
+      "figure": "figures/representative_settings/07_hard_fxt_50iter_fail.png",
+      "figure_contract": [
+        "truth u",
+        "forward u from LLM f/g",
+        "LLM f/g",
+        "u residual",
+        "f/g residual",
+        "PDE or boundary residual"
+      ],
+      "forward_solve_note": "forward_solve=ok",
+      "forward_u_rmse": 0.010668140392855852,
+      "f_or_g_effective_residual_rmse": Infinity,
+      "metadata": "data/05_fxt_benchmark_ladder/json/ID_08.json",
+      "summary": "outputs/reports/ID_08_evolve_fxt_summary.json",
+      "prompt": "outputs/reports/ID_08_evolve_fxt_iter01_prompt.txt",
+      "grid_shape": [
+        101,
+        101
+      ],
+      "t_range": [
+        0.0,
+        1.0
+      ],
+      "x_range": [
+        0.0,
+        1.0
+      ],
+      "save_interval": 0.01,
+      "metadata_dt": 0.0001,
+      "metadata_Nx": 101,
+      "truth_expression": "0.85 * (sin(2.2 * x * t + 0.3 * t) + 0.45 * cos(2.7 * x + 1.1 * t)) * exp(-0.4 * t)",
+      "fitted_expression": "np.power(x, -0.11211252237) * np.power(t, 0.0448153038224) + np.sin(-1.12665686387 * x + 2.97715842985 * t)",
+      "equation": [
+        "u_t = alpha * u_xx + beta * u + gamma * f(x,t)"
+      ],
+      "parameters": {
+        "alpha": 0.01,
+        "beta": 0.03,
+        "g_left": 0.0,
+        "g_right": 0.0,
+        "gamma": 0.8,
+        "lambda_left": 1.0,
+        "lambda_right": 1.0,
+        "s_left": 1.0,
+        "s_right": 1.0
+      },
+      "initial_condition": null,
+      "boundary_conditions": null,
+      "model": "google/gemini-2.5-flash-lite",
+      "iterations_run": 50,
+      "best_iteration": 38,
+      "stopped_early": false,
+      "valid_fit_attempts": 49,
+      "prompt_leakage_check": "pass",
+      "pass": false,
+      "pde_residual_max_abs": 0.34446841797039846,
+      "pde_residual_mean_abs": 0.034943365592247234,
+      "pde_ut_nmse_raw": 0.0153482983221455,
+      "left_boundary_residual_max_abs": null,
+      "pde_coefficients": {
+        "source": 0.1592780878812341,
+        "u": -0.1802904851565199,
+        "u_xx": 0.009966095167294577
+      },
+      "llm_input_summary": {
+        "prompt_chars": 2009,
+        "first_line": "You design symbolic expression templates for a PDE source term. Return strict JSON only, no markdown.",
+        "contains_allowed_primitives": true,
+        "contains_raw_csv_names": false,
+        "contains_truth_expression": false
+      }
+    }
+  ]
+}

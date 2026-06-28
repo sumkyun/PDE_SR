@@ -1,0 +1,649 @@
+[
+  {
+    "diversity": {
+      "max_shape_similarity": 0.0,
+      "similarities": {}
+    },
+    "effect": {
+      "effect_rel_id": 0.9106066890402917,
+      "effect_rel_late_ood": 0.9564926713459848,
+      "effect_rel_ood": 0.944557642758417
+    },
+    "effect_bucket": "strong",
+    "f_expr": "1.2 * sin(1.7 * x) * exp(-0.8 * t)",
+    "f_scale": 1.0,
+    "f_u_shape": {
+      "f_u_max_abs_corr": 0.9135804015224228,
+      "f_u_min_shape_residual": 0.40665814876149814,
+      "f_u_shape_ok": true,
+      "f_u_valid_rows": 101
+    },
+    "gates": {
+      "diversity_gate": true,
+      "effect_gate": true,
+      "expression_quality_gate": true,
+      "f_u_shape_gate": true,
+      "numerics_gate": true,
+      "pass": true,
+      "recovery_gate": true
+    },
+    "grammar_bucket": "level_1",
+    "grammar_note": "separable product: sin(x-scale) times exp(t-scale)",
+    "grid": {
+      "Nx": 101,
+      "n_t_id": 101,
+      "n_t_ood": 201,
+      "t_id_end": 1.0,
+      "t_ood_end": 2.0
+    },
+    "level": 1,
+    "name": "separable_sin_exp_decay",
+    "numerics": {
+      "direct_residual_max_abs": 0.0,
+      "direct_residual_mean_abs": 0.0,
+      "f_rms": 0.6217725768181082,
+      "finite_fields_ok": true,
+      "growth_ratio": 2.3549539249501192,
+      "u_max_abs": 0.5581179857308904,
+      "u_rms_id": 0.30474827289944245
+    },
+    "parameters": {
+      "alpha": 0.01,
+      "beta": 0.03,
+      "gamma": 0.8
+    },
+    "problem_id": "ID_01",
+    "quality": {
+      "expression_max_abs_over_rms": 1.9299215353188066,
+      "expression_quality_ok": true,
+      "expression_rms": 0.6217725768181082,
+      "expression_std_over_rms": 0.4742869811658007
+    },
+    "recovery": {
+      "recovery_rel_id": 8.515435882967259e-17,
+      "recovery_rms_id": 5.294664511681935e-17,
+      "recovery_rms_ood": 4.068160365842999e-17
+    },
+    "shape_bucket": "separable_product"
+  },
+  {
+    "diversity": {
+      "max_shape_similarity": 0.81641788833785,
+      "similarities": {
+        "ID_01": 0.81641788833785
+      }
+    },
+    "effect": {
+      "effect_rel_id": 0.6940427310523466,
+      "effect_rel_late_ood": 0.9300882132294398,
+      "effect_rel_ood": 0.8813235940364917
+    },
+    "effect_bucket": "moderate",
+    "f_expr": "1.0 * cos(2.1 * x) * (0.6 + 0.4 * t)",
+    "f_scale": 1.0,
+    "f_u_shape": {
+      "f_u_max_abs_corr": 0.9205302991154813,
+      "f_u_min_shape_residual": 0.3906711768359197,
+      "f_u_shape_ok": true,
+      "f_u_valid_rows": 101
+    },
+    "gates": {
+      "diversity_gate": true,
+      "effect_gate": true,
+      "expression_quality_gate": true,
+      "f_u_shape_gate": true,
+      "numerics_gate": true,
+      "pass": true,
+      "recovery_gate": true
+    },
+    "grammar_bucket": "level_1",
+    "grammar_note": "separable product: cos(x-scale) times affine time envelope",
+    "grid": {
+      "Nx": 101,
+      "n_t_id": 101,
+      "n_t_ood": 201,
+      "t_id_end": 1.0,
+      "t_ood_end": 2.0
+    },
+    "level": 1,
+    "name": "separable_cos_linear_time",
+    "numerics": {
+      "direct_residual_max_abs": 0.0,
+      "direct_residual_mean_abs": 0.0,
+      "f_rms": 0.5103813245164314,
+      "finite_fields_ok": true,
+      "growth_ratio": 1.7902317597447746,
+      "u_max_abs": 0.6972535641262716,
+      "u_rms_id": 0.26670827417750376
+    },
+    "parameters": {
+      "alpha": 0.01,
+      "beta": 0.03,
+      "gamma": 0.8
+    },
+    "problem_id": "ID_02",
+    "quality": {
+      "expression_max_abs_over_rms": 1.959319340196206,
+      "expression_quality_ok": true,
+      "expression_rms": 0.5103813245164314,
+      "expression_std_over_rms": 0.7669177896339634
+    },
+    "recovery": {
+      "recovery_rel_id": 1.1715126810031704e-16,
+      "recovery_rms_id": 5.979181938181937e-17,
+      "recovery_rms_ood": 6.135853689857291e-17
+    },
+    "shape_bucket": "separable_product"
+  },
+  {
+    "diversity": {
+      "max_shape_similarity": 0.8466442095947849,
+      "similarities": {
+        "ID_01": 0.8466442095947849,
+        "ID_02": 0.7541826887854653
+      }
+    },
+    "effect": {
+      "effect_rel_id": 0.8031967598898575,
+      "effect_rel_late_ood": 1.003322705078365,
+      "effect_rel_ood": 0.9697651970399802
+    },
+    "effect_bucket": "strong",
+    "f_expr": "1.1 * exp(-1.2 * x) * sin(1.4 * t + 0.2)",
+    "f_scale": 1.0,
+    "f_u_shape": {
+      "f_u_max_abs_corr": 0.9081106734585722,
+      "f_u_min_shape_residual": 0.41873022908624413,
+      "f_u_shape_ok": true,
+      "f_u_valid_rows": 101
+    },
+    "gates": {
+      "diversity_gate": true,
+      "effect_gate": true,
+      "expression_quality_gate": true,
+      "f_u_shape_gate": true,
+      "numerics_gate": true,
+      "pass": true,
+      "recovery_gate": true
+    },
+    "grammar_bucket": "level_2",
+    "grammar_note": "separable exponential x envelope with shifted sinusoidal time factor",
+    "grid": {
+      "Nx": 101,
+      "n_t_id": 101,
+      "n_t_ood": 201,
+      "t_id_end": 1.0,
+      "t_ood_end": 2.0
+    },
+    "level": 2,
+    "name": "exp_x_sin_time_offset",
+    "numerics": {
+      "direct_residual_max_abs": 0.0,
+      "direct_residual_mean_abs": 0.0,
+      "f_rms": 0.5164908223527868,
+      "finite_fields_ok": true,
+      "growth_ratio": 1.4846718092460642,
+      "u_max_abs": 0.6141926449392827,
+      "u_rms_id": 0.21760299086848894
+    },
+    "parameters": {
+      "alpha": 0.01,
+      "beta": 0.03,
+      "gamma": 0.8
+    },
+    "problem_id": "ID_03",
+    "quality": {
+      "expression_max_abs_over_rms": 2.129755564935664,
+      "expression_quality_ok": true,
+      "expression_rms": 0.5164908223527868,
+      "expression_std_over_rms": 0.44880411287736294
+    },
+    "recovery": {
+      "recovery_rel_id": 8.804180258981393e-17,
+      "recovery_rms_id": 4.547278302103471e-17,
+      "recovery_rms_ood": 4.3146531500723764e-17
+    },
+    "shape_bucket": "separable_shifted"
+  },
+  {
+    "diversity": {
+      "max_shape_similarity": 0.9621952808173618,
+      "similarities": {
+        "ID_01": 0.9621952808173618,
+        "ID_02": 0.893947690701819,
+        "ID_03": 0.8899735684199941
+      }
+    },
+    "effect": {
+      "effect_rel_id": 1.0829573795242777,
+      "effect_rel_late_ood": 1.062867196357392,
+      "effect_rel_ood": 1.0692425028927701
+    },
+    "effect_bucket": "strong",
+    "f_expr": "0.8 * sin(1.3 * x) + 0.7 * cos(1.1 * t)",
+    "f_scale": 1.0,
+    "f_u_shape": {
+      "f_u_max_abs_corr": 0.7697741655214451,
+      "f_u_min_shape_residual": 0.6383163276117593,
+      "f_u_shape_ok": true,
+      "f_u_valid_rows": 101
+    },
+    "gates": {
+      "diversity_gate": true,
+      "effect_gate": true,
+      "expression_quality_gate": true,
+      "f_u_shape_gate": true,
+      "numerics_gate": true,
+      "pass": true,
+      "recovery_gate": true
+    },
+    "grammar_bucket": "level_2",
+    "grammar_note": "additive x-only and t-only components",
+    "grid": {
+      "Nx": 101,
+      "n_t_id": 101,
+      "n_t_ood": 201,
+      "t_id_end": 1.0,
+      "t_ood_end": 2.0
+    },
+    "level": 2,
+    "name": "additive_x_time_terms",
+    "numerics": {
+      "direct_residual_max_abs": 0.0,
+      "direct_residual_mean_abs": 0.0,
+      "f_rms": 1.049583504860887,
+      "finite_fields_ok": true,
+      "growth_ratio": 3.0070355747204354,
+      "u_max_abs": 0.8440915010904624,
+      "u_rms_id": 0.42346153909841056
+    },
+    "parameters": {
+      "alpha": 0.01,
+      "beta": 0.03,
+      "gamma": 0.8
+    },
+    "problem_id": "ID_04",
+    "quality": {
+      "expression_max_abs_over_rms": 1.4013621036552988,
+      "expression_quality_ok": true,
+      "expression_rms": 1.049583504860887,
+      "expression_std_over_rms": 0.24848161692001353
+    },
+    "recovery": {
+      "recovery_rel_id": 9.454038276371568e-17,
+      "recovery_rms_id": 9.922802629203048e-17,
+      "recovery_rms_ood": 7.585589320444092e-17
+    },
+    "shape_bucket": "additive_components"
+  },
+  {
+    "diversity": {
+      "max_shape_similarity": 0.7741475025793559,
+      "similarities": {
+        "ID_01": 0.47890422160593865,
+        "ID_02": 0.19682698938607868,
+        "ID_03": 0.7741475025793559,
+        "ID_04": 0.497377509956464
+      }
+    },
+    "effect": {
+      "effect_rel_id": 1.0834415487986464,
+      "effect_rel_late_ood": 1.0547489833964936,
+      "effect_rel_ood": 1.0632876534852442
+    },
+    "effect_bucket": "strong",
+    "f_expr": "0.9 * exp(-0.7 * x) * (0.5 + sin(1.2 * t)) + 0.4 * pow(x, 1.5)",
+    "f_scale": 1.0,
+    "f_u_shape": {
+      "f_u_max_abs_corr": 0.5892605449156764,
+      "f_u_min_shape_residual": 0.807943073616997,
+      "f_u_shape_ok": true,
+      "f_u_valid_rows": 101
+    },
+    "gates": {
+      "diversity_gate": true,
+      "effect_gate": true,
+      "expression_quality_gate": true,
+      "f_u_shape_gate": true,
+      "numerics_gate": true,
+      "pass": true,
+      "recovery_gate": true
+    },
+    "grammar_bucket": "level_3",
+    "grammar_note": "product plus power term",
+    "grid": {
+      "Nx": 101,
+      "n_t_id": 101,
+      "n_t_ood": 201,
+      "t_id_end": 1.0,
+      "t_ood_end": 2.0
+    },
+    "level": 3,
+    "name": "exp_envelope_plus_power",
+    "numerics": {
+      "direct_residual_max_abs": 0.0,
+      "direct_residual_mean_abs": 0.0,
+      "f_rms": 0.8488744984537263,
+      "finite_fields_ok": true,
+      "growth_ratio": 2.050738020650399,
+      "u_max_abs": 0.7107403391374277,
+      "u_rms_id": 0.29074355506850036
+    },
+    "parameters": {
+      "alpha": 0.01,
+      "beta": 0.03,
+      "gamma": 0.8
+    },
+    "problem_id": "ID_05",
+    "quality": {
+      "expression_max_abs_over_rms": 1.5182870727277014,
+      "expression_quality_ok": true,
+      "expression_rms": 0.8488744984537263,
+      "expression_std_over_rms": 0.22144731961968847
+    },
+    "recovery": {
+      "recovery_rel_id": 8.644063731791048e-17,
+      "recovery_rms_id": 7.337725264926174e-17,
+      "recovery_rms_ood": 7.318718461671766e-17
+    },
+    "shape_bucket": "mixed_product_power"
+  },
+  {
+    "diversity": {
+      "max_shape_similarity": 0.6553335353548523,
+      "similarities": {
+        "ID_01": 0.4067460599332976,
+        "ID_02": 0.4883640491521211,
+        "ID_03": 0.6553335353548523,
+        "ID_04": 0.4897763637200198,
+        "ID_05": 0.6461516385552133
+      }
+    },
+    "effect": {
+      "effect_rel_id": 1.1115239406401327,
+      "effect_rel_late_ood": 1.0587917207102544,
+      "effect_rel_ood": 1.0709587028395962
+    },
+    "effect_bucket": "strong",
+    "f_expr": "0.7 * sin(1.4 * x + 0.8 * t) + 0.5 * cos(2.0 * x - 0.6 * t)",
+    "f_scale": 1.0,
+    "f_u_shape": {
+      "f_u_max_abs_corr": 0.94186536084737,
+      "f_u_min_shape_residual": 0.3359905386106183,
+      "f_u_shape_ok": true,
+      "f_u_valid_rows": 101
+    },
+    "gates": {
+      "diversity_gate": true,
+      "effect_gate": true,
+      "expression_quality_gate": true,
+      "f_u_shape_gate": true,
+      "numerics_gate": true,
+      "pass": true,
+      "recovery_gate": true
+    },
+    "grammar_bucket": "level_3",
+    "grammar_note": "non-separable mixed x/t phases",
+    "grid": {
+      "Nx": 101,
+      "n_t_id": 101,
+      "n_t_ood": 201,
+      "t_id_end": 1.0,
+      "t_ood_end": 2.0
+    },
+    "level": 3,
+    "name": "mixed_phase_sin_cos",
+    "numerics": {
+      "direct_residual_max_abs": 0.0,
+      "direct_residual_mean_abs": 0.0,
+      "f_rms": 0.8879226970547446,
+      "finite_fields_ok": true,
+      "growth_ratio": 2.2887179366949564,
+      "u_max_abs": 0.7234157245210843,
+      "u_rms_id": 0.325447305124119
+    },
+    "parameters": {
+      "alpha": 0.01,
+      "beta": 0.03,
+      "gamma": 0.8
+    },
+    "problem_id": "ID_06",
+    "quality": {
+      "expression_max_abs_over_rms": 1.3227936559357107,
+      "expression_quality_ok": true,
+      "expression_rms": 0.8879226970547446,
+      "expression_std_over_rms": 0.17974954425527856
+    },
+    "recovery": {
+      "recovery_rel_id": 8.444395339196213e-17,
+      "recovery_rms_id": 7.497970284575616e-17,
+      "recovery_rms_ood": 6.735501633826132e-17
+    },
+    "shape_bucket": "mixed_phase"
+  },
+  {
+    "diversity": {
+      "max_shape_similarity": 0.721423398812654,
+      "similarities": {
+        "ID_01": 0.2134084588755836,
+        "ID_02": 0.23446588978661373,
+        "ID_03": 0.056379034159748605,
+        "ID_04": 0.18443031754245695,
+        "ID_05": 0.45531987435286414,
+        "ID_06": 0.721423398812654
+      }
+    },
+    "effect": {
+      "effect_rel_id": 1.08124451030095,
+      "effect_rel_late_ood": 1.0542450123147487,
+      "effect_rel_ood": 1.0627787319052322
+    },
+    "effect_bucket": "strong",
+    "f_expr": "(0.8 + 0.5 * sin(1.3 * t)) * (sin(1.7 * x) + 0.4 * cos(2.5 * x))",
+    "f_scale": 1.0,
+    "f_u_shape": {
+      "f_u_max_abs_corr": 0.8173738068401684,
+      "f_u_min_shape_residual": 0.5761076808128939,
+      "f_u_shape_ok": true,
+      "f_u_valid_rows": 101
+    },
+    "gates": {
+      "diversity_gate": true,
+      "effect_gate": true,
+      "expression_quality_gate": true,
+      "f_u_shape_gate": true,
+      "numerics_gate": true,
+      "pass": true,
+      "recovery_gate": true
+    },
+    "grammar_bucket": "level_3",
+    "grammar_note": "time-modulated spatial sum",
+    "grid": {
+      "Nx": 101,
+      "n_t_id": 101,
+      "n_t_ood": 201,
+      "t_id_end": 1.0,
+      "t_ood_end": 2.0
+    },
+    "level": 3,
+    "name": "time_modulated_spatial_sum",
+    "numerics": {
+      "direct_residual_max_abs": 0.0,
+      "direct_residual_mean_abs": 0.0,
+      "f_rms": 0.8378421257462662,
+      "finite_fields_ok": true,
+      "growth_ratio": 2.1091100099489064,
+      "u_max_abs": 0.7389023660603097,
+      "u_rms_id": 0.3166382937413705
+    },
+    "parameters": {
+      "alpha": 0.01,
+      "beta": 0.03,
+      "gamma": 0.8
+    },
+    "problem_id": "ID_07",
+    "quality": {
+      "expression_max_abs_over_rms": 1.3501973429864416,
+      "expression_quality_ok": true,
+      "expression_rms": 0.8378421257462662,
+      "expression_std_over_rms": 0.21006985536573625
+    },
+    "recovery": {
+      "recovery_rel_id": 8.690061599248206e-17,
+      "recovery_rms_id": 7.280899683180113e-17,
+      "recovery_rms_ood": 6.529646310344429e-17
+    },
+    "shape_bucket": "modulated_spatial_sum"
+  },
+  {
+    "diversity": {
+      "max_shape_similarity": 0.7736482521644106,
+      "similarities": {
+        "ID_01": 0.7736482521644106,
+        "ID_02": 0.5314364087160361,
+        "ID_03": 0.6555955911113822,
+        "ID_04": 0.6542549468992781,
+        "ID_05": 0.49847922780506576,
+        "ID_06": 0.5798976487603718,
+        "ID_07": 0.22719584468620865
+      }
+    },
+    "effect": {
+      "effect_rel_id": 0.8798202424007605,
+      "effect_rel_late_ood": 1.2206584997704568,
+      "effect_rel_ood": 1.1360398911928762
+    },
+    "effect_bucket": "strong",
+    "f_expr": "0.85 * (sin(2.2 * x * t + 0.3 * t) + 0.45 * cos(2.7 * x + 1.1 * t)) * exp(-0.4 * t)",
+    "f_scale": 1.0,
+    "f_u_shape": {
+      "f_u_max_abs_corr": 0.6276969614340474,
+      "f_u_min_shape_residual": 0.7784577860144145,
+      "f_u_shape_ok": true,
+      "f_u_valid_rows": 101
+    },
+    "gates": {
+      "diversity_gate": true,
+      "effect_gate": true,
+      "expression_quality_gate": true,
+      "f_u_shape_gate": true,
+      "numerics_gate": true,
+      "pass": true,
+      "recovery_gate": true
+    },
+    "grammar_bucket": "level_4",
+    "grammar_note": "x*t interaction plus mixed phase under exponential time envelope",
+    "grid": {
+      "Nx": 101,
+      "n_t_id": 101,
+      "n_t_ood": 201,
+      "t_id_end": 1.0,
+      "t_ood_end": 2.0
+    },
+    "level": 4,
+    "name": "mixed_xt_enveloped_sum",
+    "numerics": {
+      "direct_residual_max_abs": 0.0,
+      "direct_residual_mean_abs": 0.0,
+      "f_rms": 0.3231628276849154,
+      "finite_fields_ok": true,
+      "growth_ratio": 0.8816478422881593,
+      "u_max_abs": 0.2838053425397915,
+      "u_rms_id": 0.136641729429557
+    },
+    "parameters": {
+      "alpha": 0.01,
+      "beta": 0.03,
+      "gamma": 0.8
+    },
+    "problem_id": "ID_08",
+    "quality": {
+      "expression_max_abs_over_rms": 1.2300435750460332,
+      "expression_quality_ok": true,
+      "expression_rms": 0.3231628276849154,
+      "expression_std_over_rms": 0.41469963465307996
+    },
+    "recovery": {
+      "recovery_rel_id": 1.8304771012305175e-16,
+      "recovery_rms_id": 5.915421560461412e-17,
+      "recovery_rms_ood": 4.48493666509473e-17
+    },
+    "shape_bucket": "xt_interaction_envelope"
+  },
+  {
+    "diversity": {
+      "max_shape_similarity": 0.8472295756607439,
+      "similarities": {
+        "ID_01": 0.8472295756607439,
+        "ID_02": 0.539485963783731,
+        "ID_03": 0.49382349722037977,
+        "ID_04": 0.7670178534265556,
+        "ID_05": 0.21063544654734978,
+        "ID_06": 0.005841128582160791,
+        "ID_07": 0.40683607003130257,
+        "ID_08": 0.5653954394118106
+      }
+    },
+    "effect": {
+      "effect_rel_id": 0.9533533284834975,
+      "effect_rel_late_ood": 1.0233470333996502,
+      "effect_rel_ood": 1.007624101692768
+    },
+    "effect_bucket": "strong",
+    "f_expr": "(sin(1.6 * x + 0.7 * t) + 0.4 * exp(-0.8 * x)) * (0.6 + 0.3 * cos(1.5 * t))",
+    "f_scale": 1.0,
+    "f_u_shape": {
+      "f_u_max_abs_corr": 0.7340178661045491,
+      "f_u_min_shape_residual": 0.6791301585405586,
+      "f_u_shape_ok": true,
+      "f_u_valid_rows": 101
+    },
+    "gates": {
+      "diversity_gate": true,
+      "effect_gate": true,
+      "expression_quality_gate": true,
+      "f_u_shape_gate": true,
+      "numerics_gate": true,
+      "pass": true,
+      "recovery_gate": true
+    },
+    "grammar_bucket": "level_4",
+    "grammar_note": "mixed phase and exponential x term modulated by time factor",
+    "grid": {
+      "Nx": 101,
+      "n_t_id": 101,
+      "n_t_ood": 201,
+      "t_id_end": 1.0,
+      "t_ood_end": 2.0
+    },
+    "level": 4,
+    "name": "compound_time_modulated_mixed_source",
+    "numerics": {
+      "direct_residual_max_abs": 0.0,
+      "direct_residual_mean_abs": 0.0,
+      "f_rms": 0.8651527114465484,
+      "finite_fields_ok": true,
+      "growth_ratio": 2.3306980436974274,
+      "u_max_abs": 0.8880863620538701,
+      "u_rms_id": 0.39502713384729266
+    },
+    "parameters": {
+      "alpha": 0.01,
+      "beta": 0.03,
+      "gamma": 0.8
+    },
+    "problem_id": "ID_09",
+    "quality": {
+      "expression_max_abs_over_rms": 1.2372026696922327,
+      "expression_quality_ok": true,
+      "expression_rms": 0.8651527114465484,
+      "expression_std_over_rms": 0.1651132405688797
+    },
+    "recovery": {
+      "recovery_rel_id": 7.849517100611939e-17,
+      "recovery_rms_id": 6.791031003140467e-17,
+      "recovery_rms_ood": 5.66014687135117e-17
+    },
+    "shape_bucket": "compound_modulation"
+  }
+]
