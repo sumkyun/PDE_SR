@@ -236,7 +236,7 @@ def _integrate_state(
     states = np.empty((ts.size, len(_STATE_SPACES)), dtype=float)
     # Non-zero initial condition makes alpha/beta identifiable from dynamics,
     # while the q surface is still generated independently.
-    states[0] = np.asarray([0.025, 0.11, -0.045, 0.065, 0.018, -0.035], dtype=float)
+    states[0] = np.asarray([0.025, 0.36, -0.045, 0.065, 0.018, -0.035], dtype=float)
 
     def rhs(t: float, coeffs: Array) -> Array:
         return matrix @ coeffs + _q_coeff_vector(t, terms)
