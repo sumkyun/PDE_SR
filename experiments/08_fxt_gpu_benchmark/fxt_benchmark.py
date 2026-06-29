@@ -18,7 +18,7 @@ import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, TypedDict
 
 import numpy as np
 
@@ -101,6 +101,15 @@ class FxtDataset:
         for key in ("alpha", "beta"):
             if key not in self.truth:
                 raise ValueError(f"truth is missing {key!r}")
+
+
+class DerivativeFields(TypedDict):
+    """Interior derivative fields plus optional boundary derivatives."""
+
+    time_derivative: np.ndarray
+    u_xx: np.ndarray
+    ux_left: np.ndarray | None
+    ux_right: np.ndarray | None
 
 
 def _as_float_array(name: str, value: ArrayLike) -> np.ndarray:
@@ -953,7 +962,7 @@ def load_dataset(dataset_npz: Path | None, *, allow_demo_fallback: bool) -> tupl
     raise RuntimeError("No dataset path supplied and no worker-1 generator API was importable")
 
 
-def raw_finite_difference_fields(dataset: FxtDataset) -> dict[str, np.ndarray]:
+def raw_finite_difference_fields(dataset: FxtDataset) -> DerivativeFields:
     ts = dataset.ts
     xs = dataset.xs
     u = dataset.u
@@ -971,7 +980,7 @@ def raw_finite_difference_fields(dataset: FxtDataset) -> dict[str, np.ndarray]:
     }
 
 
-def oracle_derivative_fields(dataset: FxtDataset) -> dict[str, np.ndarray]:
+def oracle_derivative_fields(dataset: FxtDataset) -> DerivativeFields:
     full_shape = dataset.u.shape
     return {
         "time_derivative": _interior(dataset.oracle_time_derivative, full_shape),
@@ -1050,7 +1059,7 @@ def _fit_lambda_numpy(
     s_left: float,
     s_right: float,
 ) -> float | None:
-    if any(v is None for v in (ux_left, ux_right, g_left, g_right)):
+    if ux_left is None or ux_right is None or g_left is None or g_right is None:
         return None
     u_left = u[1:-1, 0]
     u_right = u[1:-1, -1]
@@ -1106,7 +1115,7 @@ def _fit_lambda_torch(
     s_left: float,
     s_right: float,
 ) -> float | None:
-    if any(v is None for v in (ux_left, ux_right, g_left, g_right)):
+    if ux_left is None or ux_right is None or g_left is None or g_right is None:
         return None
     dtype = torch.float64
     design_np = np.concatenate([u[1:-1, 0], u[1:-1, -1]])
