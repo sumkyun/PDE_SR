@@ -84,6 +84,8 @@ def test_smoke_runner_writes_report_with_q_policy(tmp_path):
             "17",
             "--nx",
             "19",
+            "--device",
+            "cpu",
         ],
         cwd=ROOT,
         check=True,
