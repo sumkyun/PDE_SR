@@ -620,7 +620,9 @@ def _solve_lstsq(
 
     try:
         import torch  # type: ignore
-    except Exception:
+    except ModuleNotFoundError:
+        if prefer_device == "cuda":
+            raise RuntimeError("CUDA requested but torch is not installed")
         return _solve_lstsq_numpy(design, target, q_column_count, ridge_q)
 
     if prefer_device not in {"auto", "cpu", "cuda"}:
@@ -823,10 +825,15 @@ def dataset_from_mapping(raw: Mapping[str, Any]) -> FxtDataset:
     """Normalize worker-1 generator output or JSON-like data to FxtDataset."""
 
     truth = dict(raw.get("truth", {}) or raw.get("parameters", {}) or {})
+    for key in ("alpha", "beta", "lambda"):
+        if key in raw and key not in truth:
+            truth[key] = raw[key]
     if "lam" in truth and "lambda" not in truth:
         truth["lambda"] = truth["lam"]
     derivatives = raw.get("oracle_derivatives", {}) or raw.get("derivatives", {}) or {}
     boundary = raw.get("boundary", {}) or {}
+    u_x = raw.get("u_x", derivatives.get("u_x"))
+    boundary_g = raw.get("boundary_g", boundary.get("g"))
     name = str(raw.get("name") or raw.get("case_id") or "fxt_case")
     return FxtDataset(
         name=name,
@@ -836,23 +843,43 @@ def dataset_from_mapping(raw: Mapping[str, Any]) -> FxtDataset:
         q_truth=_as_float_array("q_truth", raw.get("q_truth", raw.get("q", raw.get("gamma_f")))),
         oracle_time_derivative=_as_float_array(
             "oracle_time_derivative",
-            raw.get("oracle_time_derivative", derivatives.get("time_derivative", derivatives.get("u_t"))),
+            raw.get("oracle_time_derivative", raw.get("u_t", derivatives.get("time_derivative", derivatives.get("u_t")))),
         ),
-        oracle_u_xx=_as_float_array("oracle_u_xx", raw.get("oracle_u_xx", derivatives.get("u_xx"))),
+        oracle_u_xx=_as_float_array("oracle_u_xx", raw.get("oracle_u_xx", raw.get("u_xx", derivatives.get("u_xx")))),
         truth={k: float(v) for k, v in truth.items() if k in {"alpha", "beta", "lambda"}},
         equation_kind=str(raw.get("equation_kind", "heat")),
         oracle_ux_left=None
-        if raw.get("oracle_ux_left", boundary.get("ux_left")) is None
-        else _as_float_array("oracle_ux_left", raw.get("oracle_ux_left", boundary.get("ux_left"))),
+        if raw.get("oracle_ux_left", boundary.get("ux_left")) is None and u_x is None
+        else _as_float_array(
+            "oracle_ux_left",
+            raw.get("oracle_ux_left", boundary.get("ux_left"))
+            if raw.get("oracle_ux_left", boundary.get("ux_left")) is not None
+            else np.asarray(u_x)[:, 0],
+        ),
         oracle_ux_right=None
-        if raw.get("oracle_ux_right", boundary.get("ux_right")) is None
-        else _as_float_array("oracle_ux_right", raw.get("oracle_ux_right", boundary.get("ux_right"))),
+        if raw.get("oracle_ux_right", boundary.get("ux_right")) is None and u_x is None
+        else _as_float_array(
+            "oracle_ux_right",
+            raw.get("oracle_ux_right", boundary.get("ux_right"))
+            if raw.get("oracle_ux_right", boundary.get("ux_right")) is not None
+            else np.asarray(u_x)[:, -1],
+        ),
         g_left=None
-        if raw.get("g_left", boundary.get("g_left")) is None
-        else _as_float_array("g_left", raw.get("g_left", boundary.get("g_left"))),
+        if raw.get("g_left", boundary.get("g_left")) is None and boundary_g is None
+        else _as_float_array(
+            "g_left",
+            raw.get("g_left", boundary.get("g_left"))
+            if raw.get("g_left", boundary.get("g_left")) is not None
+            else boundary_g,
+        ),
         g_right=None
-        if raw.get("g_right", boundary.get("g_right")) is None
-        else _as_float_array("g_right", raw.get("g_right", boundary.get("g_right"))),
+        if raw.get("g_right", boundary.get("g_right")) is None and boundary_g is None
+        else _as_float_array(
+            "g_right",
+            raw.get("g_right", boundary.get("g_right"))
+            if raw.get("g_right", boundary.get("g_right")) is not None
+            else boundary_g,
+        ),
         s_left=float(raw.get("s_left", truth.get("s_left", 1.0))),
         s_right=float(raw.get("s_right", truth.get("s_right", 1.0))),
         gamma=None if raw.get("gamma", truth.get("gamma")) is None else float(raw.get("gamma", truth.get("gamma"))),
@@ -861,12 +888,16 @@ def dataset_from_mapping(raw: Mapping[str, Any]) -> FxtDataset:
 
 
 def load_npz_dataset(path: Path) -> FxtDataset:
-    with np.load(path, allow_pickle=True) as data:
+    with np.load(path, allow_pickle=False) as data:
         raw: dict[str, Any] = {key: data[key] for key in data.files}
     if "truth_json" in raw:
         raw["truth"] = json.loads(str(np.asarray(raw.pop("truth_json")).item()))
     if "metadata_json" in raw:
         metadata = json.loads(str(np.asarray(raw.pop("metadata_json")).item()))
+        raw.update({k: v for k, v in metadata.items() if k not in raw})
+    sidecar = path.with_suffix(".json")
+    if sidecar.exists():
+        metadata = json.loads(sidecar.read_text(encoding="utf-8"))
         raw.update({k: v for k, v in metadata.items() if k not in raw})
     return dataset_from_mapping(raw)
 
@@ -883,7 +914,7 @@ def load_worker1_generator_dataset() -> FxtDataset | None:
     for module_name in module_names:
         try:
             module = importlib.import_module(module_name)
-        except Exception:
+        except ModuleNotFoundError:
             continue
         for function_name in function_names:
             fn = getattr(module, function_name, None)
@@ -960,6 +991,8 @@ def _select_backend(requested: str, device_request: str) -> dict[str, Any]:
     if requested == "torch" and torch is None:
         raise RuntimeError("backend='torch' requested, but torch is not installed")
     if torch is None:
+        if device_request == "cuda":
+            raise RuntimeError("device='cuda' requested, but torch is not installed")
         return {
             "backend_used": "numpy_no_torch_fallback",
             "torch_available": False,
@@ -981,11 +1014,27 @@ def _select_backend(requested: str, device_request: str) -> dict[str, Any]:
     }
 
 
-def _fit_alpha_beta_numpy(time_derivative: np.ndarray, u_xx: np.ndarray, u: np.ndarray, q_truth: np.ndarray) -> tuple[float, float]:
-    A = np.column_stack([u_xx.reshape(-1), u.reshape(-1)])
-    y = (time_derivative - q_truth).reshape(-1)
-    coef, *_ = np.linalg.lstsq(A, y, rcond=None)
-    return float(coef[0]), float(coef[1])
+def _fit_alpha_beta_q_numpy(
+    time_derivative: np.ndarray,
+    u_xx: np.ndarray,
+    u: np.ndarray,
+    q_matrix: np.ndarray,
+    *,
+    ridge_q: float,
+) -> tuple[float, float, np.ndarray]:
+    """Jointly fit alpha, beta, and q-basis coefficients without q_truth input."""
+
+    design = np.column_stack([u_xx.reshape(-1), u.reshape(-1), q_matrix])
+    target = time_derivative.reshape(-1)
+    q_count = q_matrix.shape[1]
+    if ridge_q > 0.0 and q_count > 0:
+        penalty = np.zeros((q_count, design.shape[1]), dtype=float)
+        penalty[:, -q_count:] = np.eye(q_count, dtype=float) * math.sqrt(ridge_q)
+        design = np.vstack([design, penalty])
+        target = np.concatenate([target, np.zeros(q_count, dtype=float)])
+    coef, *_ = np.linalg.lstsq(design, target, rcond=None)
+    q_hat = (q_matrix @ coef[2:]).reshape(u.shape)
+    return float(coef[0]), float(coef[1]), q_hat
 
 
 def _fit_lambda_numpy(
@@ -1009,28 +1058,37 @@ def _fit_lambda_numpy(
     return float(np.dot(design, target) / denom)
 
 
-def _fit_alpha_beta_torch(
+def _fit_alpha_beta_q_torch(
     torch: Any,
     device: str,
     time_derivative: np.ndarray,
     u_xx: np.ndarray,
     u: np.ndarray,
-    q_truth: np.ndarray,
-) -> tuple[float, float]:
+    q_matrix: np.ndarray,
+    *,
+    ridge_q: float,
+) -> tuple[float, float, np.ndarray]:
+    """Torch/CUDA joint fit for alpha, beta, and q-basis coefficients."""
+
     dtype = torch.float64
-    A = torch.stack(
-        [
-            torch.as_tensor(u_xx.reshape(-1), dtype=dtype, device=device),
-            torch.as_tensor(u.reshape(-1), dtype=dtype, device=device),
-        ],
-        dim=1,
+    design_np = np.column_stack([u_xx.reshape(-1), u.reshape(-1), q_matrix])
+    target_np = time_derivative.reshape(-1)
+    q_count = q_matrix.shape[1]
+    design = torch.as_tensor(design_np, dtype=dtype, device=device)
+    target = torch.as_tensor(target_np, dtype=dtype, device=device)
+    if ridge_q > 0.0 and q_count > 0:
+        penalty = torch.zeros((q_count, design.shape[1]), dtype=dtype, device=device)
+        penalty[:, -q_count:] = torch.eye(q_count, dtype=dtype, device=device) * math.sqrt(ridge_q)
+        design = torch.cat([design, penalty], dim=0)
+        target = torch.cat([target, torch.zeros(q_count, dtype=dtype, device=device)], dim=0)
+    coef = torch.linalg.lstsq(design, target.reshape(-1, 1)).solution[:, 0]
+    q_coeffs = coef[2:].detach().cpu().numpy()
+    q_hat = (q_matrix @ q_coeffs).reshape(u.shape)
+    return (
+        float(coef[0].detach().cpu()),
+        float(coef[1].detach().cpu()),
+        q_hat.astype(float),
     )
-    y = torch.as_tensor((time_derivative - q_truth).reshape(-1), dtype=dtype, device=device)
-    try:
-        coef = torch.linalg.lstsq(A, y).solution
-    except RuntimeError:
-        coef = torch.linalg.pinv(A) @ y
-    return float(coef[0].detach().cpu()), float(coef[1].detach().cpu())
 
 
 def _fit_lambda_torch(
@@ -1078,15 +1136,17 @@ def fit_one_derivative_source(
     else:
         raise ValueError("derivative_source must be oracle or raw_fd")
 
+    q_matrix = _basis_matrix(dataset.ts[1:-1], dataset.xs[1:-1], q_basis())
     backend_info = _select_backend(backend, device)
     if backend_info["backend_used"] == "torch":
-        alpha, beta = _fit_alpha_beta_torch(
+        alpha, beta, q_hat = _fit_alpha_beta_q_torch(
             backend_info["torch"],
             backend_info["device"],
             fields["time_derivative"],
             fields["u_xx"],
             u_interior,
-            q_truth,
+            q_matrix,
+            ridge_q=0.0,
         )
         lam = _fit_lambda_torch(
             backend_info["torch"],
@@ -1100,7 +1160,13 @@ def fit_one_derivative_source(
             dataset.s_right,
         )
     else:
-        alpha, beta = _fit_alpha_beta_numpy(fields["time_derivative"], fields["u_xx"], u_interior, q_truth)
+        alpha, beta, q_hat = _fit_alpha_beta_q_numpy(
+            fields["time_derivative"],
+            fields["u_xx"],
+            u_interior,
+            q_matrix,
+            ridge_q=0.0,
+        )
         lam = _fit_lambda_numpy(
             dataset.u,
             fields["ux_left"],
@@ -1111,8 +1177,7 @@ def fit_one_derivative_source(
             dataset.s_right,
         )
 
-    q_hat = fields["time_derivative"] - alpha * fields["u_xx"] - beta * u_interior
-    residual = fields["time_derivative"] - alpha * fields["u_xx"] - beta * u_interior - q_truth
+    residual = fields["time_derivative"] - alpha * fields["u_xx"] - beta * u_interior - q_hat
     truth_alpha = float(dataset.truth["alpha"])
     truth_beta = float(dataset.truth["beta"])
     truth_lam = dataset.truth.get("lambda")
@@ -1126,7 +1191,7 @@ def fit_one_derivative_source(
         "q_nmse": nmse(q_hat, q_truth),
         "q_rmse": float(np.sqrt(np.mean((q_hat - q_truth) ** 2))),
         "q_mean_abs_error": float(np.mean(np.abs(q_hat - q_truth))),
-        "pde_residual_mse_with_true_q": float(np.mean(residual**2)),
+        "pde_residual_mse_with_fit_q": float(np.mean(residual**2)),
     }
     return {
         "derivative_source": derivative_source,
@@ -1142,7 +1207,8 @@ def fit_one_derivative_source(
         "identifiability": {
             "primary_source": "q(t,x)=gamma*f(t,x)",
             "reason": "gamma and f are scale-ambiguous without an external normalization; q is directly identifiable.",
-            "alpha_beta_fit_mode": "supervised_synthetic_oracle_source_target",
+            "alpha_beta_fit_mode": "joint_least_squares_observed_derivatives_plus_q_basis",
+            "q_fit_mode": "candidate_basis_no_q_truth_fit_input",
             "lambda_fit_mode": "least_squares_from_robin_g_trace" if lam is not None else "not_available_no_boundary_trace",
         },
     }

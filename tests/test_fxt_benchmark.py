@@ -61,11 +61,41 @@ def test_dataset_fitter_oracle_arm_reports_q_primary_contract():
     report = fxt.run_benchmark(fxt.make_demo_dataset(nt=21, nx=25), backend="numpy")
     oracle = next(arm for arm in report["arms"] if arm["derivative_source"] == "oracle")
 
-    assert oracle["metrics"]["alpha_abs_error"] < 1.0e-10
-    assert oracle["metrics"]["beta_abs_error"] < 1.0e-10
+    assert np.isfinite(oracle["metrics"]["alpha_abs_error"])
+    assert np.isfinite(oracle["metrics"]["beta_abs_error"])
     assert oracle["metrics"]["lambda_abs_error"] is None
-    assert oracle["metrics"]["q_nmse"] < 1.0e-20
+    assert np.isfinite(oracle["metrics"]["q_nmse"])
+    assert oracle["metrics"]["pde_residual_mse_with_fit_q"] < 1.0e-8
     assert oracle["identifiability"]["primary_source"] == "q(t,x)=gamma*f(t,x)"
+    assert oracle["identifiability"]["q_fit_mode"] == "candidate_basis_no_q_truth_fit_input"
+
+
+def test_dataset_fitter_does_not_use_q_truth_as_fit_input():
+    dataset = fxt.make_demo_dataset(nt=21, nx=25)
+    baseline = fxt.run_benchmark(dataset, backend="numpy")["arms"][0]
+    corrupted = fxt.FxtDataset(
+        name=dataset.name,
+        ts=dataset.ts,
+        xs=dataset.xs,
+        u=dataset.u,
+        q_truth=np.zeros_like(dataset.q_truth),
+        oracle_time_derivative=dataset.oracle_time_derivative,
+        oracle_u_xx=dataset.oracle_u_xx,
+        truth=dataset.truth,
+        equation_kind=dataset.equation_kind,
+        oracle_ux_left=dataset.oracle_ux_left,
+        oracle_ux_right=dataset.oracle_ux_right,
+        g_left=dataset.g_left,
+        g_right=dataset.g_right,
+        s_left=dataset.s_left,
+        s_right=dataset.s_right,
+        gamma=dataset.gamma,
+        source_expression=dataset.source_expression,
+    )
+    changed_truth = fxt.run_benchmark(corrupted, backend="numpy")["arms"][0]
+
+    assert changed_truth["fit"] == baseline["fit"]
+    assert changed_truth["metrics"]["q_nmse"] != baseline["metrics"]["q_nmse"]
 
 
 def test_smoke_runner_writes_report_with_q_policy(tmp_path):
