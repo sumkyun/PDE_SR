@@ -1,0 +1,45 @@
+{
+  "case": "poly_even_modes",
+  "equation": "u_t = alpha*u_xx + beta*u + q(t,x)",
+  "primary_target": "q(t,x)=gamma*f(t,x)",
+  "scale_ambiguity": "gamma and f are not separately identifiable; q is scored first",
+  "alpha": 0.037,
+  "beta": -0.16,
+  "gamma": 0.72,
+  "lambda": 1.35,
+  "nt": 17,
+  "nx": 19,
+  "t_max": 1.0,
+  "does_not_use_existing_benchmarks": true,
+  "excluded_benchmarks": [
+    "ID_01",
+    "experiments/06_large_pde"
+  ],
+  "terms": [
+    {
+      "coefficient": 0.34,
+      "time": "one",
+      "space": "robin_poly"
+    },
+    {
+      "coefficient": 0.12,
+      "time": "t",
+      "space": "robin_poly"
+    },
+    {
+      "coefficient": -0.18,
+      "time": "t",
+      "space": "sin2"
+    },
+    {
+      "coefficient": 0.08,
+      "time": "t2",
+      "space": "cos2"
+    },
+    {
+      "coefficient": 0.05,
+      "time": "sin2pi_t",
+      "space": "sin4"
+    }
+  ]
+}

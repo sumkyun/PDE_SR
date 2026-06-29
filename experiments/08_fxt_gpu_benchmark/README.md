@@ -1,59 +1,57 @@
-# Experiment 08: true f(t,x) GPU benchmark scaffold
+# Experiment 08 — true f(t,x) GPU benchmark
 
-Status: draft / integration scaffold
+This benchmark is a clean synthetic `f(t,x)` / `q(t,x)` experiment. It does **not**
+reuse the legacy `ID_01` f(x) case or `experiments/06_large_pde` benchmark.
 
-## Goal
+## PDE and identifiability policy
 
-Provide an isolated runtime and report surface for the true `f(t,x)` synthetic
-benchmark. The benchmark is intended to compare GPU PyTorch fitting results for:
+Generated cases satisfy
 
-- oracle derivative inputs supplied by the synthetic generator, and
-- raw `u,t,x` numerical derivative estimates computed from observed grids.
-
-The primary identifiable target is `q(t,x) = gamma * f(t,x)` because the split
-between `gamma` and `f` is scale-ambiguous when `alpha`, `beta`, `lambda`, and
-`gamma` are treated as unknown.
-
-## Scope boundary
-
-This directory is for the `f(t,x)` benchmark only. Existing `f(x)` experiments
-and datasets, including `ID_01` and `experiments/06_large_pde`, are explicitly
-excluded as benchmark evidence for this experiment. They may be useful historical
-references, but they are not substitutes for the new synthetic `f(t,x)` task.
-
-## Environment setup
-
-Create the isolated environment with:
-
-```bash
-bash experiments/08_fxt_gpu_benchmark/setup_env.sh
+```text
+u_t = alpha*u_xx + beta*u + q(t,x)
+q(t,x) = gamma*f(t,x)
 ```
 
-The script prefers `micromamba`, then `mamba`, then `conda`. It reads
-`environment.yml`, which includes PyTorch with CUDA support (`pytorch-cuda`) plus
-the repository requirements. If no conda-style package manager is present, the
-script exits with a clear blocker instead of mutating the global Python install.
+`alpha`, `beta`, `gamma`, and Robin `lambda` are treated as unknown by the
+fitter. Because `gamma` and `f(t,x)` have scale ambiguity, the primary recovery
+metric is `q(t,x)=gamma*f(t,x)` NMSE. Reports explicitly avoid claiming a unique
+`gamma`/`f` split.
 
-## Smoke report scaffold
+## What is included
 
-After a future generator/fitter run writes metrics JSON, render a concise report:
+- `fxt_benchmark.py` — deterministic analytic dataset generator, oracle/raw
+  derivative arms, GPU-aware torch least-squares fitter, NumPy fallback, and
+  q-primary metrics.
+- `run_smoke.py` — writes compact synthetic datasets and a JSON smoke report.
+- `environment.yml` and `setup_micromamba.sh` — conda/micromamba-style isolated
+  environment setup with PyTorch CUDA.
+- `tests/test_fxt_benchmark.py` — experiment-local regression tests that run
+  without torch by exercising the NumPy fallback.
+- `datasets/` and `reports/` — smoke artifacts from the current local run.
+
+## Setup
 
 ```bash
-python experiments/08_fxt_gpu_benchmark/write_smoke_report.py \
-  --metrics-json experiments/08_fxt_gpu_benchmark/outputs/smoke_metrics.json \
-  --output experiments/08_fxt_gpu_benchmark/SMOKE_REPORT.md
+cd experiments/08_fxt_gpu_benchmark
+./setup_micromamba.sh
+micromamba run -n pdesr-fxt-gpu-benchmark python run_smoke.py --device auto
 ```
 
-If the metrics JSON does not exist, the report writer emits a `not_run` template
-that records required metrics and the benchmark boundary. This keeps environment
-or GPU installation failures documentable without claiming benchmark results.
+When torch with CUDA is available, `run_smoke.py --device auto` uses CUDA. If
+torch is absent, the benchmark records `numpy_lstsq_fallback` and
+`cpu_fallback_torch_unavailable` in the report so CPU smoke verification remains
+reproducible.
 
-Required eventual metrics:
+## Local smoke commands
 
-- device (`cuda` when available, otherwise documented fallback),
-- oracle derivative `q(t,x)` NMSE,
-- raw numerical derivative `q(t,x)` NMSE,
-- fit time / iteration count,
-- unknown scalar status for `alpha`, `beta`, `lambda`, and `gamma`, and
-- an explicit statement that `ID_01` / `06_large_pde` `f(x)` benchmarks were not
-  used as evidence.
+From the repository root:
+
+```bash
+python3 experiments/08_fxt_gpu_benchmark/run_smoke.py
+python3 -m unittest discover -s experiments/08_fxt_gpu_benchmark/tests -v
+python3 -m compileall experiments/08_fxt_gpu_benchmark
+```
+
+The generated report includes alpha/beta/lambda absolute errors, q(t,x) NMSE,
+PDE residual RMSE, boundary residual RMSE, q coefficient diagnostics, backend,
+and device.

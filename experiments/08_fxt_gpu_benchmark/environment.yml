@@ -3,15 +3,14 @@ channels:
   - pytorch
   - nvidia
   - conda-forge
-  - defaults
 dependencies:
-  - python=3.11
-  - pip
+  - python=3.10
   - numpy>=1.26
-  - pandas>=2.0
   - scipy>=1.11
-  - pytest
+  - pandas>=2.0
+  - pytest>=8
   - pytorch>=2.3
   - pytorch-cuda=12.1
+  - pip
   - pip:
-      - -r ../../requirements.txt
+      - ruff>=0.5
