@@ -142,15 +142,18 @@ def _analytic_demo_fields(ts: np.ndarray, xs: np.ndarray) -> dict[str, np.ndarra
     x = xs[None, :]
     pi = math.pi
     exp = np.exp(-0.35 * t)
+    boundary_exp = np.exp(-0.10 * t)
     spatial = np.sin(pi * x) + 0.30 * np.sin(2.0 * pi * x)
     transient = 0.12 * np.sin(1.7 * pi * t) * x * (1.0 - x)
-    u = exp * spatial + transient
+    boundary_profile = 0.25 * boundary_exp * (1.0 + 0.40 * x)
+    u = exp * spatial + transient + boundary_profile
 
     u_t = -0.35 * exp * spatial + 0.12 * 1.7 * pi * np.cos(1.7 * pi * t) * x * (1.0 - x)
+    u_t = u_t - 0.10 * boundary_profile
     u_xx = exp * (-(pi**2) * np.sin(pi * x) - 0.30 * (2.0 * pi) ** 2 * np.sin(2.0 * pi * x))
     u_xx = u_xx + 0.12 * np.sin(1.7 * pi * t) * (-2.0) * np.ones_like(x)
     ux = exp * (pi * np.cos(pi * x) + 0.30 * 2.0 * pi * np.cos(2.0 * pi * x))
-    ux = ux + 0.12 * np.sin(1.7 * pi * t) * (1.0 - 2.0 * x)
+    ux = ux + 0.12 * np.sin(1.7 * pi * t) * (1.0 - 2.0 * x) + 0.10 * boundary_exp
     return {"u": u, "u_t": u_t, "u_xx": u_xx, "ux": ux}
 
 
