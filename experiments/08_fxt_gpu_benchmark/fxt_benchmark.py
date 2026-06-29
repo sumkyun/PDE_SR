@@ -27,156 +27,300 @@ ArrayLike = Any
 
 
 @dataclass(frozen=True)
-class FxtDataset:
-    """Canonical in-memory schema for a single f(t,x) benchmark case.
+class SyntheticTerm:
+    """One separable analytic contribution to q(t, x)."""
 
-    Arrays ``u``, ``q_truth``, ``oracle_time_derivative``, and ``oracle_u_xx``
-    may be full-grid ``(nt, nx)`` arrays.  The fitter uses the interior
-    ``[1:-1, 1:-1]`` region so raw finite differences and oracle fields align.
-    Boundary arrays are full-time ``(nt,)`` unless they already use the interior
-    time grid ``(nt - 2,)``.
-    """
+    coefficient: float
+    time: str
+    space: str
+
+
+@dataclass(frozen=True)
+class SyntheticCase:
+    """A generated benchmark case with analytic fields and metadata."""
 
     name: str
-    ts: np.ndarray
-    xs: np.ndarray
-    u: np.ndarray
-    q_truth: np.ndarray
-    oracle_time_derivative: np.ndarray
-    oracle_u_xx: np.ndarray
-    truth: Mapping[str, float]
-    equation_kind: str = "heat"
-    oracle_ux_left: np.ndarray | None = None
-    oracle_ux_right: np.ndarray | None = None
-    g_left: np.ndarray | None = None
-    g_right: np.ndarray | None = None
-    s_left: float = 1.0
-    s_right: float = 1.0
-    gamma: float | None = None
-    source_expression: str | None = None
-
-    def validate(self) -> None:
-        _as_1d("ts", self.ts, min_size=3)
-        _as_1d("xs", self.xs, min_size=3)
-        if self.u.shape != (self.ts.size, self.xs.size):
-            raise ValueError(f"u shape {self.u.shape} must be (len(ts), len(xs))")
-        if self.equation_kind != "heat":
-            raise ValueError("task-2 fitter currently supports heat-style u_t equations")
-        _interior_like("q_truth", self.q_truth, self.u.shape)
-        _interior_like("oracle_time_derivative", self.oracle_time_derivative, self.u.shape)
-        _interior_like("oracle_u_xx", self.oracle_u_xx, self.u.shape)
-        for key in ("alpha", "beta"):
-            if key not in self.truth:
-                raise ValueError(f"truth is missing {key!r}")
+    ts: Array
+    xs: Array
+    u: Array
+    u_t: Array
+    u_x: Array
+    u_xx: Array
+    q: Array
+    f: Array
+    alpha: float
+    beta: float
+    gamma: float
+    lam: float
+    terms: tuple[SyntheticTerm, ...]
+    boundary_g: Array
+    metadata: dict[str, Any]
 
 
-def _as_float_array(name: str, value: ArrayLike) -> np.ndarray:
-    arr = np.asarray(value, dtype=float)
-    if not np.all(np.isfinite(arr)):
-        raise ValueError(f"{name} contains non-finite values")
-    return arr
+@dataclass(frozen=True)
+class FitResult:
+    """Serializable fit result for one case and derivative source."""
 
+    case: str
+    derivative_source: str
+    backend: str
+    device: str
+    used_torch: bool
+    used_cuda: bool
+    alpha: float
+    beta: float
+    lambda_: float
+    q_nmse: float
+    q_mae: float
+    pde_residual_rmse: float
+    boundary_residual_rmse: float
+    alpha_abs_error: float
+    beta_abs_error: float
+    lambda_abs_error: float
+    q_coefficient_rel_error: float
+    q_top_terms: list[dict[str, float | str]]
+    n_samples: int
+    n_q_basis: int
+    ridge_q: float
 
-def _as_1d(name: str, value: ArrayLike, *, min_size: int) -> np.ndarray:
-    arr = _as_float_array(name, value)
-    if arr.ndim != 1 or arr.size < min_size:
-        raise ValueError(f"{name} must be 1D with at least {min_size} points")
-    return arr
-
-
-def _uniform_step(name: str, values: np.ndarray) -> float:
-    diffs = np.diff(values)
-    if np.any(diffs == 0.0):
-        raise ValueError(f"{name} contains duplicate grid points")
-    step = float(diffs[0])
-    if not np.allclose(diffs, step, rtol=1e-5, atol=1e-12):
-        raise ValueError(f"{name} grid must be uniform")
-    return step
-
-
-def _interior_like(name: str, arr: np.ndarray, full_shape: tuple[int, int]) -> None:
-    if arr.shape not in {full_shape, (full_shape[0] - 2, full_shape[1] - 2)}:
-        raise ValueError(
-            f"{name} shape {arr.shape} must be full-grid {full_shape} "
-            f"or interior {(full_shape[0] - 2, full_shape[1] - 2)}"
-        )
-
-
-def _interior(arr: np.ndarray, full_shape: tuple[int, int]) -> np.ndarray:
-    if arr.shape == full_shape:
-        return np.asarray(arr[1:-1, 1:-1], dtype=float)
-    return np.asarray(arr, dtype=float)
-
-
-def _interior_time(arr: np.ndarray | None, nt: int) -> np.ndarray | None:
-    if arr is None:
-        return None
-    out = np.asarray(arr, dtype=float)
-    if out.shape == (nt,):
-        return out[1:-1]
-    if out.shape == (nt - 2,):
+    def as_report_dict(self) -> dict[str, Any]:
+        out = self.__dict__.copy()
+        out["lambda"] = out.pop("lambda_")
         return out
-    raise ValueError(f"boundary time array shape {out.shape} must be {(nt,)} or {(nt - 2,)}")
 
 
-def nmse(pred: ArrayLike, truth: ArrayLike) -> float | None:
-    pred_arr = np.asarray(pred, dtype=float)
-    truth_arr = np.asarray(truth, dtype=float)
-    denom = float(np.sum(truth_arr**2))
-    if denom == 0.0:
-        return None
-    return float(np.sum((pred_arr - truth_arr) ** 2) / denom)
+@dataclass(frozen=True)
+class QBasis:
+    """Candidate basis used to fit q(t, x)."""
+
+    name: str
+    time: str
+    space: str
 
 
-def relative_abs_error(pred: float, truth: float) -> float | None:
-    truth_abs = abs(float(truth))
-    if truth_abs == 0.0:
-        return None
-    return abs(float(pred) - float(truth)) / truth_abs
+def _time_values(name: str, ts: Array) -> Array:
+    if name == "one":
+        return np.ones_like(ts, dtype=float)
+    if name == "t":
+        return ts
+    if name == "t2":
+        return ts**2
+    if name == "sin2pi_t":
+        return np.sin(2.0 * PI * ts)
+    if name == "cos2pi_t":
+        return np.cos(2.0 * PI * ts)
+    raise ValueError(f"unknown time basis: {name}")
 
 
-def _analytic_demo_fields(ts: np.ndarray, xs: np.ndarray) -> dict[str, np.ndarray]:
-    """Analytic heat-style fixture with genuinely time-dependent q(t,x)."""
-
-    t = ts[:, None]
-    x = xs[None, :]
-    pi = math.pi
-    exp = np.exp(-0.35 * t)
-    boundary_exp = np.exp(-0.10 * t)
-    spatial = np.sin(pi * x) + 0.30 * np.sin(2.0 * pi * x)
-    transient = 0.12 * np.sin(1.7 * pi * t) * x * (1.0 - x)
-    boundary_profile = 0.25 * boundary_exp * (1.0 + 0.40 * x)
-    u = exp * spatial + transient + boundary_profile
-
-    u_t = -0.35 * exp * spatial + 0.12 * 1.7 * pi * np.cos(1.7 * pi * t) * x * (1.0 - x)
-    u_t = u_t - 0.10 * boundary_profile
-    u_xx = exp * (-(pi**2) * np.sin(pi * x) - 0.30 * (2.0 * pi) ** 2 * np.sin(2.0 * pi * x))
-    u_xx = u_xx + 0.12 * np.sin(1.7 * pi * t) * (-2.0) * np.ones_like(x)
-    ux = exp * (pi * np.cos(pi * x) + 0.30 * 2.0 * pi * np.cos(2.0 * pi * x))
-    ux = ux + 0.12 * np.sin(1.7 * pi * t) * (1.0 - 2.0 * x) + 0.10 * boundary_exp
-    return {"u": u, "u_t": u_t, "u_xx": u_xx, "ux": ux}
+def _time_dt_values(name: str, ts: Array) -> Array:
+    if name == "one":
+        return np.zeros_like(ts, dtype=float)
+    if name == "t":
+        return np.ones_like(ts, dtype=float)
+    if name == "t2":
+        return 2.0 * ts
+    if name == "sin2pi_t":
+        return 2.0 * PI * np.cos(2.0 * PI * ts)
+    if name == "cos2pi_t":
+        return -2.0 * PI * np.sin(2.0 * PI * ts)
+    raise ValueError(f"unknown time basis: {name}")
 
 
-def make_demo_dataset(nt: int = 35, nx: int = 41) -> FxtDataset:
-    """Create a small deterministic f(t,x) benchmark fixture.
+def _robin_poly_coeff(lam: float) -> float:
+    """Quadratic coefficient making 1 + x + c*x^2 satisfy Robin equality."""
 
-    This fallback is used only when worker-1's generator artifacts/API are not
-    present.  It avoids legacy f(x)-only ID_01/06_large_pde data and exercises
-    time-dependent q(t,x) recovery end to end.
+    return -float(lam) / (2.0 + float(lam))
+
+
+def _space_values(name: str, xs: Array, lam: float | None = None) -> Array:
+    if name == "one":
+        return np.ones_like(xs, dtype=float)
+    if name == "x":
+        return xs
+    if name == "x2":
+        return xs**2
+    if name == "robin_poly":
+        if lam is None:
+            raise ValueError("robin_poly requires lambda")
+        return 1.0 + xs + _robin_poly_coeff(lam) * xs**2
+    for harmonic in (1, 2, 3, 4):
+        if name == f"sin{harmonic}":
+            return np.sin(harmonic * PI * xs)
+        if name == f"cos{harmonic}":
+            return np.cos(harmonic * PI * xs)
+    raise ValueError(f"unknown space basis: {name}")
+
+
+def _space_dx_values(name: str, xs: Array, lam: float | None = None) -> Array:
+    if name == "one":
+        return np.zeros_like(xs, dtype=float)
+    if name == "x":
+        return np.ones_like(xs, dtype=float)
+    if name == "x2":
+        return 2.0 * xs
+    if name == "robin_poly":
+        if lam is None:
+            raise ValueError("robin_poly requires lambda")
+        return 1.0 + 2.0 * _robin_poly_coeff(lam) * xs
+    for harmonic in (1, 2, 3, 4):
+        if name == f"sin{harmonic}":
+            return harmonic * PI * np.cos(harmonic * PI * xs)
+        if name == f"cos{harmonic}":
+            return -harmonic * PI * np.sin(harmonic * PI * xs)
+    raise ValueError(f"unknown space basis: {name}")
+
+
+def _space_dxx_values(name: str, xs: Array, lam: float | None = None) -> Array:
+    if name in {"one", "x"}:
+        return np.zeros_like(xs, dtype=float)
+    if name == "x2":
+        return np.full_like(xs, 2.0, dtype=float)
+    if name == "robin_poly":
+        if lam is None:
+            raise ValueError("robin_poly requires lambda")
+        return np.full_like(xs, 2.0 * _robin_poly_coeff(lam), dtype=float)
+    for harmonic in (1, 2, 3, 4):
+        if name == f"sin{harmonic}":
+            return -((harmonic * PI) ** 2) * np.sin(harmonic * PI * xs)
+        if name == f"cos{harmonic}":
+            return -((harmonic * PI) ** 2) * np.cos(harmonic * PI * xs)
+    raise ValueError(f"unknown space basis: {name}")
+
+
+def _mesh_product(t_values: Array, x_values: Array) -> Array:
+    return np.asarray(t_values, dtype=float)[:, None] * np.asarray(x_values, dtype=float)[None, :]
+
+
+_STATE_SPACES = ("one", "robin_poly", "sin2", "cos2", "sin4", "cos4")
+_STATE_INDEX = {name: idx for idx, name in enumerate(_STATE_SPACES)}
+
+
+def _state_matrix(alpha: float, beta: float, lam: float) -> Array:
+    """Linear coefficient ODE for the finite spatial state basis."""
+
+    matrix = np.eye(len(_STATE_SPACES), dtype=float) * float(beta)
+    matrix[_STATE_INDEX["one"], _STATE_INDEX["robin_poly"]] += (
+        float(alpha) * 2.0 * _robin_poly_coeff(lam)
+    )
+    for space, eigenvalue in {
+        "sin2": -((2.0 * PI) ** 2),
+        "cos2": -((2.0 * PI) ** 2),
+        "sin4": -((4.0 * PI) ** 2),
+        "cos4": -((4.0 * PI) ** 2),
+    }.items():
+        matrix[_STATE_INDEX[space], _STATE_INDEX[space]] += float(alpha) * eigenvalue
+    return matrix
+
+
+def _q_coeff_vector(t: float, terms: tuple[SyntheticTerm, ...]) -> Array:
+    vec = np.zeros(len(_STATE_SPACES), dtype=float)
+    ts = np.asarray([float(t)], dtype=float)
+    for term in terms:
+        if term.space not in _STATE_INDEX:
+            raise ValueError(f"q term space {term.space!r} is not supported in state basis")
+        vec[_STATE_INDEX[term.space]] += float(term.coefficient) * float(_time_values(term.time, ts)[0])
+    return vec
+
+
+def _integrate_state(
+    ts: Array,
+    terms: tuple[SyntheticTerm, ...],
+    *,
+    alpha: float,
+    beta: float,
+    lam: float,
+) -> Array:
+    """Integrate da/dt = (alpha*Dxx + beta*I)a + q_coeff(t)."""
+
+    matrix = _state_matrix(alpha, beta, lam)
+    states = np.empty((ts.size, len(_STATE_SPACES)), dtype=float)
+    # Non-zero initial condition makes alpha/beta identifiable from dynamics,
+    # while the q surface is still generated independently.
+    states[0] = np.asarray([0.025, 0.11, -0.045, 0.065, 0.018, -0.035], dtype=float)
+
+    def rhs(t: float, coeffs: Array) -> Array:
+        return matrix @ coeffs + _q_coeff_vector(t, terms)
+
+    for i in range(ts.size - 1):
+        t0 = float(ts[i])
+        dt = float(ts[i + 1] - ts[i])
+        y = states[i]
+        k1 = rhs(t0, y)
+        k2 = rhs(t0 + 0.5 * dt, y + 0.5 * dt * k1)
+        k3 = rhs(t0 + 0.5 * dt, y + 0.5 * dt * k2)
+        k4 = rhs(t0 + dt, y + dt * k3)
+        states[i + 1] = y + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+    return states
+
+
+def make_synthetic_case(
+    name: str,
+    terms: Iterable[SyntheticTerm],
+    *,
+    alpha: float,
+    beta: float,
+    gamma: float,
+    lam: float,
+    nt: int = 41,
+    nx: int = 51,
+    t_max: float = 1.0,
+) -> SyntheticCase:
+    """Generate one analytic benchmark case.
+
+    The supplied terms define q(t,x) directly.  The observed u(t,x) is then
+    obtained by integrating a small spatial-coefficient ODE for the PDE.  This
+    keeps q(t,x) identifiable while still treating alpha, beta, gamma, and
+    lambda as unknown in the fitter.
     """
 
-    ts = np.linspace(0.0, 0.4, nt)
-    xs = np.linspace(0.0, 1.0, nx)
-    truth = {"alpha": 0.07, "beta": -0.18, "lambda": 1.25}
-    gamma = 0.60
-    s_left = 1.0
-    s_right = 1.0
-    fields = _analytic_demo_fields(ts, xs)
-    q = fields["u_t"] - truth["alpha"] * fields["u_xx"] - truth["beta"] * fields["u"]
-    g_left = s_left * fields["ux"][:, 0] + truth["lambda"] * fields["u"][:, 0]
-    g_right = s_right * fields["ux"][:, -1] + truth["lambda"] * fields["u"][:, -1]
-    return FxtDataset(
-        name="builtin_time_dependent_heat_demo",
+    ts = np.linspace(0.0, float(t_max), int(nt), dtype=float)
+    xs = np.linspace(0.0, 1.0, int(nx), dtype=float)
+    term_tuple = tuple(terms)
+    state = _integrate_state(ts, term_tuple, alpha=alpha, beta=beta, lam=lam)
+
+    u = np.zeros((ts.size, xs.size), dtype=float)
+    u_x = np.zeros_like(u)
+    u_xx = np.zeros_like(u)
+    q = np.zeros_like(u)
+
+    for idx, space in enumerate(_STATE_SPACES):
+        sv = _space_values(space, xs, lam)
+        sdx = _space_dx_values(space, xs, lam)
+        sdxx = _space_dxx_values(space, xs, lam)
+        u += _mesh_product(state[:, idx], sv)
+        u_x += _mesh_product(state[:, idx], sdx)
+        u_xx += _mesh_product(state[:, idx], sdxx)
+    for term in term_tuple:
+        q += float(term.coefficient) * _mesh_product(
+            _time_values(term.time, ts),
+            _space_values(term.space, xs, lam),
+        )
+
+    u_t = float(alpha) * u_xx + float(beta) * u + q
+    f = q / float(gamma)
+    boundary_left = u_x[:, 0] + float(lam) * u[:, 0]
+    boundary_right = u_x[:, -1] + float(lam) * u[:, -1]
+    if not np.allclose(boundary_left, boundary_right, atol=5e-12, rtol=5e-12):
+        raise ValueError(f"case {name} does not satisfy consistent Robin boundary")
+
+    metadata = {
+        "case": name,
+        "equation": "u_t = alpha*u_xx + beta*u + q(t,x)",
+        "primary_target": "q(t,x)=gamma*f(t,x)",
+        "scale_ambiguity": "gamma and f are not separately identifiable; q is scored first",
+        "alpha": float(alpha),
+        "beta": float(beta),
+        "gamma": float(gamma),
+        "lambda": float(lam),
+        "nt": int(nt),
+        "nx": int(nx),
+        "t_max": float(t_max),
+        "does_not_use_existing_benchmarks": True,
+        "excluded_benchmarks": ["ID_01", "experiments/06_large_pde"],
+        "q_terms": [term.__dict__ for term in term_tuple],
+    }
+    return SyntheticCase(
+        name=name,
         ts=ts,
         xs=xs,
         u=fields["u"],

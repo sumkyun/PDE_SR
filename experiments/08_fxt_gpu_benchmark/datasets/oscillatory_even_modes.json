@@ -15,7 +15,7 @@
     "ID_01",
     "experiments/06_large_pde"
   ],
-  "terms": [
+  "q_terms": [
     {
       "coefficient": -0.22,
       "time": "t2",

@@ -37,7 +37,7 @@
         "ID_01",
         "experiments/06_large_pde"
       ],
-      "terms": [
+      "q_terms": [
         {
           "coefficient": 0.34,
           "time": "one",
@@ -82,7 +82,7 @@
         "ID_01",
         "experiments/06_large_pde"
       ],
-      "terms": [
+      "q_terms": [
         {
           "coefficient": -0.22,
           "time": "t2",
@@ -119,54 +119,54 @@
       "device": "cpu_fallback_torch_unavailable",
       "used_torch": false,
       "used_cuda": false,
-      "alpha": 0.004784910667152882,
-      "beta": 0.30490291947398684,
-      "q_nmse": 0.5880921026352626,
-      "q_mae": 0.2773553813974371,
-      "pde_residual_rmse": 4.777993209980242e-07,
-      "boundary_residual_rmse": 1.826268738080948e-16,
-      "alpha_abs_error": 0.03221508933284711,
-      "beta_abs_error": 0.4649029194739869,
-      "lambda_abs_error": 6.661338147750939e-16,
-      "q_coefficient_rel_error": 0.7845975738218928,
+      "alpha": 0.03864993516876505,
+      "beta": 0.0969427908041827,
+      "q_nmse": 0.03805593599182932,
+      "q_mae": 0.10350917846357818,
+      "pde_residual_rmse": 1.0096385021062517e-05,
+      "boundary_residual_rmse": 1.3991608711907507e-16,
+      "alpha_abs_error": 0.0016499351687650488,
+      "beta_abs_error": 0.2569427908041827,
+      "lambda_abs_error": 0.0,
+      "q_coefficient_rel_error": 0.23214170988235963,
       "q_top_terms": [
         {
-          "name": "cos2pi_t*sin4",
-          "coefficient": 0.3141587852640805
-        },
-        {
-          "name": "one*sin2",
-          "coefficient": -0.1799981774043092
-        },
-        {
-          "name": "t*cos2",
-          "coefficient": 0.16052537339344358
-        },
-        {
-          "name": "t*one",
-          "coefficient": -0.03704330271331562
-        },
-        {
-          "name": "t*x",
-          "coefficient": -0.03110474963389667
-        },
-        {
-          "name": "sin2pi_t*sin4",
-          "coefficient": 0.022534972337136753
-        },
-        {
-          "name": "t*sin2",
-          "coefficient": 0.02087011297790366
+          "name": "one*x",
+          "coefficient": 0.3109149739001896
         },
         {
           "name": "one*one",
-          "coefficient": 0.017809975350599822
+          "coefficient": 0.3056130235982275
+        },
+        {
+          "name": "t*sin2",
+          "coefficient": -0.1897898303474475
+        },
+        {
+          "name": "one*x2",
+          "coefficient": -0.12482367521812661
+        },
+        {
+          "name": "t2*cos2",
+          "coefficient": 0.06696533316309089
+        },
+        {
+          "name": "sin2pi_t*sin4",
+          "coefficient": 0.05000612181251361
+        },
+        {
+          "name": "t*x",
+          "coefficient": 0.0400034030218554
+        },
+        {
+          "name": "t*one",
+          "coefficient": 0.03865664637176918
         }
       ],
       "n_samples": 255,
       "n_q_basis": 35,
       "ridge_q": 1e-06,
-      "lambda": 1.3499999999999994
+      "lambda": 1.35
     },
     {
       "case": "poly_even_modes",
@@ -175,54 +175,54 @@
       "device": "cpu_fallback_torch_unavailable",
       "used_torch": false,
       "used_cuda": false,
-      "alpha": 0.004964264805159892,
-      "beta": 0.3055545730517931,
-      "q_nmse": 0.5886920473438708,
-      "q_mae": 0.27741922084984055,
-      "pde_residual_rmse": 4.787248599978027e-07,
-      "boundary_residual_rmse": 0.002994647629709186,
-      "alpha_abs_error": 0.032035735194840105,
-      "beta_abs_error": 0.46555457305179315,
-      "lambda_abs_error": 0.016174699285740557,
-      "q_coefficient_rel_error": 0.7841759308261933,
+      "alpha": 0.04163989820623704,
+      "beta": 0.1663495551896717,
+      "q_nmse": 0.06066077625062466,
+      "q_mae": 0.1310790407840103,
+      "pde_residual_rmse": 8.679271230256682e-06,
+      "boundary_residual_rmse": 0.019162951366774563,
+      "alpha_abs_error": 0.004639898206237045,
+      "beta_abs_error": 0.3263495551896717,
+      "lambda_abs_error": 0.013716762643383396,
+      "q_coefficient_rel_error": 0.28590051129762456,
       "q_top_terms": [
         {
-          "name": "cos2pi_t*sin4",
-          "coefficient": 0.30614627890848967
-        },
-        {
-          "name": "one*sin2",
-          "coefficient": -0.1799982224401571
-        },
-        {
-          "name": "t*cos2",
-          "coefficient": 0.16052672160595552
-        },
-        {
-          "name": "t*one",
-          "coefficient": -0.037106854310986793
-        },
-        {
-          "name": "t*x",
-          "coefficient": -0.031168406663412543
-        },
-        {
-          "name": "sin2pi_t*sin4",
-          "coefficient": 0.02235217131219282
-        },
-        {
-          "name": "t*sin2",
-          "coefficient": 0.020069904086825834
+          "name": "one*x",
+          "coefficient": 0.30255048998152767
         },
         {
           "name": "one*one",
-          "coefficient": 0.017637995133544603
+          "coefficient": 0.29662466968130885
+        },
+        {
+          "name": "t*sin2",
+          "coefficient": -0.18859795668834298
+        },
+        {
+          "name": "one*x2",
+          "coefficient": -0.12102055806524187
+        },
+        {
+          "name": "t2*cos2",
+          "coefficient": 0.0686700072891369
+        },
+        {
+          "name": "sin2pi_t*sin4",
+          "coefficient": 0.049890129186419184
+        },
+        {
+          "name": "t*x",
+          "coefficient": 0.02165108102791562
+        },
+        {
+          "name": "t*one",
+          "coefficient": 0.016809980534945396
         }
       ],
       "n_samples": 255,
       "n_q_basis": 35,
       "ridge_q": 1e-06,
-      "lambda": 1.3338253007142595
+      "lambda": 1.3637167626433835
     },
     {
       "case": "oscillatory_even_modes",
@@ -231,54 +231,54 @@
       "device": "cpu_fallback_torch_unavailable",
       "used_torch": false,
       "used_cuda": false,
-      "alpha": -0.0008486763658934672,
-      "beta": 0.20089535715454127,
-      "q_nmse": 0.7132614492832287,
-      "q_mae": 0.7442939588647777,
-      "pde_residual_rmse": 7.804146807291792e-06,
-      "boundary_residual_rmse": 1.1172214945827415e-15,
-      "alpha_abs_error": 0.02484867636589347,
-      "beta_abs_error": 0.09089535715454126,
-      "lambda_abs_error": 2.042810365310288e-14,
-      "q_coefficient_rel_error": 0.7599366056164855,
+      "alpha": 0.02402304890435854,
+      "beta": 0.11463542289767636,
+      "q_nmse": 9.016306636830393e-06,
+      "q_mae": 0.0007467731136746371,
+      "pde_residual_rmse": 3.6763409010362266e-06,
+      "boundary_residual_rmse": 2.567335585714009e-16,
+      "alpha_abs_error": 2.304890435854065e-05,
+      "beta_abs_error": 0.004635422897676364,
+      "lambda_abs_error": 4.9960036108132044e-15,
+      "q_coefficient_rel_error": 0.19651931021637248,
       "q_top_terms": [
         {
-          "name": "cos2pi_t*sin2",
-          "coefficient": 0.5654877811953246
-        },
-        {
-          "name": "t*one",
-          "coefficient": -0.4556627756857313
-        },
-        {
-          "name": "sin2pi_t*cos2",
-          "coefficient": 0.4398699099506845
-        },
-        {
-          "name": "t*x",
-          "coefficient": -0.34737261536073105
-        },
-        {
-          "name": "t2*x2",
-          "coefficient": 0.07782076802491257
+          "name": "one*cos4",
+          "coefficient": 0.25017645218885215
         },
         {
           "name": "t2*one",
-          "coefficient": 0.05970348100613419
+          "coefficient": -0.22654472163700418
         },
         {
           "name": "t2*x",
-          "coefficient": -0.04685113004521548
+          "coefficient": -0.17771724997574265
+        },
+        {
+          "name": "t*cos4",
+          "coefficient": 0.09887756182283368
+        },
+        {
+          "name": "sin2pi_t*sin2",
+          "coefficient": 0.08999279121062666
+        },
+        {
+          "name": "cos2pi_t*cos2",
+          "coefficient": -0.07036854033882428
+        },
+        {
+          "name": "t*x",
+          "coefficient": -0.041485205734921156
         },
         {
           "name": "t*x2",
-          "coefficient": 0.03864884361812391
+          "coefficient": 0.04127702364519459
         }
       ],
       "n_samples": 255,
       "n_q_basis": 35,
       "ridge_q": 1e-06,
-      "lambda": 0.8500000000000204
+      "lambda": 0.849999999999995
     },
     {
       "case": "oscillatory_even_modes",
@@ -287,59 +287,59 @@
       "device": "cpu_fallback_torch_unavailable",
       "used_torch": false,
       "used_cuda": false,
-      "alpha": -0.0008802124107506204,
-      "beta": 0.2010593228911985,
-      "q_nmse": 0.7132969375782598,
-      "q_mae": 0.7442164419024841,
-      "pde_residual_rmse": 7.804864741303966e-06,
-      "boundary_residual_rmse": 0.3597432714228376,
-      "alpha_abs_error": 0.02488021241075062,
-      "beta_abs_error": 0.09105932289119849,
-      "lambda_abs_error": 6.53922084521997,
-      "q_coefficient_rel_error": 0.759975573392042,
+      "alpha": 0.02523930333076732,
+      "beta": 0.11513560708683782,
+      "q_nmse": 0.00011505276183007055,
+      "q_mae": 0.0022069355049797643,
+      "pde_residual_rmse": 3.6791995225270904e-06,
+      "boundary_residual_rmse": 0.08184985591763817,
+      "alpha_abs_error": 0.0012393033307673204,
+      "beta_abs_error": 0.005135607086837815,
+      "lambda_abs_error": 1.274399929524287,
+      "q_coefficient_rel_error": 0.19696133637206595,
       "q_top_terms": [
         {
-          "name": "cos2pi_t*sin2",
-          "coefficient": 0.5510652773196377
-        },
-        {
-          "name": "t*one",
-          "coefficient": -0.45566444572347015
-        },
-        {
-          "name": "sin2pi_t*cos2",
-          "coefficient": 0.4286524611825838
-        },
-        {
-          "name": "t*x",
-          "coefficient": -0.3473644163685521
-        },
-        {
-          "name": "t2*x2",
-          "coefficient": 0.07781552336255824
+          "name": "one*cos4",
+          "coefficient": 0.252144010107023
         },
         {
           "name": "t2*one",
-          "coefficient": 0.05974505370554372
+          "coefficient": -0.22656257330602325
         },
         {
           "name": "t2*x",
-          "coefficient": -0.046821432507869916
+          "coefficient": -0.17771906155883288
+        },
+        {
+          "name": "t*cos4",
+          "coefficient": 0.09972422645040512
+        },
+        {
+          "name": "sin2pi_t*sin2",
+          "coefficient": 0.08781121453602636
+        },
+        {
+          "name": "cos2pi_t*cos2",
+          "coefficient": -0.06866973895257761
+        },
+        {
+          "name": "t*x",
+          "coefficient": -0.04148610543751675
         },
         {
           "name": "t*x2",
-          "coefficient": 0.03864150573594512
+          "coefficient": 0.04123630439105513
         }
       ],
       "n_samples": 255,
       "n_q_basis": 35,
       "ridge_q": 1e-06,
-      "lambda": 7.3892208452199695
+      "lambda": -0.42439992952428696
     }
   ],
   "summary": {
-    "max_q_nmse": 0.7132969375782598,
-    "median_q_nmse": 0.6509767483135498,
+    "max_q_nmse": 0.06066077625062466,
+    "median_q_nmse": 0.019085494376829694,
     "result_count": 4
   },
   "dataset_artifacts": [
