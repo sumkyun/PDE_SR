@@ -18,12 +18,14 @@ import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, MutableMapping
+from typing import Any, Iterable, Mapping
 
 import numpy as np
 
 
 ArrayLike = Any
+Array = np.ndarray
+PI = math.pi
 
 
 @dataclass(frozen=True)
@@ -55,6 +57,173 @@ class SyntheticCase:
     terms: tuple[SyntheticTerm, ...]
     boundary_g: Array
     metadata: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class FxtDataset:
+    """Canonical in-memory schema for a single f(t,x) benchmark case.
+
+    Arrays ``u``, ``q_truth``, ``oracle_time_derivative``, and ``oracle_u_xx``
+    may be full-grid ``(nt, nx)`` arrays.  The fitter uses the interior
+    ``[1:-1, 1:-1]`` region so raw finite differences and oracle fields align.
+    Boundary arrays are full-time ``(nt,)`` unless they already use the interior
+    time grid ``(nt - 2,)``.
+    """
+
+    name: str
+    ts: np.ndarray
+    xs: np.ndarray
+    u: np.ndarray
+    q_truth: np.ndarray
+    oracle_time_derivative: np.ndarray
+    oracle_u_xx: np.ndarray
+    truth: Mapping[str, float]
+    equation_kind: str = "heat"
+    oracle_ux_left: np.ndarray | None = None
+    oracle_ux_right: np.ndarray | None = None
+    g_left: np.ndarray | None = None
+    g_right: np.ndarray | None = None
+    s_left: float = 1.0
+    s_right: float = 1.0
+    gamma: float | None = None
+    source_expression: str | None = None
+
+    def validate(self) -> None:
+        _as_1d("ts", self.ts, min_size=3)
+        _as_1d("xs", self.xs, min_size=3)
+        if self.u.shape != (self.ts.size, self.xs.size):
+            raise ValueError(f"u shape {self.u.shape} must be (len(ts), len(xs))")
+        if self.equation_kind != "heat":
+            raise ValueError("task-2 fitter currently supports heat-style u_t equations")
+        _interior_like("q_truth", self.q_truth, self.u.shape)
+        _interior_like("oracle_time_derivative", self.oracle_time_derivative, self.u.shape)
+        _interior_like("oracle_u_xx", self.oracle_u_xx, self.u.shape)
+        for key in ("alpha", "beta"):
+            if key not in self.truth:
+                raise ValueError(f"truth is missing {key!r}")
+
+
+def _as_float_array(name: str, value: ArrayLike) -> np.ndarray:
+    arr = np.asarray(value, dtype=float)
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} contains non-finite values")
+    return arr
+
+
+def _as_1d(name: str, value: ArrayLike, *, min_size: int) -> np.ndarray:
+    arr = _as_float_array(name, value)
+    if arr.ndim != 1 or arr.size < min_size:
+        raise ValueError(f"{name} must be 1D with at least {min_size} points")
+    return arr
+
+
+def _uniform_step(name: str, values: np.ndarray) -> float:
+    diffs = np.diff(values)
+    if np.any(diffs == 0.0):
+        raise ValueError(f"{name} contains duplicate grid points")
+    step = float(diffs[0])
+    if not np.allclose(diffs, step, rtol=1e-5, atol=1e-12):
+        raise ValueError(f"{name} grid must be uniform")
+    return step
+
+
+def _interior_like(name: str, arr: np.ndarray, full_shape: tuple[int, int]) -> None:
+    if arr.shape not in {full_shape, (full_shape[0] - 2, full_shape[1] - 2)}:
+        raise ValueError(
+            f"{name} shape {arr.shape} must be full-grid {full_shape} "
+            f"or interior {(full_shape[0] - 2, full_shape[1] - 2)}"
+        )
+
+
+def _interior(arr: np.ndarray, full_shape: tuple[int, int]) -> np.ndarray:
+    if arr.shape == full_shape:
+        return np.asarray(arr[1:-1, 1:-1], dtype=float)
+    return np.asarray(arr, dtype=float)
+
+
+def _interior_time(arr: np.ndarray | None, nt: int) -> np.ndarray | None:
+    if arr is None:
+        return None
+    out = np.asarray(arr, dtype=float)
+    if out.shape == (nt,):
+        return out[1:-1]
+    if out.shape == (nt - 2,):
+        return out
+    raise ValueError(f"boundary time array shape {out.shape} must be {(nt,)} or {(nt - 2,)}")
+
+
+def nmse(pred: ArrayLike, truth: ArrayLike) -> float | None:
+    pred_arr = np.asarray(pred, dtype=float)
+    truth_arr = np.asarray(truth, dtype=float)
+    denom = float(np.sum(truth_arr**2))
+    if denom == 0.0:
+        return None
+    return float(np.sum((pred_arr - truth_arr) ** 2) / denom)
+
+
+def relative_abs_error(pred: float, truth: float) -> float | None:
+    truth_abs = abs(float(truth))
+    if truth_abs == 0.0:
+        return None
+    return abs(float(pred) - float(truth)) / truth_abs
+
+
+def _analytic_demo_fields(ts: np.ndarray, xs: np.ndarray) -> dict[str, np.ndarray]:
+    """Analytic heat-style fixture with genuinely time-dependent q(t,x)."""
+
+    t = ts[:, None]
+    x = xs[None, :]
+    pi = math.pi
+    exp = np.exp(-0.35 * t)
+    spatial = np.sin(pi * x) + 0.30 * np.sin(2.0 * pi * x)
+    transient = 0.12 * np.sin(1.7 * pi * t) * x * (1.0 - x)
+    u = exp * spatial + transient
+
+    u_t = -0.35 * exp * spatial + 0.12 * 1.7 * pi * np.cos(1.7 * pi * t) * x * (1.0 - x)
+    u_xx = exp * (-(pi**2) * np.sin(pi * x) - 0.30 * (2.0 * pi) ** 2 * np.sin(2.0 * pi * x))
+    u_xx = u_xx + 0.12 * np.sin(1.7 * pi * t) * (-2.0) * np.ones_like(x)
+    ux = exp * (pi * np.cos(pi * x) + 0.30 * 2.0 * pi * np.cos(2.0 * pi * x))
+    ux = ux + 0.12 * np.sin(1.7 * pi * t) * (1.0 - 2.0 * x)
+    return {"u": u, "u_t": u_t, "u_xx": u_xx, "ux": ux}
+
+
+def make_demo_dataset(nt: int = 35, nx: int = 41) -> FxtDataset:
+    """Create a small deterministic f(t,x) benchmark fixture.
+
+    This fallback is used only when worker-1's generator artifacts/API are not
+    present.  It avoids legacy f(x)-only ID_01/06_large_pde data and exercises
+    time-dependent q(t,x) recovery end to end.
+    """
+
+    ts = np.linspace(0.0, 0.4, nt)
+    xs = np.linspace(0.0, 1.0, nx)
+    truth = {"alpha": 0.07, "beta": -0.18, "lambda": 1.25}
+    gamma = 0.60
+    s_left = 1.0
+    s_right = 1.0
+    fields = _analytic_demo_fields(ts, xs)
+    q = fields["u_t"] - truth["alpha"] * fields["u_xx"] - truth["beta"] * fields["u"]
+    g_left = s_left * fields["ux"][:, 0] + truth["lambda"] * fields["u"][:, 0]
+    g_right = s_right * fields["ux"][:, -1] + truth["lambda"] * fields["u"][:, -1]
+    return FxtDataset(
+        name="builtin_time_dependent_heat_demo",
+        ts=ts,
+        xs=xs,
+        u=fields["u"],
+        q_truth=q,
+        oracle_time_derivative=fields["u_t"],
+        oracle_u_xx=fields["u_xx"],
+        truth=truth,
+        equation_kind="heat",
+        oracle_ux_left=fields["ux"][:, 0],
+        oracle_ux_right=fields["ux"][:, -1],
+        g_left=g_left,
+        g_right=g_right,
+        s_left=s_left,
+        s_right=s_right,
+        gamma=gamma,
+        source_expression="q(t,x)=gamma*f(t,x)=u_t-alpha*u_xx-beta*u, analytic demo",
+    )
 
 
 @dataclass(frozen=True)
@@ -267,36 +436,32 @@ def make_synthetic_case(
 ) -> SyntheticCase:
     """Generate one analytic benchmark case.
 
-    The supplied terms define q(t,x) directly.  The observed u(t,x) is then
-    obtained by integrating a small spatial-coefficient ODE for the PDE.  This
-    keeps q(t,x) identifiable while still treating alpha, beta, gamma, and
-    lambda as unknown in the fitter.
+    The spatial terms are chosen so the two boundary measurements agree under
+    the configured lambda.  Lambda is still treated as unknown by the fitter;
+    it is estimated from boundary data only.
     """
 
     ts = np.linspace(0.0, float(t_max), int(nt), dtype=float)
     xs = np.linspace(0.0, 1.0, int(nx), dtype=float)
-    term_tuple = tuple(terms)
-    state = _integrate_state(ts, term_tuple, alpha=alpha, beta=beta, lam=lam)
-
     u = np.zeros((ts.size, xs.size), dtype=float)
+    u_t = np.zeros_like(u)
     u_x = np.zeros_like(u)
     u_xx = np.zeros_like(u)
-    q = np.zeros_like(u)
+    term_tuple = tuple(terms)
 
-    for idx, space in enumerate(_STATE_SPACES):
-        sv = _space_values(space, xs, lam)
-        sdx = _space_dx_values(space, xs, lam)
-        sdxx = _space_dxx_values(space, xs, lam)
-        u += _mesh_product(state[:, idx], sv)
-        u_x += _mesh_product(state[:, idx], sdx)
-        u_xx += _mesh_product(state[:, idx], sdxx)
     for term in term_tuple:
-        q += float(term.coefficient) * _mesh_product(
-            _time_values(term.time, ts),
-            _space_values(term.space, xs, lam),
-        )
+        tv = _time_values(term.time, ts)
+        tdv = _time_dt_values(term.time, ts)
+        sv = _space_values(term.space, xs, lam)
+        sdx = _space_dx_values(term.space, xs, lam)
+        sdxx = _space_dxx_values(term.space, xs, lam)
+        c = float(term.coefficient)
+        u += c * _mesh_product(tv, sv)
+        u_t += c * _mesh_product(tdv, sv)
+        u_x += c * _mesh_product(tv, sdx)
+        u_xx += c * _mesh_product(tv, sdxx)
 
-    u_t = float(alpha) * u_xx + float(beta) * u + q
+    q = u_t - float(alpha) * u_xx - float(beta) * u
     f = q / float(gamma)
     boundary_left = u_x[:, 0] + float(lam) * u[:, 0]
     boundary_right = u_x[:, -1] + float(lam) * u[:, -1]
@@ -317,28 +482,342 @@ def make_synthetic_case(
         "t_max": float(t_max),
         "does_not_use_existing_benchmarks": True,
         "excluded_benchmarks": ["ID_01", "experiments/06_large_pde"],
-        "q_terms": [term.__dict__ for term in term_tuple],
+        "terms": [term.__dict__ for term in term_tuple],
     }
     return SyntheticCase(
         name=name,
         ts=ts,
         xs=xs,
-        u=fields["u"],
-        q_truth=q,
-        oracle_time_derivative=fields["u_t"],
-        oracle_u_xx=fields["u_xx"],
-        truth=truth,
-        equation_kind="heat",
-        oracle_ux_left=fields["ux"][:, 0],
-        oracle_ux_right=fields["ux"][:, -1],
-        g_left=g_left,
-        g_right=g_right,
-        s_left=s_left,
-        s_right=s_right,
-        gamma=gamma,
-        source_expression="q(t,x)=gamma*f(t,x)=u_t-alpha*u_xx-beta*u, analytic demo",
+        u=u,
+        u_t=u_t,
+        u_x=u_x,
+        u_xx=u_xx,
+        q=q,
+        f=f,
+        alpha=float(alpha),
+        beta=float(beta),
+        gamma=float(gamma),
+        lam=float(lam),
+        terms=term_tuple,
+        boundary_g=boundary_left,
+        metadata=metadata,
     )
 
+
+def default_cases(nt: int = 41, nx: int = 51) -> list[SyntheticCase]:
+    """Return deterministic benchmark cases with time-dependent q(t, x)."""
+
+    return [
+        make_synthetic_case(
+            "poly_even_modes",
+            [
+                SyntheticTerm(0.34, "one", "robin_poly"),
+                SyntheticTerm(0.12, "t", "robin_poly"),
+                SyntheticTerm(-0.18, "t", "sin2"),
+                SyntheticTerm(0.08, "t2", "cos2"),
+                SyntheticTerm(0.05, "sin2pi_t", "sin4"),
+            ],
+            alpha=0.037,
+            beta=-0.16,
+            gamma=0.72,
+            lam=1.35,
+            nt=nt,
+            nx=nx,
+        ),
+        make_synthetic_case(
+            "oscillatory_even_modes",
+            [
+                SyntheticTerm(-0.22, "t2", "robin_poly"),
+                SyntheticTerm(0.25, "one", "cos4"),
+                SyntheticTerm(0.10, "t", "cos4"),
+                SyntheticTerm(0.09, "sin2pi_t", "sin2"),
+                SyntheticTerm(-0.07, "cos2pi_t", "cos2"),
+            ],
+            alpha=0.024,
+            beta=0.11,
+            gamma=1.30,
+            lam=0.85,
+            nt=nt,
+            nx=nx,
+        ),
+    ]
+
+
+def q_basis() -> list[QBasis]:
+    """Moderately over-complete basis for q(t, x) in this benchmark."""
+
+    time_names = ("one", "t", "t2", "sin2pi_t", "cos2pi_t")
+    space_names = ("one", "x", "x2", "sin2", "cos2", "sin4", "cos4")
+    return [QBasis(f"{t}*{s}", t, s) for t in time_names for s in space_names]
+
+
+def _basis_matrix(ts: Array, xs: Array, basis: list[QBasis]) -> Array:
+    columns: list[Array] = []
+    for item in basis:
+        columns.append(_mesh_product(_time_values(item.time, ts), _space_values(item.space, xs)).reshape(-1))
+    return np.column_stack(columns) if columns else np.empty((ts.size * xs.size, 0), dtype=float)
+
+
+def _central_raw_fields(case: SyntheticCase) -> tuple[Array, Array, Array, Array, Array]:
+    """Compute post-hoc finite differences from raw observed u,t,x only."""
+
+    ts = case.ts
+    xs = case.xs
+    u = case.u
+    dt = float(ts[1] - ts[0])
+    dx = float(xs[1] - xs[0])
+    interior_ts = ts[1:-1]
+    interior_xs = xs[1:-1]
+    u_mid = u[1:-1, 1:-1]
+    u_t = (u[2:, 1:-1] - u[:-2, 1:-1]) / (2.0 * dt)
+    u_xx = (u[1:-1, 2:] - 2.0 * u_mid + u[1:-1, :-2]) / (dx * dx)
+    return interior_ts, interior_xs, u_mid, u_t, u_xx
+
+
+def _oracle_fields(case: SyntheticCase) -> tuple[Array, Array, Array, Array, Array]:
+    return (
+        case.ts[1:-1],
+        case.xs[1:-1],
+        case.u[1:-1, 1:-1],
+        case.u_t[1:-1, 1:-1],
+        case.u_xx[1:-1, 1:-1],
+    )
+
+
+def _boundary_derivatives(case: SyntheticCase, derivative_source: str) -> tuple[Array, Array]:
+    if derivative_source == "oracle":
+        return case.u_x[:, 0], case.u_x[:, -1]
+    if derivative_source != "raw_fd":
+        raise ValueError(f"unsupported derivative_source: {derivative_source}")
+    dx = float(case.xs[1] - case.xs[0])
+    left = (-3.0 * case.u[:, 0] + 4.0 * case.u[:, 1] - case.u[:, 2]) / (2.0 * dx)
+    right = (3.0 * case.u[:, -1] - 4.0 * case.u[:, -2] + case.u[:, -3]) / (2.0 * dx)
+    return left, right
+
+
+def estimate_lambda(case: SyntheticCase, derivative_source: str) -> tuple[float, float]:
+    """Estimate lambda from equality of left/right Robin measurements."""
+
+    ux_left, ux_right = _boundary_derivatives(case, derivative_source)
+    a = case.u[:, 0] - case.u[:, -1]
+    b = ux_right - ux_left
+    denom = float(np.dot(a, a))
+    if denom <= 1e-20:
+        return float("nan"), float("nan")
+    lam = float(np.dot(a, b) / denom)
+    residual = (ux_left + lam * case.u[:, 0]) - (ux_right + lam * case.u[:, -1])
+    return lam, float(np.sqrt(np.mean(residual**2)))
+
+
+def _solve_lstsq(
+    design: Array,
+    target: Array,
+    q_column_count: int,
+    ridge_q: float,
+    prefer_device: str = "auto",
+) -> tuple[Array, str, str, bool, bool]:
+    """Solve least squares with CUDA torch when available, else NumPy."""
+
+    try:
+        import torch  # type: ignore
+    except Exception:
+        return _solve_lstsq_numpy(design, target, q_column_count, ridge_q)
+
+    if prefer_device not in {"auto", "cpu", "cuda"}:
+        raise ValueError("prefer_device must be auto, cpu, or cuda")
+    cuda_available = bool(torch.cuda.is_available())
+    use_cuda = prefer_device in {"auto", "cuda"} and cuda_available
+    if prefer_device == "cuda" and not cuda_available:
+        raise RuntimeError("CUDA requested but torch.cuda.is_available() is false")
+    device = torch.device("cuda" if use_cuda else "cpu")
+    dtype = torch.float64
+    x = torch.as_tensor(design, dtype=dtype, device=device)
+    y = torch.as_tensor(target.reshape(-1, 1), dtype=dtype, device=device)
+    if ridge_q > 0.0 and q_column_count > 0:
+        penalty = torch.zeros((q_column_count, design.shape[1]), dtype=dtype, device=device)
+        start = design.shape[1] - q_column_count
+        penalty[:, start:] = torch.eye(q_column_count, dtype=dtype, device=device) * math.sqrt(ridge_q)
+        x = torch.cat([x, penalty], dim=0)
+        y = torch.cat([y, torch.zeros((q_column_count, 1), dtype=dtype, device=device)], dim=0)
+    sol = torch.linalg.lstsq(x, y).solution[:, 0].detach().cpu().numpy()
+    backend = "torch_lstsq"
+    return sol.astype(float), backend, str(device), True, bool(use_cuda)
+
+
+def _solve_lstsq_numpy(
+    design: Array,
+    target: Array,
+    q_column_count: int,
+    ridge_q: float,
+) -> tuple[Array, str, str, bool, bool]:
+    x = np.asarray(design, dtype=float)
+    y = np.asarray(target, dtype=float).reshape(-1)
+    if ridge_q > 0.0 and q_column_count > 0:
+        penalty = np.zeros((q_column_count, x.shape[1]), dtype=float)
+        start = x.shape[1] - q_column_count
+        penalty[:, start:] = np.eye(q_column_count, dtype=float) * math.sqrt(ridge_q)
+        x = np.vstack([x, penalty])
+        y = np.concatenate([y, np.zeros(q_column_count, dtype=float)])
+    sol, *_ = np.linalg.lstsq(x, y, rcond=None)
+    return sol.astype(float), "numpy_lstsq_fallback", "cpu_fallback_torch_unavailable", False, False
+
+
+def _nmse(pred: Array, true: Array) -> float:
+    pred = np.asarray(pred, dtype=float)
+    true = np.asarray(true, dtype=float)
+    denom = float(np.sum(true**2))
+    if denom <= 1e-30:
+        return float(np.sum((pred - true) ** 2))
+    return float(np.sum((pred - true) ** 2) / denom)
+
+
+def _q_projection_coefficients(case: SyntheticCase, ts: Array, xs: Array, basis: list[QBasis]) -> Array:
+    matrix = _basis_matrix(ts, xs, basis)
+    target = case.q[1:-1, 1:-1].reshape(-1)
+    coeffs, *_ = np.linalg.lstsq(matrix, target, rcond=None)
+    return coeffs.astype(float)
+
+
+def fit_case(
+    case: SyntheticCase,
+    derivative_source: str,
+    *,
+    basis: list[QBasis] | None = None,
+    ridge_q: float = 1e-6,
+    prefer_device: str = "auto",
+) -> FitResult:
+    """Fit alpha, beta, lambda, and q(t,x) for one derivative source."""
+
+    if derivative_source == "oracle":
+        ts, xs, u_mid, u_t, u_xx = _oracle_fields(case)
+    elif derivative_source == "raw_fd":
+        ts, xs, u_mid, u_t, u_xx = _central_raw_fields(case)
+    else:
+        raise ValueError("derivative_source must be 'oracle' or 'raw_fd'")
+
+    basis = q_basis() if basis is None else basis
+    q_matrix = _basis_matrix(ts, xs, basis)
+    design = np.column_stack([u_xx.reshape(-1), u_mid.reshape(-1), q_matrix])
+    target = u_t.reshape(-1)
+    coeffs, backend, device, used_torch, used_cuda = _solve_lstsq(
+        design,
+        target,
+        len(basis),
+        ridge_q,
+        prefer_device=prefer_device,
+    )
+    alpha_hat = float(coeffs[0])
+    beta_hat = float(coeffs[1])
+    q_coeffs = coeffs[2:]
+    q_hat = (q_matrix @ q_coeffs).reshape(ts.size, xs.size)
+    q_true = case.q[1:-1, 1:-1]
+    residual = target - design @ coeffs
+    lambda_hat, boundary_rmse = estimate_lambda(case, derivative_source)
+    true_q_coeffs = _q_projection_coefficients(case, ts, xs, basis)
+    coeff_denom = float(np.linalg.norm(true_q_coeffs))
+    coeff_err = float(np.linalg.norm(q_coeffs - true_q_coeffs) / coeff_denom) if coeff_denom else 0.0
+    top_idx = np.argsort(np.abs(q_coeffs))[::-1][:8]
+    top_terms = [
+        {"name": basis[int(i)].name, "coefficient": float(q_coeffs[int(i)])}
+        for i in top_idx
+        if abs(float(q_coeffs[int(i)])) > 1e-10
+    ]
+    return FitResult(
+        case=case.name,
+        derivative_source=derivative_source,
+        backend=backend,
+        device=device,
+        used_torch=used_torch,
+        used_cuda=used_cuda,
+        alpha=alpha_hat,
+        beta=beta_hat,
+        lambda_=float(lambda_hat),
+        q_nmse=_nmse(q_hat, q_true),
+        q_mae=float(np.mean(np.abs(q_hat - q_true))),
+        pde_residual_rmse=float(np.sqrt(np.mean(residual**2))),
+        boundary_residual_rmse=float(boundary_rmse),
+        alpha_abs_error=abs(alpha_hat - case.alpha),
+        beta_abs_error=abs(beta_hat - case.beta),
+        lambda_abs_error=abs(float(lambda_hat) - case.lam),
+        q_coefficient_rel_error=coeff_err,
+        q_top_terms=top_terms,
+        n_samples=int(target.size),
+        n_q_basis=len(basis),
+        ridge_q=float(ridge_q),
+    )
+
+
+def run_synthetic_benchmark(
+    *,
+    nt: int = 41,
+    nx: int = 51,
+    ridge_q: float = 1e-6,
+    prefer_device: str = "auto",
+) -> dict[str, Any]:
+    """Generate cases and fit both oracle and raw finite-difference arms."""
+
+    cases = default_cases(nt=nt, nx=nx)
+    results: list[FitResult] = []
+    for case in cases:
+        for derivative_source in ("oracle", "raw_fd"):
+            results.append(
+                fit_case(
+                    case,
+                    derivative_source,
+                    ridge_q=ridge_q,
+                    prefer_device=prefer_device,
+                )
+            )
+    report_results = [result.as_report_dict() for result in results]
+    q_nmses = [float(item["q_nmse"]) for item in report_results]
+    any_cuda = any(bool(item["used_cuda"]) for item in report_results)
+    any_torch = any(bool(item["used_torch"]) for item in report_results)
+    return {
+        "benchmark": "08_fxt_gpu_benchmark",
+        "primary_target": "q(t,x)=gamma*f(t,x)",
+        "scale_ambiguity_policy": "score q(t,x) first; gamma and f split is reported as non-identifiable",
+        "treat_unknown": ["alpha", "beta", "gamma", "lambda"],
+        "gamma_f_split_identifiability": "not claimed",
+        "does_not_use_existing_benchmarks": True,
+        "excluded_benchmarks": ["ID_01", "experiments/06_large_pde"],
+        "device_summary": {
+            "torch_available": any_torch,
+            "cuda_used": any_cuda,
+            "fallback": None if any_torch else "torch unavailable; used NumPy CPU fallback",
+        },
+        "cases": [case.metadata for case in cases],
+        "results": report_results,
+        "summary": {
+            "max_q_nmse": max(q_nmses),
+            "median_q_nmse": float(np.median(q_nmses)),
+            "result_count": len(report_results),
+        },
+    }
+
+
+def write_datasets(cases: Iterable[SyntheticCase], dataset_dir: Path) -> list[Path]:
+    """Write compact NPZ datasets and JSON metadata for reproducible smoke runs."""
+
+    dataset_dir.mkdir(parents=True, exist_ok=True)
+    paths: list[Path] = []
+    for case in cases:
+        npz_path = dataset_dir / f"{case.name}.npz"
+        meta_path = dataset_dir / f"{case.name}.json"
+        np.savez_compressed(
+            npz_path,
+            ts=case.ts,
+            xs=case.xs,
+            u=case.u,
+            u_t=case.u_t,
+            u_x=case.u_x,
+            u_xx=case.u_xx,
+            q=case.q,
+            f=case.f,
+            boundary_g=case.boundary_g,
+        )
+        meta_path.write_text(json.dumps(case.metadata, indent=2), encoding="utf-8")
+        paths.extend([npz_path, meta_path])
+    return paths
 
 def dataset_from_mapping(raw: Mapping[str, Any]) -> FxtDataset:
     """Normalize worker-1 generator output or JSON-like data to FxtDataset."""
@@ -669,12 +1148,14 @@ def fit_one_derivative_source(
     }
 
 
-def run_benchmark(
+def run_dataset_benchmark(
     dataset: FxtDataset,
     *,
     backend: str = "auto",
     device: str = "auto",
 ) -> dict[str, Any]:
+    """Run the worker-2 dataset/fitter benchmark on an explicit dataset."""
+
     results = [
         fit_one_derivative_source(dataset, "oracle", backend=backend, device=device),
         fit_one_derivative_source(dataset, "raw_fd", backend=backend, device=device),
@@ -692,6 +1173,34 @@ def run_benchmark(
         },
         "arms": results,
     }
+
+
+def run_benchmark(
+    dataset: FxtDataset | None = None,
+    *,
+    backend: str = "auto",
+    device: str = "auto",
+    nt: int = 41,
+    nx: int = 51,
+    ridge_q: float = 1e-6,
+    prefer_device: str | None = None,
+) -> dict[str, Any]:
+    """Run either the synthetic suite or an explicit dataset benchmark.
+
+    Worker-1's smoke runner calls ``run_benchmark(nt=..., nx=...)``.
+    Worker-2's fitter CLI calls ``run_benchmark(dataset, backend=..., device=...)``.
+    Supporting both forms keeps the integrated experiment API stable while the
+    tests live in a single top-level pytest path.
+    """
+
+    if dataset is None:
+        return run_synthetic_benchmark(
+            nt=nt,
+            nx=nx,
+            ridge_q=ridge_q,
+            prefer_device=device if prefer_device is None else prefer_device,
+        )
+    return run_dataset_benchmark(dataset, backend=backend, device=device)
 
 
 def _json_safe(value: Any) -> Any:
