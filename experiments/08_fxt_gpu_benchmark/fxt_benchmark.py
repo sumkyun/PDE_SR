@@ -156,7 +156,7 @@ def nmse(pred: ArrayLike, truth: ArrayLike) -> float | None:
     pred_arr = np.asarray(pred, dtype=float)
     truth_arr = np.asarray(truth, dtype=float)
     denom = float(np.sum(truth_arr**2))
-    if denom == 0.0:
+    if denom <= 1e-20:
         return None
     return float(np.sum((pred_arr - truth_arr) ** 2) / denom)
 
@@ -1008,7 +1008,7 @@ def _fit_lambda_numpy(
     design = np.concatenate([u_left, u_right])
     target = np.concatenate([g_left - s_left * ux_left, g_right - s_right * ux_right])
     denom = float(np.dot(design, design))
-    if denom == 0.0:
+    if denom <= 1e-20:
         return None
     return float(np.dot(design, target) / denom)
 
@@ -1056,7 +1056,7 @@ def _fit_lambda_torch(
     design = torch.as_tensor(design_np, dtype=dtype, device=device)
     target = torch.as_tensor(target_np, dtype=dtype, device=device)
     denom = torch.dot(design, design)
-    if float(denom.detach().cpu()) == 0.0:
+    if float(denom.detach().cpu()) <= 1e-20:
         return None
     lam = torch.dot(design, target) / denom
     return float(lam.detach().cpu())
