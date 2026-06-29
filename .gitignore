@@ -32,6 +32,9 @@ results/**
 
 # Local virtual environments
 .venv/
+.conda-envs/
+.micromamba/
+.mamba/
 
 *.egg-info/
 

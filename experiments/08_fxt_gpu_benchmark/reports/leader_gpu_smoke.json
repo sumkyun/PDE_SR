@@ -1,0 +1,351 @@
+{
+  "benchmark": "08_fxt_gpu_benchmark",
+  "cases": [
+    {
+      "alpha": 0.037,
+      "beta": -0.16,
+      "case": "poly_even_modes",
+      "does_not_use_existing_benchmarks": true,
+      "equation": "u_t = alpha*u_xx + beta*u + q(t,x)",
+      "excluded_benchmarks": [
+        "ID_01",
+        "experiments/06_large_pde"
+      ],
+      "gamma": 0.72,
+      "lambda": 1.35,
+      "nt": 33,
+      "nx": 65,
+      "primary_target": "q(t,x)=gamma*f(t,x)",
+      "q_terms": [
+        {
+          "coefficient": 0.34,
+          "space": "robin_poly",
+          "time": "one"
+        },
+        {
+          "coefficient": 0.12,
+          "space": "robin_poly",
+          "time": "t"
+        },
+        {
+          "coefficient": -0.18,
+          "space": "sin2",
+          "time": "t"
+        },
+        {
+          "coefficient": 0.08,
+          "space": "cos2",
+          "time": "t2"
+        },
+        {
+          "coefficient": 0.05,
+          "space": "sin4",
+          "time": "sin2pi_t"
+        }
+      ],
+      "scale_ambiguity": "gamma and f are not separately identifiable; q is scored first",
+      "t_max": 1.0
+    },
+    {
+      "alpha": 0.024,
+      "beta": 0.11,
+      "case": "oscillatory_even_modes",
+      "does_not_use_existing_benchmarks": true,
+      "equation": "u_t = alpha*u_xx + beta*u + q(t,x)",
+      "excluded_benchmarks": [
+        "ID_01",
+        "experiments/06_large_pde"
+      ],
+      "gamma": 1.3,
+      "lambda": 0.85,
+      "nt": 33,
+      "nx": 65,
+      "primary_target": "q(t,x)=gamma*f(t,x)",
+      "q_terms": [
+        {
+          "coefficient": -0.22,
+          "space": "robin_poly",
+          "time": "t2"
+        },
+        {
+          "coefficient": 0.25,
+          "space": "cos4",
+          "time": "one"
+        },
+        {
+          "coefficient": 0.1,
+          "space": "cos4",
+          "time": "t"
+        },
+        {
+          "coefficient": 0.09,
+          "space": "sin2",
+          "time": "sin2pi_t"
+        },
+        {
+          "coefficient": -0.07,
+          "space": "cos2",
+          "time": "cos2pi_t"
+        }
+      ],
+      "scale_ambiguity": "gamma and f are not separately identifiable; q is scored first",
+      "t_max": 1.0
+    }
+  ],
+  "dataset_artifacts": [
+    "datasets/poly_even_modes.npz",
+    "datasets/poly_even_modes.json",
+    "datasets/oscillatory_even_modes.npz",
+    "datasets/oscillatory_even_modes.json"
+  ],
+  "device_summary": {
+    "cuda_used": true,
+    "fallback": null,
+    "torch_available": true
+  },
+  "does_not_use_existing_benchmarks": true,
+  "excluded_benchmarks": [
+    "ID_01",
+    "experiments/06_large_pde"
+  ],
+  "gamma_f_split_identifiability": "not claimed",
+  "primary_target": "q(t,x)=gamma*f(t,x)",
+  "results": [
+    {
+      "alpha": 0.0373953601721349,
+      "alpha_abs_error": 0.00039536017213490093,
+      "backend": "torch_lstsq",
+      "beta": -0.09811881019381728,
+      "beta_abs_error": 0.06188118980618272,
+      "boundary_residual_rmse": 1.4591189160756878e-16,
+      "case": "poly_even_modes",
+      "derivative_source": "oracle",
+      "device": "cuda",
+      "lambda": 1.3500000000000003,
+      "lambda_abs_error": 2.220446049250313e-16,
+      "n_q_basis": 35,
+      "n_samples": 1953,
+      "pde_residual_rmse": 3.144805620768664e-06,
+      "q_coefficient_rel_error": 0.07624439751039065,
+      "q_mae": 0.044223254939833506,
+      "q_nmse": 0.00643658387680469,
+      "q_top_terms": [
+        {
+          "coefficient": 0.3178930202848409,
+          "name": "one*x"
+        },
+        {
+          "coefficient": 0.31626381420521454,
+          "name": "one*one"
+        },
+        {
+          "coefficient": -0.18239038698698243,
+          "name": "t*sin2"
+        },
+        {
+          "coefficient": -0.12820768518337325,
+          "name": "one*x2"
+        },
+        {
+          "coefficient": 0.103635789163128,
+          "name": "t*one"
+        },
+        {
+          "coefficient": 0.10141337585032333,
+          "name": "t*x"
+        },
+        {
+          "coefficient": 0.07701126017904143,
+          "name": "t2*cos2"
+        },
+        {
+          "coefficient": 0.05000082090988535,
+          "name": "sin2pi_t*sin4"
+        }
+      ],
+      "ridge_q": 1e-06,
+      "used_cuda": true,
+      "used_torch": true
+    },
+    {
+      "alpha": 0.03782809911447374,
+      "alpha_abs_error": 0.0008280991144737418,
+      "backend": "torch_lstsq",
+      "beta": -0.0841315951217556,
+      "beta_abs_error": 0.07586840487824441,
+      "boundary_residual_rmse": 0.00041423041381973306,
+      "case": "poly_even_modes",
+      "derivative_source": "raw_fd",
+      "device": "cuda",
+      "lambda": 1.3503914228280018,
+      "lambda_abs_error": 0.0003914228280017529,
+      "n_q_basis": 35,
+      "n_samples": 1953,
+      "pde_residual_rmse": 3.0836984524624865e-06,
+      "q_coefficient_rel_error": 0.09254986269359365,
+      "q_mae": 0.05408691978341361,
+      "q_nmse": 0.009612793100724024,
+      "q_top_terms": [
+        {
+          "coefficient": 0.3128449662565492,
+          "name": "one*x"
+        },
+        {
+          "coefficient": 0.3110042967448888,
+          "name": "one*one"
+        },
+        {
+          "coefficient": -0.18240502029238853,
+          "name": "t*sin2"
+        },
+        {
+          "coefficient": -0.12616684943377837,
+          "name": "one*x2"
+        },
+        {
+          "coefficient": 0.09996545860521523,
+          "name": "t*one"
+        },
+        {
+          "coefficient": 0.09751469603505916,
+          "name": "t*x"
+        },
+        {
+          "coefficient": 0.07711964989547196,
+          "name": "t2*cos2"
+        },
+        {
+          "coefficient": 0.04997264346079218,
+          "name": "sin2pi_t*sin4"
+        }
+      ],
+      "ridge_q": 1e-06,
+      "used_cuda": true,
+      "used_torch": true
+    },
+    {
+      "alpha": 0.024001996986935455,
+      "alpha_abs_error": 1.996986935454137e-06,
+      "backend": "torch_lstsq",
+      "beta": 0.1104039645368485,
+      "beta_abs_error": 0.00040396453684850286,
+      "boundary_residual_rmse": 2.05443536132957e-16,
+      "case": "oscillatory_even_modes",
+      "derivative_source": "oracle",
+      "device": "cuda",
+      "lambda": 0.8499999999999988,
+      "lambda_abs_error": 1.2212453270876722e-15,
+      "n_q_basis": 35,
+      "n_samples": 1953,
+      "pde_residual_rmse": 7.591321291169059e-07,
+      "q_coefficient_rel_error": 0.022754107588454267,
+      "q_mae": 0.0002139882392335231,
+      "q_nmse": 7.029751789445166e-07,
+      "q_top_terms": [
+        {
+          "coefficient": 0.25002263128810004,
+          "name": "one*cos4"
+        },
+        {
+          "coefficient": -0.2207632207532884,
+          "name": "t2*one"
+        },
+        {
+          "coefficient": -0.21514180324766452,
+          "name": "t2*x"
+        },
+        {
+          "coefficient": 0.09986001939846292,
+          "name": "t*cos4"
+        },
+        {
+          "coefficient": 0.0899993620634827,
+          "name": "sin2pi_t*sin2"
+        },
+        {
+          "coefficient": -0.07004620631480245,
+          "name": "cos2pi_t*cos2"
+        },
+        {
+          "coefficient": 0.060797462733104476,
+          "name": "t2*x2"
+        },
+        {
+          "coefficient": -0.0048426608504261335,
+          "name": "t*x"
+        }
+      ],
+      "ridge_q": 1e-06,
+      "used_cuda": true,
+      "used_torch": true
+    },
+    {
+      "alpha": 0.024131130546848695,
+      "alpha_abs_error": 0.00013113054684869493,
+      "backend": "torch_lstsq",
+      "beta": 0.11046282314934938,
+      "beta_abs_error": 0.0004628231493493812,
+      "boundary_residual_rmse": 0.0015918112731115896,
+      "case": "oscillatory_even_modes",
+      "derivative_source": "raw_fd",
+      "device": "cuda",
+      "lambda": 0.8406003118572005,
+      "lambda_abs_error": 0.009399688142799456,
+      "n_q_basis": 35,
+      "n_samples": 1953,
+      "pde_residual_rmse": 7.597306596647923e-07,
+      "q_coefficient_rel_error": 0.022905344134435263,
+      "q_mae": 0.0005317645139264017,
+      "q_nmse": 6.609190804071921e-06,
+      "q_top_terms": [
+        {
+          "coefficient": 0.2505138651370021,
+          "name": "one*cos4"
+        },
+        {
+          "coefficient": -0.2207654905000994,
+          "name": "t2*one"
+        },
+        {
+          "coefficient": -0.21513628790081687,
+          "name": "t2*x"
+        },
+        {
+          "coefficient": 0.10007929585830308,
+          "name": "t*cos4"
+        },
+        {
+          "coefficient": 0.08944065419538336,
+          "name": "sin2pi_t*sin2"
+        },
+        {
+          "coefficient": -0.06961147315870565,
+          "name": "cos2pi_t*cos2"
+        },
+        {
+          "coefficient": 0.06079624355844009,
+          "name": "t2*x2"
+        },
+        {
+          "coefficient": -0.004854631318469148,
+          "name": "t*x"
+        }
+      ],
+      "ridge_q": 1e-06,
+      "used_cuda": true,
+      "used_torch": true
+    }
+  ],
+  "scale_ambiguity_policy": "score q(t,x) first; gamma and f split is reported as non-identifiable",
+  "summary": {
+    "max_q_nmse": 0.009612793100724024,
+    "median_q_nmse": 0.0032215965338043807,
+    "result_count": 4
+  },
+  "treat_unknown": [
+    "alpha",
+    "beta",
+    "gamma",
+    "lambda"
+  ]
+}
