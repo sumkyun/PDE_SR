@@ -1,43 +1,59 @@
-# f(t,x) GPU benchmark fitter (task G002)
+# Experiment 08: true f(t,x) GPU benchmark scaffold
 
-This task-2 slice implements the fitter/metrics arm for true time-dependent
-forcing benchmarks. It estimates heat-PDE scalars and the identifiable source
+Status: draft / integration scaffold
 
-```text
-q(t,x) = gamma * f(t,x)
-```
+## Goal
 
-for two derivative sources:
+Provide an isolated runtime and report surface for the true `f(t,x)` synthetic
+benchmark. The benchmark is intended to compare GPU PyTorch fitting results for:
 
-- `oracle`: solver/precomputed derivatives supplied by the synthetic generator.
-- `raw_fd`: finite differences recomputed only from observed `u,t,x` grids.
+- oracle derivative inputs supplied by the synthetic generator, and
+- raw `u,t,x` numerical derivative estimates computed from observed grids.
 
-`q_nmse` is the primary source metric because `gamma` and `f` are scale
-ambiguous unless a later benchmark policy fixes one of them.
+The primary identifiable target is `q(t,x) = gamma * f(t,x)` because the split
+between `gamma` and `f` is scale-ambiguous when `alpha`, `beta`, `lambda`, and
+`gamma` are treated as unknown.
 
-## Generator contract
+## Scope boundary
 
-`fxt_benchmark.py` accepts a worker-1 generator case as a mapping/dataclass with:
+This directory is for the `f(t,x)` benchmark only. Existing `f(x)` experiments
+and datasets, including `ID_01` and `experiments/06_large_pde`, are explicitly
+excluded as benchmark evidence for this experiment. They may be useful historical
+references, but they are not substitutes for the new synthetic `f(t,x)` task.
 
-- `ts`, `xs`, `u`/`U`
-- `q_truth`/`q`/`gamma_f`
-- `oracle_time_derivative` or `oracle_derivatives.time_derivative`
-- `oracle_u_xx` or `oracle_derivatives.u_xx`
-- `truth.alpha`, `truth.beta`, optional `truth.lambda`
-- optional boundary arrays: `g_left`, `g_right`, `oracle_ux_left`, `oracle_ux_right`
+## Environment setup
 
-It also tries same-directory generator modules named `synthetic_generator`,
-`generate_fxt_dataset`, or `generator` with functions such as
-`make_task2_smoke_case()` or `make_synthetic_case()`.
-
-## Run
+Create the isolated environment with:
 
 ```bash
-python3 experiments/08_fxt_gpu_benchmark/run_torch_fitter.py \
-  --output experiments/08_fxt_gpu_benchmark/outputs/task2_smoke_metrics.json
+bash experiments/08_fxt_gpu_benchmark/setup_env.sh
 ```
 
-The backend is `auto`: PyTorch CUDA when available, PyTorch CPU otherwise. If
-PyTorch is not installed, the script uses a NumPy fallback so local smoke checks
-still validate the math and schema; production GPU runs should install torch and
-may force `--backend torch --device cuda`.
+The script prefers `micromamba`, then `mamba`, then `conda`. It reads
+`environment.yml`, which includes PyTorch with CUDA support (`pytorch-cuda`) plus
+the repository requirements. If no conda-style package manager is present, the
+script exits with a clear blocker instead of mutating the global Python install.
+
+## Smoke report scaffold
+
+After a future generator/fitter run writes metrics JSON, render a concise report:
+
+```bash
+python experiments/08_fxt_gpu_benchmark/write_smoke_report.py \
+  --metrics-json experiments/08_fxt_gpu_benchmark/outputs/smoke_metrics.json \
+  --output experiments/08_fxt_gpu_benchmark/SMOKE_REPORT.md
+```
+
+If the metrics JSON does not exist, the report writer emits a `not_run` template
+that records required metrics and the benchmark boundary. This keeps environment
+or GPU installation failures documentable without claiming benchmark results.
+
+Required eventual metrics:
+
+- device (`cuda` when available, otherwise documented fallback),
+- oracle derivative `q(t,x)` NMSE,
+- raw numerical derivative `q(t,x)` NMSE,
+- fit time / iteration count,
+- unknown scalar status for `alpha`, `beta`, `lambda`, and `gamma`, and
+- an explicit statement that `ID_01` / `06_large_pde` `f(x)` benchmarks were not
+  used as evidence.
