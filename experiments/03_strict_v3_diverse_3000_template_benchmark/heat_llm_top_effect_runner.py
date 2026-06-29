@@ -408,36 +408,6 @@ def validate_strict_v3_candidate_count(
     return True, ""
 
 
-def sampler_message_content_for_state(
-    evolution_module: Any,
-    chain: Any,
-    state: dict[str, Any],
-) -> tuple[Any, list[Any], str]:
-    """Return sampler message content plus sent-prompt/image provenance.
-
-    Newer evolution.py implementations return
-    ``(content, sampler_attached_images, final_prompt)`` from
-    ``build_sampler_content_for_state``.  Older implementations only know about
-    static ``--sampler-image`` content blocks, which remain unchanged here.
-    """
-    dynamic_builder = getattr(chain, "build_sampler_content_for_state", None)
-    if callable(dynamic_builder):
-        payload = dynamic_builder(state)
-        if isinstance(payload, tuple):
-            content = payload[0]
-            sampler_attached_images = list(payload[1] if len(payload) > 1 else [])
-            final_prompt = str(payload[2] if len(payload) > 2 else state["sampler_prompt"])
-            return content, sampler_attached_images, final_prompt
-        return payload, [], str(state["sampler_prompt"])
-    content = evolution_module.build_sampler_message_content(
-        state["sampler_prompt"],
-        image_content_blocks=getattr(chain, "sampler_image_content_blocks", []),
-    )
-    return content, list(getattr(chain, "sampler_image_inputs", []) or []), str(
-        state["sampler_prompt"]
-    )
-
-
 def make_strict_v3_rhs_sampler(raw_dir: Path):
     """Sampler node for strict-v3 RHS-expression JSON."""
     import evolution
@@ -447,10 +417,8 @@ def make_strict_v3_rhs_sampler(raw_dir: Path):
 
     @evolution.safe_node
     def strict_v3_rhs_sampler(self, state):
-        content, sampler_attached_images, final_prompt = sampler_message_content_for_state(
-            evolution,
-            self,
-            state,
+        content, sampler_attached_images, final_prompt = (
+            evolution.build_sampler_content_for_chain_state(self, state)
         )
         message = HumanMessage(content=content)
         FunctionOutput = create_function_output_class(
@@ -1161,12 +1129,13 @@ def parse_args() -> argparse.Namespace:
         "--sampler-feedback-image-mode",
         "--sampler_feedback_image_mode",
         dest="sampler_feedback_image_mode",
-        choices=("none", "best_f_plot"),
+        choices=("none", "best_f_plot", "best_f_xt_heatmap"),
         default="none",
         help=(
             "Sampler feedback image mode. Default 'none' preserves text-only "
             "and explicit --sampler-image behavior; 'best_f_plot' opts into "
-            "dynamic best-f plot feedback when supported by pdesr.evolution."
+            "dynamic best-f plot feedback; 'best_f_xt_heatmap' opts into a "
+            "candidate-derived train-grid f(t,x0)-style heatmap."
         ),
     )
     ap.add_argument(

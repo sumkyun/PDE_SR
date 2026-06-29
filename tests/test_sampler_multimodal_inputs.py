@@ -6,11 +6,13 @@ from pathlib import Path
 import pytest
 
 from pdesr.evolution import (
+    build_sampler_content_for_chain_state,
     build_sampler_message_content,
     image_input_to_content_block,
     normalize_sampler_image_inputs,
     summarize_sampler_image_inputs,
 )
+from pdesr.main import _validate_sampler_feedback_inputs
 
 
 def test_sampler_message_content_is_text_only_without_images() -> None:
@@ -92,3 +94,44 @@ def test_unsupported_local_sampler_image_type_is_rejected(tmp_path: Path) -> Non
 
     with pytest.raises(ValueError, match="Unsupported sampler image type"):
         image_input_to_content_block(str(image_path))
+
+
+def test_feedback_modes_require_explicit_observed_u_image() -> None:
+    with pytest.raises(ValueError, match="requires at least one --sampler_image"):
+        _validate_sampler_feedback_inputs("best_f_plot", [])
+    with pytest.raises(ValueError, match="requires at least one --sampler_image"):
+        _validate_sampler_feedback_inputs("best_f_xt_heatmap", [])
+
+    _validate_sampler_feedback_inputs("best_f_plot", ["train_u_heatmap.png"])
+    _validate_sampler_feedback_inputs("best_f_xt_heatmap", ["train_u_heatmap.png"])
+    _validate_sampler_feedback_inputs("none", [])
+
+
+def test_legacy_chain_payload_helper_returns_provenance_records(
+    tmp_path: Path,
+) -> None:
+    image_path = tmp_path / "observed_u.png"
+    image_path.write_bytes(b"\x89PNG\r\n\x1a\nfake-png-body")
+
+    class LegacyChain:
+        sampler_image_inputs = [str(image_path)]
+        sampler_image_content_blocks = [image_input_to_content_block(str(image_path))]
+
+    content, records, final_prompt = build_sampler_content_for_chain_state(
+        LegacyChain(),
+        {"sampler_prompt": "prompt text", "current_iteration": 3},
+    )
+
+    assert final_prompt == "prompt text"
+    assert len(content) == 2
+    assert records == [
+        {
+            "kind": "observed_u",
+            "source": "explicit_sampler_image",
+            "path": str(image_path),
+            "attached_iteration": 3,
+            "image_index": 1,
+            "mime_type": "image/png",
+            "bytes": image_path.stat().st_size,
+        }
+    ]

@@ -1,0 +1,110 @@
+{
+  "problem": "ID_01",
+  "harness_equation_kind": "heat",
+  "strict_arm": {
+    "derivative_source": "posthoc_fd_derivatives_only",
+    "input_contract": "ts,xs,U only",
+    "parameter_source": "none",
+    "shape": {
+      "time_derivative": [
+        99,
+        99
+      ],
+      "u_xx": [
+        99,
+        99
+      ]
+    },
+    "provenance": {
+      "derivative_source": "posthoc_fd_derivatives_only",
+      "numerical_method": "central_fd_2nd_order_interior__one_sided_2nd_order_boundary",
+      "parameter_source": "none",
+      "equation_kind": "heat",
+      "smoothing_method": null,
+      "smoothing_params": {}
+    }
+  },
+  "oracle_parameters_used_only_after_strict_freeze": {
+    "alpha": 0.01,
+    "beta": 0.03,
+    "gamma": 0.02,
+    "lambda": 1.0
+  },
+  "arms": [
+    {
+      "arm": "precomputed_residual_dataset",
+      "derivative_source": "precomputed_residual_dataset",
+      "parameter_source": "oracle_metadata",
+      "primary_metric": "reference",
+      "source_f_nmse_vs_precomputed_residual_dataset": 0.0,
+      "status": "reference"
+    },
+    {
+      "arm": "posthoc_fd_derivatives_only",
+      "derivative_source": "posthoc_fd_derivatives_only",
+      "parameter_source": "none",
+      "primary_metric": "derivative_fields_only",
+      "source_f_nmse_vs_precomputed_residual_dataset": null,
+      "status": "ok"
+    },
+    {
+      "arm": "posthoc_fd_oracle_residual",
+      "derivative_source": "posthoc_fd_oracle_residual",
+      "parameter_source": "oracle_metadata",
+      "primary_metric": "f_nmse_vs_precomputed_residual_dataset",
+      "source_f_nmse_vs_precomputed_residual_dataset": 1.549555001505112e-20,
+      "status": "diagnostic_oracle_scalars"
+    },
+    {
+      "arm": "posthoc_smoothed_fd_oracle_residual",
+      "derivative_source": "posthoc_smoothed_fd_oracle_residual",
+      "parameter_source": "oracle_metadata",
+      "primary_metric": "f_nmse_vs_precomputed_residual_dataset",
+      "source_f_nmse_vs_precomputed_residual_dataset": 1.9249710559996753,
+      "smoothing_method": "gaussian",
+      "smoothing_params": {
+        "sigma": 0.75
+      },
+      "smoothing_status": "no_improvement",
+      "status": "diagnostic_oracle_scalars"
+    },
+    {
+      "arm": "forward_none",
+      "derivative_source": "forward_none",
+      "parameter_source": "oracle_metadata",
+      "primary_metric": "not_run_in_this_smoke",
+      "status": "baseline_label_only"
+    },
+    {
+      "arm": "joint_forward_none",
+      "derivative_source": "joint_forward_none",
+      "parameter_source": "fitted",
+      "primary_metric": "existing_joint_forward_smoke_if_available",
+      "source_h_nmse": 0.033687731526369245,
+      "status": "available"
+    }
+  ],
+  "metrics": {
+    "posthoc_fd_oracle_f_nmse_vs_precomputed_residual_dataset": 1.549555001505112e-20,
+    "posthoc_smoothed_fd_oracle_f_nmse_vs_precomputed_residual_dataset": 1.9249710559996753,
+    "smoothing_status": "no_improvement",
+    "g_mean_posthoc_fd_oracle": 1.3907530303030289,
+    "g_truth_mean": 1.43526,
+    "alpha_abs_error": null,
+    "beta_abs_error": null,
+    "lambda_abs_error": null
+  },
+  "provenance": {
+    "strict_diagnostics_rule": "trace/analytic/SR comparisons are evaluator-only after strict outputs are frozen",
+    "canonical_enum_mapping": {
+      "sr_csv": "precomputed_residual_dataset",
+      "rhs_sidecar": "trace_rhs_oracle_residual",
+      "solver_trace": "trace_rhs_oracle_residual"
+    }
+  },
+  "deferred": [
+    "derivative_regression_later",
+    "weak_form_u_only_deferred",
+    "pinn_ad_diagnostic_later"
+  ]
+}

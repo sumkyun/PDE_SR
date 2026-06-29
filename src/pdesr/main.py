@@ -63,7 +63,24 @@ load_dotenv(".env")
 LOGGER = get_experiment_logger(__name__)
 
 
-SAMPLER_FEEDBACK_IMAGE_MODES = ("none", "best_f_plot")
+SAMPLER_FEEDBACK_IMAGE_MODES = ("none", "best_f_plot", "best_f_xt_heatmap")
+
+
+def _validate_sampler_feedback_inputs(
+    sampler_feedback_image_mode: str,
+    sampler_image_inputs: List[str],
+) -> None:
+    """Validate multimodal feedback-mode prerequisites."""
+    if (
+        sampler_feedback_image_mode in {"best_f_plot", "best_f_xt_heatmap"}
+        and not sampler_image_inputs
+    ):
+        raise ValueError(
+            f"sampler_feedback_image_mode={sampler_feedback_image_mode!r} "
+            "requires at least one "
+            "--sampler_image observed-u train heatmap. This pipeline uses "
+            "explicit sampler image paths instead of guessing benchmark images."
+        )
 
 
 def _callable_accepts_keyword(callable_obj: Callable[..., Any], keyword: str) -> bool:
@@ -334,9 +351,14 @@ def _compute_final_ood_nmse(
     _, xs, _ = raw_ood
     xs = np.asarray(xs, dtype=float)
 
-    # Compile the forcing function and evaluate f_values on the spatial grid.
+    joint_params = best_ode_system.get("joint_params")
+
+    # Compile the forcing function and evaluate f/h values on the spatial grid.
     f_code = codes.get(forcing_col, "")
-    f_params = dim_params.get(forcing_col, [])
+    if joint_params:
+        f_params = joint_params.get("eta", [])
+    else:
+        f_params = dim_params.get(forcing_col, [])
     f_params = np.asarray(f_params, dtype=float)
     f_func = make_function_from_code(f_code, forcing_col)
     x1_zeros = np.zeros_like(xs)
@@ -344,15 +366,66 @@ def _compute_final_ood_nmse(
     if f_values.shape != xs.shape:
         f_values = np.full_like(xs, float(f_values))
 
-    # g = first param of the boundary constant column.
+    # g = fitted boundary constant.
     g = 0.0
-    if boundary_col is not None:
+    if joint_params:
+        g = float(joint_params.get("g", 0.0))
+    elif boundary_col is not None:
         g_params = np.asarray(dim_params.get(boundary_col, []), dtype=float)
         if g_params.size > 0:
             g = float(g_params.flat[0])
 
     param_loader = pde_params_loader or _load_pde_params_for_report
     pde_params = param_loader(problem_name)
+
+    if joint_params:
+        # In joint_forward, f_values are the identifiable source h(x)=gamma*f(x).
+        # Use recovered scalars and gamma=1 so downstream solvers do not multiply
+        # by the metadata/oracle gamma.
+        pde_params = dict(pde_params)
+        pde_params["alpha"] = float(joint_params.get("alpha", pde_params["alpha"]))
+        pde_params["beta"] = float(joint_params.get("beta", pde_params["beta"]))
+        pde_params["gamma"] = 1.0
+        pde_params["lam"] = float(joint_params.get("lam", pde_params.get("lam", 1.0)))
+        try:
+            try:
+                from . import pde_solver
+            except ImportError:
+                import pde_solver  # type: ignore
+
+            ts, xs_ood, U_ood = raw_ood
+            solver = pde_solver._Solver(
+                xs_ood,
+                float(np.asarray(ts, dtype=float)[1] - np.asarray(ts, dtype=float)[0]),
+                len(ts),
+                pde_params["alpha"],
+                pde_params["beta"],
+                1.0,
+                pde_params.get("s", 1.0),
+                pde_params["lam"],
+                float(pde_params.get("dt", 1e-4)),
+            )
+            pred = solver.solve(np.asarray(U_ood, dtype=float)[0], f_values, g)
+            obs = np.asarray(U_ood, dtype=float)
+            denom_all = float(np.sum(obs ** 2))
+            denom_final = float(np.sum(obs[-1] ** 2))
+            nmse_ood = (
+                None
+                if denom_all == 0.0
+                else float(np.sum((pred - obs) ** 2) / denom_all)
+            )
+            nmse_final_t = (
+                None
+                if denom_final == 0.0
+                else float(np.sum((pred[-1] - obs[-1]) ** 2) / denom_final)
+            )
+            return nmse_ood, nmse_final_t
+        except Exception as exc:
+            LOGGER.warning(
+                "joint_forward recovered-scalar OOD solve failed; falling back to eval_report: %s",
+                exc,
+            )
+
     result = eval_report.compute_ood_nmse(f_values, g, raw_ood, pde_params)
     return result.get("nmse_ood"), result.get("nmse_final_t")
 
@@ -549,6 +622,7 @@ def run_evolution(
         stage_runtime_metrics_history=stage_runtime_metrics_history,
         nmse_ood=nmse_ood,
         nmse_final_t=nmse_final_t,
+        joint_params=(best_ode_system or {}).get("joint_params"),
     )
 
     LOGGER.info("Final report saved to %s", logs_dir)
@@ -594,6 +668,10 @@ def main(
     sampler_image_inputs = normalize_sampler_image_inputs(
         sampler_image_inputs,
         base_dir=Path.cwd(),
+    )
+    _validate_sampler_feedback_inputs(
+        sampler_feedback_image_mode,
+        sampler_image_inputs,
     )
 
     dataframes_loader = dataframes_loader or load_dataframes
@@ -802,9 +880,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--eval_mode",
         type=str,
-        choices=["residual", "forward"],
+        choices=["residual", "forward", "joint_forward"],
         default="residual",
-        help="Candidate evaluation mode: residual (default) or forward (PDE solve)",
+        help=(
+            "Candidate evaluation mode: residual (default), forward (PDE solve "
+            "with metadata scalars), or joint_forward (fit PDE scalars plus "
+            "identifiable source h=gamma*f)."
+        ),
     )
     parser.add_argument(
         "--sampler_image",
@@ -826,7 +908,9 @@ if __name__ == "__main__":
         help=(
             "Sampler feedback image mode. 'none' preserves text-only/default "
             "and explicit --sampler_image behavior; 'best_f_plot' opts into "
-            "dynamic best-f plot feedback when supported by the evolution chain."
+            "dynamic best-f plot feedback; 'best_f_xt_heatmap' opts into a "
+            "candidate-derived train-grid f(t,x0)-style heatmap. Feedback "
+            "modes require an explicit observed-u --sampler_image."
         ),
     )
 

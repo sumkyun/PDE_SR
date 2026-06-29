@@ -1,0 +1,79 @@
+{
+  "problem": "ID_01",
+  "source_mode": "source_only",
+  "source_h_nmse": 0.033687731526369245,
+  "scores": {
+    "train": 5.600405216154788e-07,
+    "test_id": 5.600405216154788e-07,
+    "test_ood": 0.00030379726368298454
+  },
+  "joint_params": {
+    "alpha": 0.0099641958907181,
+    "beta": 4.210777368066712e-05,
+    "lam": 0.9999996735607657,
+    "g": 1.393255667672858,
+    "eta": [
+      0.006047874025531455,
+      0.029253696217486906,
+      0.02883346430101942,
+      0.0037364039734388323,
+      -0.02853518987595908,
+      0.04635517930433801,
+      -0.022457984812609372,
+      -0.0180195351030691
+    ],
+    "source_mode": "source_only",
+    "identifiability_status": {
+      "source": "optimizer_failed",
+      "alpha": "optimizer_failed",
+      "beta": "optimizer_failed",
+      "lambda": "optimizer_failed",
+      "g": "optimizer_failed"
+    },
+    "optimizer_status": {
+      "outer_success": false,
+      "outer_message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+      "outer_nit": 3,
+      "inner_success": true,
+      "inner_message": "The unconstrained solution is optimal.",
+      "last_error": null,
+      "design_condition": 508.42129719174363,
+      "bounds": {
+        "alpha": [
+          1e-06,
+          0.2
+        ],
+        "beta": [
+          -1.0,
+          1.0
+        ],
+        "lam": [
+          0.05,
+          5.0
+        ],
+        "g": [
+          -5.0,
+          5.0
+        ],
+        "eta": [
+          -10.0,
+          10.0
+        ]
+      }
+    },
+    "loss": 5.600405216154788e-07,
+    "scores": {
+      "train": 5.600405216154788e-07,
+      "test_id": 5.600405216154788e-07,
+      "test_ood": 0.00030379726368298454
+    },
+    "gamma_display": null,
+    "f_display_coeffs": null
+  },
+  "truth": {
+    "alpha": 0.01,
+    "beta": 0.03,
+    "lambda": 1.0,
+    "gamma_f_source_only": true
+  }
+}

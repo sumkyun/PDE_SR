@@ -63,7 +63,8 @@ SUPPORTED_SAMPLER_IMAGE_MIME_TYPES = {
     "image/webp",
 }
 MAX_SAMPLER_IMAGE_BYTES = 20 * 1024 * 1024
-SUPPORTED_SAMPLER_FEEDBACK_IMAGE_MODES = {"none", "best_f_plot"}
+BEST_F_FEEDBACK_IMAGE_KINDS = {"best_f_plot", "best_f_xt_heatmap"}
+SUPPORTED_SAMPLER_FEEDBACK_IMAGE_MODES = {"none", *BEST_F_FEEDBACK_IMAGE_KINDS}
 
 
 def _is_url(value: str) -> bool:
@@ -276,6 +277,44 @@ def build_sampler_image_provenance_records(
     ]
 
 
+def build_sampler_content_for_chain_state(
+    chain: Any,
+    state: Dict[str, Any],
+) -> tuple[List[Dict[str, Any]], List[Dict[str, Any]], str]:
+    """Return sampler content/provenance for either modern or legacy chains.
+
+    Strict experiment wrappers call this helper so the modern dynamic payload
+    builder remains the single source of truth while older/static-image-only
+    chains still emit non-base64 provenance dictionaries instead of raw strings.
+    """
+    dynamic_builder = getattr(chain, "build_sampler_content_for_state", None)
+    if callable(dynamic_builder):
+        payload = dynamic_builder(state)
+        if isinstance(payload, tuple):
+            content = payload[0]
+            sampler_attached_images = list(payload[1] if len(payload) > 1 else [])
+            final_prompt = str(
+                payload[2] if len(payload) > 2 else state["sampler_prompt"]
+            )
+            return content, sampler_attached_images, final_prompt
+        return payload, [], str(state["sampler_prompt"])
+
+    sampler_prompt = str(state["sampler_prompt"])
+    image_inputs = list(getattr(chain, "sampler_image_inputs", []) or [])
+    current_iteration = state.get("current_iteration")
+    content = build_sampler_message_content(
+        sampler_prompt,
+        image_content_blocks=getattr(chain, "sampler_image_content_blocks", []),
+    )
+    sampler_attached_images = build_sampler_image_provenance_records(
+        image_inputs,
+        attached_iteration=int(current_iteration)
+        if current_iteration is not None
+        else None,
+    )
+    return content, sampler_attached_images, sampler_prompt
+
+
 def _png_chunk(chunk_type: bytes, payload: bytes) -> bytes:
     crc = zlib.crc32(chunk_type)
     crc = zlib.crc32(payload, crc)
@@ -425,6 +464,144 @@ def _evaluate_best_f_values(
     return values
 
 
+def _evaluate_best_f_values_on_tx_grid(
+    *,
+    code: str,
+    forcing_col: str,
+    params: np.ndarray,
+    t_values: np.ndarray,
+    x_values: np.ndarray,
+) -> np.ndarray:
+    """Evaluate candidate-derived f over a train-domain (t, x0) display grid.
+
+    The current SR model class is normally f(x0).  Passing ``x1=t`` lets future
+    or legacy candidates that explicitly use the second feature render honestly,
+    while f(x0)-only candidates become constant along t.  This function uses
+    only candidate code/params and display coordinates supplied by the caller;
+    it does not read benchmark formulas or target forcing fields.
+    """
+    import inspect
+
+    t_grid = np.asarray(t_values, dtype=float).reshape(-1)
+    x_grid = np.asarray(x_values, dtype=float).reshape(-1)
+    finite_t = t_grid[np.isfinite(t_grid)]
+    finite_x = x_grid[np.isfinite(x_grid)]
+    if finite_t.size == 0:
+        raise ValueError("Cannot render best-f t-x heatmap without finite t values")
+    if finite_x.size == 0:
+        raise ValueError("Cannot render best-f t-x heatmap without finite x values")
+    t_grid = np.unique(np.sort(finite_t))
+    x_grid = np.unique(np.sort(finite_x))
+    xx, tt = np.meshgrid(x_grid, t_grid, indexing="xy")
+
+    func = make_function_from_code(code, forcing_col)
+    zeros = np.zeros_like(xx, dtype=float)
+    signature = inspect.signature(func)
+    args = []
+    for name in signature.parameters:
+        if name == "params":
+            args.append(params)
+        elif name == "x0":
+            args.append(xx)
+        elif name in {"x1", "t", "time"}:
+            args.append(tt)
+        else:
+            args.append(zeros)
+
+    values = np.asarray(func(*args), dtype=float)
+    if values.shape == ():
+        return np.full_like(xx, float(values), dtype=float)
+    if values.shape == xx.shape:
+        return values
+
+    values = np.squeeze(values)
+    if values.shape == (x_grid.size,):
+        return np.tile(values.reshape(1, -1), (t_grid.size, 1))
+    if values.shape == (t_grid.size,):
+        return np.tile(values.reshape(-1, 1), (1, x_grid.size))
+    if values.size == 1:
+        return np.full_like(xx, float(values.reshape(-1)[0]), dtype=float)
+    if values.size == xx.size:
+        return np.reshape(values, xx.shape)
+    raise ValueError(
+        f"Best-f function returned shape {values.shape} for "
+        f"t-x grid shape {xx.shape}"
+    )
+
+
+def _render_best_f_xt_feedback_image_stdlib(
+    t_values: np.ndarray,
+    x_values: np.ndarray,
+    field_values: np.ndarray,
+    output_path: Path,
+) -> None:
+    """Render a simple f(t,x0) heatmap without matplotlib."""
+    width, height = 640, 420
+    margin_left, margin_right, margin_top, margin_bottom = 56, 44, 32, 52
+    pixels = np.full((height, width, 3), 255, dtype=np.uint8)
+
+    field = np.asarray(field_values, dtype=float)
+    finite = np.isfinite(field)
+    if not np.any(finite):
+        raise ValueError("Cannot render best-f t-x heatmap with no finite values")
+    finite_values = field[finite]
+    vmin, vmax = float(np.min(finite_values)), float(np.max(finite_values))
+    if np.isclose(vmin, vmax):
+        vmax = vmin + 1.0
+        vmin = vmin - 1.0
+    norm = np.clip((field - vmin) / (vmax - vmin), 0.0, 1.0)
+    norm[~finite] = 0.5
+
+    # Compact purple -> blue -> yellow colormap, enough for feedback visuals.
+    stops = np.asarray(
+        [
+            [68, 1, 84],
+            [59, 82, 139],
+            [33, 145, 140],
+            [94, 201, 98],
+            [253, 231, 37],
+        ],
+        dtype=float,
+    )
+    scaled = norm * (len(stops) - 1)
+    lo = np.floor(scaled).astype(int)
+    hi = np.clip(lo + 1, 0, len(stops) - 1)
+    frac = (scaled - lo)[..., None]
+    colors = (stops[lo] * (1.0 - frac) + stops[hi] * frac).astype(np.uint8)
+
+    plot_left = margin_left
+    plot_right = width - margin_right
+    plot_top = margin_top
+    plot_bottom = height - margin_bottom
+    plot_h = plot_bottom - plot_top + 1
+    plot_w = plot_right - plot_left + 1
+    row_idx = np.linspace(0, colors.shape[0] - 1, plot_h).astype(int)
+    col_idx = np.linspace(0, colors.shape[1] - 1, plot_w).astype(int)
+    # Flip vertically so increasing t is visually upward, matching origin=lower.
+    heat = colors[row_idx[:, None], col_idx[None, :]][::-1]
+    pixels[plot_top : plot_bottom + 1, plot_left : plot_right + 1] = heat
+
+    _draw_line(pixels, plot_left, plot_top, plot_left, plot_bottom, (0, 0, 0))
+    _draw_line(pixels, plot_left, plot_bottom, plot_right, plot_bottom, (0, 0, 0))
+
+    # Colorbar swatch.
+    bar_left, bar_right = width - 30, width - 16
+    bar = np.linspace(1.0, 0.0, plot_h)
+    scaled_bar = bar * (len(stops) - 1)
+    lo_bar = np.floor(scaled_bar).astype(int)
+    hi_bar = np.clip(lo_bar + 1, 0, len(stops) - 1)
+    frac_bar = (scaled_bar - lo_bar)[:, None]
+    bar_colors = (
+        stops[lo_bar] * (1.0 - frac_bar) + stops[hi_bar] * frac_bar
+    ).astype(np.uint8)
+    pixels[plot_top : plot_bottom + 1, bar_left:bar_right] = bar_colors[:, None, :]
+
+    # Red warning stripe: fallback has no text renderer, so this marks the image
+    # as a caution/non-ground-truth diagnostic artifact.
+    pixels[12:22, 12:160] = np.asarray([140, 35, 35], dtype=np.uint8)
+    _write_rgb_png(output_path, pixels)
+
+
 def render_best_f_feedback_image(
     *,
     best_ode_system: Dict[str, Any],
@@ -515,6 +692,132 @@ def render_best_f_feedback_image(
         "renderer": renderer,
         "mime_type": "image/png",
         "bytes": output_path.stat().st_size if output_path.exists() else None,
+    }
+
+
+def render_best_f_xt_feedback_image(
+    *,
+    best_ode_system: Dict[str, Any],
+    forcing_col: str,
+    t_values: np.ndarray,
+    x_values: np.ndarray,
+    output_path: Path,
+    attached_iteration: Optional[int] = None,
+    image_index: int = 1,
+    source_best_iteration: Optional[int] = None,
+    source_score: Optional[float] = None,
+    source_score_name: str = "train_mse",
+) -> Dict[str, Any]:
+    """Render candidate-derived best fitted f over a train (t, x0) grid.
+
+    This is a visual feedback representation for the current run, not ground
+    truth and not a claim that the current model class recovers arbitrary
+    time-dependent forcing.  For f(x0)-only candidates, the heatmap is expected
+    to be constant along the t axis.
+    """
+    codes = best_ode_system.get("codes", {}) or {}
+    dim_params = best_ode_system.get("dim_params", {}) or {}
+    code = str(codes.get(forcing_col) or "")
+    if not code:
+        raise ValueError(f"best_ode_system has no code for forcing column {forcing_col}")
+    params = np.asarray(dim_params.get(forcing_col, []), dtype=float)
+
+    t_grid = np.asarray(t_values, dtype=float).reshape(-1)
+    x_grid = np.asarray(x_values, dtype=float).reshape(-1)
+    t_grid = np.unique(np.sort(t_grid[np.isfinite(t_grid)]))
+    x_grid = np.unique(np.sort(x_grid[np.isfinite(x_grid)]))
+    if t_grid.size == 0:
+        raise ValueError("Cannot render best-f t-x feedback image without finite t values")
+    if x_grid.size == 0:
+        raise ValueError("Cannot render best-f t-x feedback image without finite x values")
+    field_values = _evaluate_best_f_values_on_tx_grid(
+        code=code,
+        forcing_col=forcing_col,
+        params=params,
+        t_values=t_grid,
+        x_values=x_grid,
+    )
+
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    renderer = "stdlib_png_heatmap"
+    try:
+        import matplotlib.pyplot as plt  # type: ignore
+
+        fig, ax = plt.subplots(figsize=(6.4, 4.2), dpi=100)
+        image = ax.imshow(
+            field_values,
+            origin="lower",
+            aspect="auto",
+            extent=[
+                float(np.min(x_grid)),
+                float(np.max(x_grid)),
+                float(np.min(t_grid)),
+                float(np.max(t_grid)),
+            ],
+            cmap="viridis",
+        )
+        ax.set_title("best fitted f(t,x0) visual so far")
+        ax.set_xlabel("x0 (train domain)")
+        ax.set_ylabel("t (train domain)")
+        fig.colorbar(image, ax=ax, label="candidate-derived f")
+        ax.text(
+            0.02,
+            0.02,
+            "not ground truth; current model may be f(x0)",
+            transform=ax.transAxes,
+            fontsize=8,
+            color="#7a1f1f",
+            bbox={"facecolor": "white", "alpha": 0.8, "edgecolor": "none"},
+        )
+        fig.tight_layout()
+        fig.savefig(output_path, format="png")
+        plt.close(fig)
+        renderer = "matplotlib"
+    except Exception as exc:  # pragma: no cover - exercised by monkeypatch tests.
+        LOGGER.warning(
+            "Falling back to stdlib PNG renderer for best-f t-x feedback image: %s",
+            exc,
+        )
+        _render_best_f_xt_feedback_image_stdlib(
+            t_grid,
+            x_grid,
+            field_values,
+            output_path,
+        )
+
+    source_score_value = None
+    if source_score is not None:
+        try:
+            source_score_value = float(source_score)
+            if not np.isfinite(source_score_value):
+                source_score_value = None
+        except (TypeError, ValueError):
+            source_score_value = None
+
+    return {
+        "kind": "best_f_xt_heatmap",
+        "source": "best_ode_system",
+        "path": str(output_path),
+        "attached_iteration": attached_iteration,
+        "image_index": image_index,
+        "source_best_iteration": source_best_iteration,
+        "source_score": source_score_value,
+        "source_score_name": source_score_name,
+        "forcing_col": forcing_col,
+        "source_code": code,
+        "renderer": renderer,
+        "mime_type": "image/png",
+        "bytes": output_path.stat().st_size if output_path.exists() else None,
+        "grid_shape": [int(field_values.shape[0]), int(field_values.shape[1])],
+        "t_min": float(np.min(t_grid)),
+        "t_max": float(np.max(t_grid)),
+        "x_min": float(np.min(x_grid)),
+        "x_max": float(np.max(x_grid)),
+        "visual_semantics": (
+            "candidate-derived best-so-far f evaluated on the train t-x grid; "
+            "not ground truth; current f(x0) candidates may be constant along t"
+        ),
     }
 
 
@@ -1016,10 +1319,10 @@ class evolution_chain(EvolutionBase):
             bfgs_tolerance: BFGS Optimization tolerance
             use_gt: Whether to use ground truth targets (x*_t_gt)
             sampler_model_name: Model name for Sampler LLM
-            eval_mode: Evaluation mode, "residual" (default) or "forward". In
-                forward mode each candidate is scored by solving the PDE and
-                comparing u to the observed grid (system-level u-MSE), instead
-                of the finite-difference residual targets.
+            eval_mode: Evaluation mode, "residual" (default), "forward", or
+                "joint_forward". Forward-like modes score candidates by solving
+                the PDE and comparing u to the observed grid (system-level
+                u-MSE), instead of finite-difference residual targets.
             raw_grids: Raw 2D solution grids (from data_loader.load_raw_grids),
                 required when eval_mode == "forward".
             problem_name: Problem name used to read PDE parameters from
@@ -1039,7 +1342,9 @@ class evolution_chain(EvolutionBase):
                 URL, or a data:image URL.
             sampler_feedback_image_mode: "none" preserves legacy image behavior;
                 "best_f_plot" attaches candidate-derived best-f visual feedback
-                after iteration 1.
+                after iteration 1; "best_f_xt_heatmap" attaches a
+                candidate-derived train-grid f(t,x0)-style heatmap after
+                iteration 1.
             sampler_feedback_dir: Optional directory for generated feedback PNGs
                 and their manifest. It can also be set later via
                 set_sampler_feedback_dir once the run log directory exists.
@@ -1056,8 +1361,8 @@ class evolution_chain(EvolutionBase):
         self.use_gt = use_gt
 
         # Evaluation mode wiring. "residual" keeps the original behavior; in
-        # "forward" mode we build a ForwardFitter that solves the PDE and scores
-        # u directly (see docs/evaluation.md).
+        # forward-like modes we build a fitter that solves the PDE and scores u
+        # directly (see docs/evaluation.md).
         self.eval_mode = eval_mode
         self.raw_grids = raw_grids
         self.problem_name = problem_name
@@ -1089,14 +1394,20 @@ class evolution_chain(EvolutionBase):
                 len(self.sampler_image_content_blocks),
             )
         self.forward_fitter = None
-        if self.eval_mode == "forward":
-            import pde_solver
+        if self.eval_mode in {"forward", "joint_forward"}:
+            try:
+                from . import pde_solver
+            except ImportError:
+                import pde_solver  # type: ignore
 
             pde_param_loader = self.pde_params_loader or self._load_pde_params
             pde_params = pde_param_loader(problem_name)
-            self.forward_fitter = pde_solver.ForwardFitter(
-                raw_grids, pde_params, solver_cfg
+            fitter_cls = (
+                pde_solver.JointForwardFitter
+                if self.eval_mode == "joint_forward"
+                else pde_solver.ForwardFitter
             )
+            self.forward_fitter = fitter_cls(raw_grids, pde_params, solver_cfg)
 
         # The LLM only proposes terms for the forcing f. The boundary constant g is
         # NOT a term list — it is auto-filled as a single constant by the system.
@@ -1265,6 +1576,40 @@ class evolution_chain(EvolutionBase):
             raise ValueError("Cannot build best-f feedback with no finite x values")
         return np.unique(np.sort(values))
 
+    def _feedback_tx_grid(self) -> tuple[np.ndarray, np.ndarray, str]:
+        """Return train-domain (t, x0) display grid for heatmap feedback."""
+        raw_grids = getattr(self, "raw_grids", None) or {}
+        in_dist_grid = raw_grids.get("in_dist") if isinstance(raw_grids, dict) else None
+        if in_dist_grid is not None:
+            try:
+                t_values, x_values, _u_values = in_dist_grid
+                t_grid = np.asarray(t_values, dtype=float).reshape(-1)
+                x_grid = np.asarray(x_values, dtype=float).reshape(-1)
+                t_grid = t_grid[np.isfinite(t_grid)]
+                x_grid = x_grid[np.isfinite(x_grid)]
+                if t_grid.size > 0 and x_grid.size > 0:
+                    return (
+                        np.unique(np.sort(t_grid)),
+                        np.unique(np.sort(x_grid)),
+                        "raw_grids.in_dist",
+                    )
+            except Exception as exc:
+                LOGGER.warning(
+                    "Could not derive sampler feedback t-x grid from raw_grids: %s",
+                    exc,
+                )
+
+        t_col = "t" if "t" in self.df_train.columns else None
+        if t_col is None and "x1" in self.df_train.columns:
+            t_col = "x1"
+        if t_col is None:
+            raise ValueError("Cannot build best-f t-x feedback without t/x1 column")
+        t_values = np.asarray(self.df_train[t_col].values, dtype=float)
+        t_values = t_values[np.isfinite(t_values)]
+        if t_values.size == 0:
+            raise ValueError("Cannot build best-f t-x feedback with no finite t values")
+        return np.unique(np.sort(t_values)), self._feedback_x_values(), f"df_train.{t_col}/x0"
+
     def _feedback_output_dir(self) -> Path:
         """Return/create feedback artifact dir, falling back loudly if unset."""
         if self.sampler_feedback_dir is None:
@@ -1298,6 +1643,37 @@ class evolution_chain(EvolutionBase):
         tmp_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp_path, manifest_path)
 
+    @staticmethod
+    def _best_f_feedback_omission_record(
+        *,
+        kind: str,
+        attached_iteration: Optional[int],
+        image_index: int,
+        reason: str,
+        message: str,
+        forcing_col: Optional[str] = None,
+        source_best_iteration: Optional[int] = None,
+        source_score: Optional[float] = None,
+        source_score_name: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Create a machine-readable record for omitted best-f feedback."""
+        return {
+            "kind": kind,
+            "status": "omitted",
+            "source": "best_ode_system",
+            "path": None,
+            "attached_iteration": attached_iteration,
+            "image_index": image_index,
+            "reason": reason,
+            "message": message,
+            "forcing_col": forcing_col,
+            "source_best_iteration": source_best_iteration,
+            "source_score": source_score,
+            "source_score_name": source_score_name,
+            "mime_type": None,
+            "bytes": 0,
+        }
+
     def _build_best_f_feedback_record(
         self,
         state: GraphState,
@@ -1305,30 +1681,56 @@ class evolution_chain(EvolutionBase):
         image_index: int,
     ) -> Optional[Dict[str, Any]]:
         """Generate best-f feedback PNG/provenance when the opt-in mode requires it."""
-        if self.sampler_feedback_image_mode != "best_f_plot":
+        feedback_mode = self.sampler_feedback_image_mode
+        if feedback_mode not in BEST_F_FEEDBACK_IMAGE_KINDS:
             return None
 
         current_iteration = state.get("current_iteration")
         if current_iteration is None or int(current_iteration) <= 1:
             return None
+        attached_iteration = int(current_iteration)
 
         best_ode_system = state.get("best_ode_system")
         if not best_ode_system:
-            LOGGER.warning(
-                "[Sampler Feedback] Iteration %s requested best_f_plot but no "
-                "best_ode_system is available; attaching only static sampler images.",
-                current_iteration,
+            message = (
+                f"{feedback_mode} requested but no best_ode_system is available; "
+                "static sampler images only."
             )
-            return None
+            LOGGER.warning(
+                "[Sampler Feedback] Iteration %s %s",
+                current_iteration,
+                message,
+            )
+            record = self._best_f_feedback_omission_record(
+                kind=feedback_mode,
+                attached_iteration=attached_iteration,
+                image_index=image_index,
+                reason="missing_best_ode_system",
+                message=message,
+            )
+            self._append_sampler_feedback_manifest(record)
+            return record
 
         forcing_col = self._feedback_forcing_col()
         if not forcing_col:
-            LOGGER.warning(
-                "[Sampler Feedback] Iteration %s requested best_f_plot but no "
-                "forcing column is available; attaching only static sampler images.",
-                current_iteration,
+            message = (
+                f"{feedback_mode} requested but no forcing column is available; "
+                "static sampler images only."
             )
-            return None
+            LOGGER.warning(
+                "[Sampler Feedback] Iteration %s %s",
+                current_iteration,
+                message,
+            )
+            record = self._best_f_feedback_omission_record(
+                kind=feedback_mode,
+                attached_iteration=attached_iteration,
+                image_index=image_index,
+                reason="missing_forcing_col",
+                message=message,
+            )
+            self._append_sampler_feedback_manifest(record)
+            return record
 
         source_iteration_per_dim = best_ode_system.get("source_iteration_per_dim") or {}
         fallback_iteration_per_dim = state.get("best_iteration_per_dim") or {}
@@ -1346,28 +1748,66 @@ class evolution_chain(EvolutionBase):
         )
         output_path = (
             self._feedback_output_dir()
-            / f"iter_{int(current_iteration):03d}_best_f_from_best_iter_{source_iter_token}.png"
+            / (
+                f"iter_{int(current_iteration):03d}_best_f_xt_from_best_iter_"
+                f"{source_iter_token}.png"
+                if feedback_mode == "best_f_xt_heatmap"
+                else f"iter_{int(current_iteration):03d}_best_f_from_best_iter_"
+                f"{source_iter_token}.png"
+            )
         )
         try:
-            record = render_best_f_feedback_image(
-                best_ode_system=best_ode_system,
-                forcing_col=forcing_col,
-                x_values=self._feedback_x_values(),
-                output_path=output_path,
-                attached_iteration=int(current_iteration),
+            if feedback_mode == "best_f_xt_heatmap":
+                t_values, x_values, grid_source = self._feedback_tx_grid()
+                record = render_best_f_xt_feedback_image(
+                    best_ode_system=best_ode_system,
+                    forcing_col=forcing_col,
+                    t_values=t_values,
+                    x_values=x_values,
+                    output_path=output_path,
+                    attached_iteration=attached_iteration,
+                    image_index=image_index,
+                    source_best_iteration=source_best_iteration,
+                    source_score=source_score,
+                    source_score_name=source_score_name,
+                )
+                record["grid_source"] = grid_source
+            else:
+                record = render_best_f_feedback_image(
+                    best_ode_system=best_ode_system,
+                    forcing_col=forcing_col,
+                    x_values=self._feedback_x_values(),
+                    output_path=output_path,
+                    attached_iteration=attached_iteration,
+                    image_index=image_index,
+                    source_best_iteration=source_best_iteration,
+                    source_score=source_score,
+                    source_score_name=source_score_name,
+                )
+        except Exception as exc:
+            message = (
+                f"{feedback_mode} render failed: {exc}; static sampler images only."
+            )
+            LOGGER.warning(
+                "[Sampler Feedback] Could not render %s for iteration %s: %s; "
+                "attaching only static sampler images.",
+                feedback_mode,
+                current_iteration,
+                exc,
+            )
+            record = self._best_f_feedback_omission_record(
+                kind=feedback_mode,
+                attached_iteration=attached_iteration,
                 image_index=image_index,
+                reason="render_error",
+                message=message,
+                forcing_col=forcing_col,
                 source_best_iteration=source_best_iteration,
                 source_score=source_score,
                 source_score_name=source_score_name,
             )
-        except Exception as exc:
-            LOGGER.warning(
-                "[Sampler Feedback] Could not render best_f_plot for iteration %s: %s; "
-                "attaching only static sampler images.",
-                current_iteration,
-                exc,
-            )
-            return None
+            self._append_sampler_feedback_manifest(record)
+            return record
 
         self._append_sampler_feedback_manifest(record)
         return record
@@ -1376,15 +1816,27 @@ class evolution_chain(EvolutionBase):
     def _prompt_with_visual_evidence(
         sampler_prompt: str,
         sampler_attached_images: List[Dict[str, Any]],
+        *,
+        label_static_images: bool = False,
     ) -> str:
         """Append an LLM-visible description of dynamically attached visual evidence."""
-        if not any(r.get("kind") == "best_f_plot" for r in sampler_attached_images):
+        attached_visual_records = [
+            r for r in sampler_attached_images if r.get("status") != "omitted"
+        ]
+        has_dynamic_feedback = any(
+            r.get("kind") in BEST_F_FEEDBACK_IMAGE_KINDS
+            for r in attached_visual_records
+        )
+        if not attached_visual_records or (
+            not has_dynamic_feedback and not label_static_images
+        ):
             return sampler_prompt
 
         visual_lines = ["[Attached Visual Evidence]"]
-        for record in sampler_attached_images:
+        for record in attached_visual_records:
             image_index = record.get("image_index")
-            if record.get("kind") == "best_f_plot":
+            kind = record.get("kind")
+            if kind == "best_f_plot":
                 source_iter = record.get("source_best_iteration")
                 visual_lines.append(
                     f"- Image {image_index}: candidate-derived best-so-far fitted "
@@ -1396,6 +1848,21 @@ class evolution_chain(EvolutionBase):
                     )
                     + "; this is not ground truth. Use it only as feedback to "
                     "improve the next skeleton."
+                )
+            elif kind == "best_f_xt_heatmap":
+                source_iter = record.get("source_best_iteration")
+                visual_lines.append(
+                    f"- Image {image_index}: candidate-derived best-so-far "
+                    "f(t,x0)-style heatmap over the train grid from the run's "
+                    "optimizer/current f model"
+                    + (
+                        f" (best source iteration {source_iter})"
+                        if source_iter is not None
+                        else ""
+                    )
+                    + "; this is not ground truth. In the current f(x0) model "
+                    "class it may be constant along t. Use it only as feedback "
+                    "to improve the next skeleton."
                 )
             else:
                 visual_lines.append(
@@ -1429,11 +1896,15 @@ class evolution_chain(EvolutionBase):
         )
         if best_f_record is not None:
             sampler_attached_images.append(best_f_record)
-            image_content_blocks.append(image_input_to_content_block(best_f_record["path"]))
+            if best_f_record.get("status") != "omitted" and best_f_record.get("path"):
+                image_content_blocks.append(
+                    image_input_to_content_block(best_f_record["path"])
+                )
 
         final_prompt = self._prompt_with_visual_evidence(
             state["sampler_prompt"],
             sampler_attached_images,
+            label_static_images=self.sampler_feedback_image_mode != "none",
         )
         content = build_sampler_message_content(
             final_prompt,
@@ -1634,11 +2105,11 @@ class evolution_chain(EvolutionBase):
         return {**state, "raw_candidates": raw_candidates}
 
     def _evaluate_candidates_forward(self, state: GraphState) -> GraphState:
-        """Evaluate candidate systems by forward-solving the PDE (forward mode).
+        """Evaluate candidate systems by forward-solving the PDE.
 
         For each candidate we compile the 'x0_t' forcing function, fit (theta, g)
-        via the ForwardFitter (linear least squares on the forward solution) and
-        score the resulting u. Both x0_t and x1_t dims share that single
+        via the configured forward-like fitter and score the resulting u. Both
+        x0_t and x1_t dims share that single
         system-level u-MSE (scores["train"]) so the same system wins both dims in
         select_best; dim_params hold theta (x0_t) and [g] (x1_t). The full
         forward scores dict is stashed on the candidate for the final u-MSE
@@ -1663,13 +2134,17 @@ class evolution_chain(EvolutionBase):
             dim_scores = {}
             dim_params = {}
             dim_opt_methods = {}
+            dim_opt_details = {}
             forward_scores = None
+            joint_params = None
             try:
                 f_func = make_function_from_code(code_str, forcing_col)
                 result = self.forward_fitter.fit_and_score(f_func, n_params)
                 forward_scores = result["scores"]
                 theta = result["theta"]
                 g = result["g"]
+                joint_params = result.get("joint_params")
+                joint_opt_details = result.get("joint_opt_details", {})
                 train_mse = forward_scores.get("train", float("inf"))
                 if train_mse is None:
                     train_mse = float("inf")
@@ -1678,8 +2153,15 @@ class evolution_chain(EvolutionBase):
                 dim_scores[boundary_col] = train_mse
                 dim_params[forcing_col] = np.asarray(theta, dtype=float)
                 dim_params[boundary_col] = np.asarray([g], dtype=float)
-                dim_opt_methods[forcing_col] = "forward_lstsq"
-                dim_opt_methods[boundary_col] = "forward_lstsq"
+                method_name = (
+                    "joint_forward_bilevel"
+                    if self.eval_mode == "joint_forward"
+                    else "forward_lstsq"
+                )
+                dim_opt_methods[forcing_col] = method_name
+                dim_opt_methods[boundary_col] = method_name
+                dim_opt_details[forcing_col] = joint_opt_details
+                dim_opt_details[boundary_col] = joint_opt_details
             except Exception as e:
                 LOGGER.exception(
                     "Forward evaluation failed for candidate: %s", e
@@ -1690,6 +2172,8 @@ class evolution_chain(EvolutionBase):
                 dim_params[boundary_col] = np.ones(1)
                 dim_opt_methods[forcing_col] = "error"
                 dim_opt_methods[boundary_col] = "error"
+                dim_opt_details[forcing_col] = {"error": str(e)}
+                dim_opt_details[boundary_col] = {"error": str(e)}
 
             evaluated_candidates.append(
                 {
@@ -1697,8 +2181,9 @@ class evolution_chain(EvolutionBase):
                     "dim_scores": dim_scores,
                     "dim_params": dim_params,
                     "dim_opt_methods": dim_opt_methods,
-                    "dim_opt_details": {},
+                    "dim_opt_details": dim_opt_details,
                     "forward_scores": forward_scores,
+                    "joint_params": joint_params,
                     "pair_reasoning": ode_system.get("pair_reasoning", ""),
                     "term_reasonings": ode_system.get("term_reasonings", {}),
                 }
@@ -1711,7 +2196,7 @@ class evolution_chain(EvolutionBase):
         """Evaluate all system pairs using DE and/or BFGS (fully parallelized)."""
         from multiprocessing import Pool, cpu_count
 
-        if self.eval_mode == "forward":
+        if self.eval_mode in {"forward", "joint_forward"}:
             return self._evaluate_candidates_forward(state)
 
         raw_candidates = state["raw_candidates"]
@@ -1897,6 +2382,7 @@ class evolution_chain(EvolutionBase):
                 "dim_params": {},
                 "dim_opt_methods": {},
                 "dim_opt_details": {},
+                "joint_params": None,
                 "pair_reasoning": "Composite of best equations found so far.",
                 "term_reasonings": {},
                 "source_iteration_per_dim": {},
@@ -1955,6 +2441,10 @@ class evolution_chain(EvolutionBase):
                     new_best_ode_system["term_reasonings"][func_name] = best_offer_cand[
                         "term_reasonings"
                     ].get(func_name, [])
+                if best_offer_cand.get("joint_params") is not None:
+                    new_best_ode_system["joint_params"] = best_offer_cand.get(
+                        "joint_params"
+                    )
                 new_best_ode_system["source_iteration_per_dim"][func_name] = current_iter
                 best_iteration_per_dim[func_name] = current_iter
 
@@ -1965,6 +2455,7 @@ class evolution_chain(EvolutionBase):
             "dim_params": {},
             "dim_opt_methods": {},
             "dim_opt_details": {},
+            "joint_params": None,
             "term_reasonings": {},
             "source_iteration_per_dim": {},
         }
@@ -1999,6 +2490,10 @@ class evolution_chain(EvolutionBase):
                     batch_best_ode_system["term_reasonings"][func_name] = best_cand[
                         "term_reasonings"
                     ].get(func_name, [])
+                if best_cand.get("joint_params") is not None:
+                    batch_best_ode_system["joint_params"] = best_cand.get(
+                        "joint_params"
+                    )
                 batch_best_ode_system["source_iteration_per_dim"][func_name] = current_iter
 
         # Build func_list, params_list, generated_code from the composite global best.
@@ -2017,7 +2512,7 @@ class evolution_chain(EvolutionBase):
             else:
                 final_func_list.append(None)
 
-        if self.eval_mode == "forward":
+        if self.eval_mode in {"forward", "joint_forward"}:
             # In forward mode the composite per-dim scores ARE the system-level
             # u-MSE, so the returned score dict must report u-MSE (not residual).
             # Find the evaluated candidate whose dim_scores match the composite

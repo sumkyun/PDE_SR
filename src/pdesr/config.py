@@ -38,6 +38,23 @@ PARALLEL_N_JOBS = -1
 DE_BOUNDS = (-100.0, 100.0)
 MAX_PARAMS = 10
 
+# Default heat-1D bounds for the joint_forward MVP. These are intentionally
+# conservative and explicit: the first slice reports identifiability status
+# rather than claiming coefficient recovery from a low forward error alone.
+HEAT_JOINT_FORWARD_DEFAULT_BOUNDS = {
+    "alpha": (1e-6, 0.2),
+    "beta": (-1.0, 1.0),
+    "lam": (0.05, 5.0),
+    "g": (-5.0, 5.0),
+    "eta": (-10.0, 10.0),
+}
+
+HEAT_JOINT_FORWARD_DEFAULT_INITIAL = {
+    "alpha": 0.02,
+    "beta": 0.0,
+    "lam": 1.0,
+}
+
 
 # ==============================================================================
 # LLM Configuration (Sampler only)

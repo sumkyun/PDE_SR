@@ -36,7 +36,20 @@ Public API (matches the interface contract):
     solver_cfg : may carry dt_solve (default 1e-3)
 """
 
+from dataclasses import asdict, dataclass
+
 import numpy as np
+
+try:  # package import
+    from .config import (
+        HEAT_JOINT_FORWARD_DEFAULT_BOUNDS,
+        HEAT_JOINT_FORWARD_DEFAULT_INITIAL,
+    )
+except ImportError:  # script-style import used by some legacy experiments
+    from config import (  # type: ignore
+        HEAT_JOINT_FORWARD_DEFAULT_BOUNDS,
+        HEAT_JOINT_FORWARD_DEFAULT_INITIAL,
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -317,6 +330,294 @@ class ForwardFitter:
             scores["test_ood"] = None
 
         return {"theta": theta, "g": g, "scores": scores}
+
+
+@dataclass
+class JointForwardFitResult:
+    """JSON-serializable result for the identifiable joint-forward MVP.
+
+    The source is fitted as h(x)=gamma*f(x)=sum eta_k phi_k(x).  The gamma/f
+    split is intentionally display-only unless a later normalization/prior is
+    configured.
+    """
+
+    alpha: float
+    beta: float
+    lam: float
+    g: float
+    eta: list
+    source_mode: str
+    identifiability_status: dict
+    optimizer_status: dict
+    loss: float
+    scores: dict
+    gamma_display: float | None = None
+    f_display_coeffs: list | None = None
+
+    def to_dict(self):
+        return asdict(self)
+
+
+class JointForwardFitter:
+    """Fit heat PDE scalars and identifiable source by forward solution error.
+
+    For fixed outer scalars (alpha, beta, lambda), the solution remains affine
+    in source coefficients eta_k and boundary constant g.  The fitter therefore
+    uses an outer bounded scalar optimizer and an inner bounded least-squares
+    solve.  Solver responses are rebuilt per scalar tuple, avoiding invalid
+    reuse of ForwardFitter's fixed-scalar caches.
+    """
+
+    source_mode = "source_only"
+
+    def __init__(self, raw_grids, pde_params, solver_cfg=None):
+        self.raw_grids = raw_grids
+        self.pde_params = pde_params or {}
+        self.solver_cfg = solver_cfg or {}
+
+        equation_kind = _get(self.pde_params, "equation_kind", default="heat")
+        if equation_kind != "heat":
+            raise ValueError(
+                "joint_forward currently supports heat/diffusion PDEs only; "
+                f"got equation_kind={equation_kind!r}."
+            )
+
+        self.s = float(_get(self.pde_params, "s", "s_left", default=1.0))
+        if isinstance(self.solver_cfg, dict):
+            self.dt_solve = float(self.solver_cfg.get("dt_solve", 1e-3))
+            self.bounds = {
+                **HEAT_JOINT_FORWARD_DEFAULT_BOUNDS,
+                **self.solver_cfg.get("joint_bounds", {}),
+            }
+            self.initial = {
+                **HEAT_JOINT_FORWARD_DEFAULT_INITIAL,
+                **self.solver_cfg.get("joint_initial", {}),
+            }
+            self.maxiter = int(self.solver_cfg.get("joint_maxiter", 60))
+            self.cache_digits = int(self.solver_cfg.get("joint_cache_digits", 8))
+            self.cond_threshold = float(
+                self.solver_cfg.get("joint_condition_threshold", 1e8)
+            )
+        else:
+            self.dt_solve = float(getattr(self.solver_cfg, "dt_solve", 1e-3))
+            self.bounds = HEAT_JOINT_FORWARD_DEFAULT_BOUNDS.copy()
+            self.initial = HEAT_JOINT_FORWARD_DEFAULT_INITIAL.copy()
+            self.maxiter = 60
+            self.cache_digits = 8
+            self.cond_threshold = 1e8
+
+        ts_id, xs_id, U_id = raw_grids["in_dist"]
+        self.ts_id = np.asarray(ts_id, dtype=float)
+        self.xs = np.asarray(xs_id, dtype=float)
+        self.U_id = np.asarray(U_id, dtype=float)
+        self.Nx = self.xs.shape[0]
+        self.n_t_id = self.ts_id.shape[0]
+        self.snapshot_dt = float(self.ts_id[1] - self.ts_id[0])
+        self._has_ood = "ood" in raw_grids and raw_grids["ood"] is not None
+        if self._has_ood:
+            ts_ood, _, U_ood = raw_grids["ood"]
+            self.ts_ood = np.asarray(ts_ood, dtype=float)
+            self.U_ood = np.asarray(U_ood, dtype=float)
+            self.n_t_ood = self.ts_ood.shape[0]
+
+        self._response_cache = {}
+
+    @staticmethod
+    def _phi_key(phi):
+        return hash(np.round(np.asarray(phi, dtype=float), 12).tobytes())
+
+    def _extract_bases(self, f_func, n_basis):
+        x0 = self.xs
+        x1 = np.zeros_like(self.xs)
+        phis = []
+        for k in range(n_basis):
+            e_k = np.zeros(n_basis)
+            e_k[k] = 1.0
+            phi_k = f_func(x0, x1, e_k)
+            phi_k = np.asarray(phi_k, dtype=float)
+            if phi_k.shape != x0.shape:
+                phi_k = np.full_like(x0, float(phi_k))
+            phis.append(phi_k)
+        return phis
+
+    def _scalar_key(self, alpha, beta, lam, phis):
+        scalar_part = tuple(
+            round(float(v), self.cache_digits) for v in (alpha, beta, lam)
+        )
+        return scalar_part + tuple(self._phi_key(phi) for phi in phis)
+
+    def _responses_for(self, alpha, beta, lam, phis, U, ts):
+        key = self._scalar_key(alpha, beta, lam, phis)
+        cached = self._response_cache.get(key)
+        if cached is not None and cached["shape"] == U.shape:
+            return cached["u0"], cached["w"], cached["v_flats"], cached["solver"]
+
+        solver = _Solver(
+            self.xs,
+            float(ts[1] - ts[0]),
+            int(ts.shape[0]),
+            alpha,
+            beta,
+            1.0,
+            self.s,
+            lam,
+            self.dt_solve,
+        )
+        zero_src = np.zeros(self.Nx)
+        u0 = solver.solve(U[0], zero_src, 0.0)
+        w = solver.solve(zero_src, zero_src, 1.0).reshape(-1)
+        v_flats = [
+            solver.solve(np.zeros(self.Nx), np.asarray(phi, dtype=float), 0.0).reshape(-1)
+            for phi in phis
+        ]
+        self._response_cache[key] = {
+            "shape": U.shape,
+            "u0": u0,
+            "w": w,
+            "v_flats": v_flats,
+            "solver": solver,
+        }
+        return u0, w, v_flats, solver
+
+    def _inner_lsq(self, alpha, beta, lam, phis):
+        from scipy.optimize import lsq_linear
+
+        u0, w_flat, v_flats, _ = self._responses_for(
+            alpha, beta, lam, phis, self.U_id, self.ts_id
+        )
+        if phis:
+            A = np.column_stack(v_flats + [w_flat])
+        else:
+            A = w_flat.reshape(-1, 1)
+        target = self.U_id.reshape(-1) - u0.reshape(-1)
+
+        eta_lo, eta_hi = self.bounds["eta"]
+        g_lo, g_hi = self.bounds["g"]
+        lb = np.array([eta_lo] * len(phis) + [g_lo], dtype=float)
+        ub = np.array([eta_hi] * len(phis) + [g_hi], dtype=float)
+        fit = lsq_linear(A, target, bounds=(lb, ub), lsmr_tol="auto")
+        coef = np.asarray(fit.x, dtype=float)
+        pred_flat = u0.reshape(-1) + A @ coef
+        mse = float(np.mean((pred_flat - self.U_id.reshape(-1)) ** 2))
+        return coef[: len(phis)], float(coef[len(phis)]), mse, pred_flat, A, fit
+
+    def _initial_outer(self):
+        vals = []
+        for name in ("alpha", "beta", "lam"):
+            lo, hi = self.bounds[name]
+            val = float(self.initial.get(name, (lo + hi) / 2.0))
+            vals.append(float(np.clip(val, lo, hi)))
+        return np.asarray(vals, dtype=float)
+
+    def _score_ood(self, alpha, beta, lam, eta, g, phis):
+        if not self._has_ood:
+            return None
+        source = np.zeros(self.Nx, dtype=float)
+        for coef, phi in zip(np.asarray(eta, dtype=float), phis):
+            source = source + float(coef) * np.asarray(phi, dtype=float)
+        solver = _Solver(
+            self.xs,
+            float(self.ts_ood[1] - self.ts_ood[0]),
+            self.n_t_ood,
+            alpha,
+            beta,
+            1.0,
+            self.s,
+            lam,
+            self.dt_solve,
+        )
+        pred = solver.solve(self.U_ood[0], source, g)
+        return float(np.mean((pred - self.U_ood) ** 2))
+
+    def _identifiability(self, A, success):
+        status = {
+            "source": "identified" if success else "optimizer_failed",
+            "alpha": "under_identified",
+            "beta": "under_identified",
+            "lambda": "under_identified",
+            "g": "under_identified",
+        }
+        try:
+            cond = float(np.linalg.cond(A))
+        except Exception:
+            cond = float("inf")
+        scalar_status = (
+            "identified"
+            if success and np.isfinite(cond) and cond <= self.cond_threshold
+            else "ill_conditioned"
+            if success
+            else "optimizer_failed"
+        )
+        for key in ("alpha", "beta", "lambda", "g"):
+            status[key] = scalar_status
+        return status, cond
+
+    def fit_and_score(self, f_func, n_basis):
+        """Fit joint_forward MVP and return legacy plus joint metadata fields."""
+        from scipy.optimize import minimize
+
+        phis = self._extract_bases(f_func, n_basis)
+        alpha_bounds = self.bounds["alpha"]
+        beta_bounds = self.bounds["beta"]
+        lam_bounds = self.bounds["lam"]
+
+        last_error = None
+
+        def objective(z):
+            nonlocal last_error
+            alpha, beta, lam = [float(v) for v in z]
+            try:
+                _, _, mse, _, _, _ = self._inner_lsq(alpha, beta, lam, phis)
+                if not np.isfinite(mse):
+                    return 1e30
+                return mse
+            except Exception as exc:
+                last_error = str(exc)
+                return 1e30
+
+        opt = minimize(
+            objective,
+            self._initial_outer(),
+            method="L-BFGS-B",
+            bounds=[alpha_bounds, beta_bounds, lam_bounds],
+            options={"maxiter": self.maxiter},
+        )
+        alpha, beta, lam = [float(v) for v in opt.x]
+        eta, g, train_mse, pred_flat, A, inner = self._inner_lsq(alpha, beta, lam, phis)
+        test_ood = self._score_ood(alpha, beta, lam, eta, g, phis)
+        success = bool(opt.success and getattr(inner, "success", True))
+        ident_status, cond = self._identifiability(A, success)
+        optimizer_status = {
+            "outer_success": bool(opt.success),
+            "outer_message": str(opt.message),
+            "outer_nit": int(getattr(opt, "nit", 0)),
+            "inner_success": bool(getattr(inner, "success", True)),
+            "inner_message": str(getattr(inner, "message", "")),
+            "last_error": last_error,
+            "design_condition": cond,
+            "bounds": self.bounds,
+        }
+        scores = {"train": train_mse, "test_id": train_mse, "test_ood": test_ood}
+        joint = JointForwardFitResult(
+            alpha=alpha,
+            beta=beta,
+            lam=lam,
+            g=float(g),
+            eta=np.asarray(eta, dtype=float).tolist(),
+            source_mode=self.source_mode,
+            identifiability_status=ident_status,
+            optimizer_status=optimizer_status,
+            loss=train_mse,
+            scores=scores,
+        )
+        joint_dict = joint.to_dict()
+        return {
+            "theta": joint.eta,
+            "g": joint.g,
+            "scores": scores,
+            "joint_params": joint_dict,
+            "joint_opt_details": optimizer_status,
+        }
 
 
 # --------------------------------------------------------------------------- #

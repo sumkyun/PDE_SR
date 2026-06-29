@@ -360,6 +360,10 @@ def update_generated_equations(
             "equations": convert_to_serializable(candidate.get("codes", {})),
             "dim_scores": convert_to_serializable(candidate.get("dim_scores", {})),
             "params": convert_to_serializable(candidate.get("dim_params", {})),
+            "joint_params": convert_to_serializable(candidate.get("joint_params")),
+            "joint_opt_details": convert_to_serializable(
+                candidate.get("dim_opt_details", {})
+            ),
             "optimization_methods": convert_to_serializable(
                 candidate.get("dim_opt_methods", {})
             ),
@@ -400,6 +404,9 @@ def update_generated_equations(
                 best_ode_system.get("dim_scores", {})
             ),
             "params": convert_to_serializable(best_ode_system.get("dim_params", {})),
+            "joint_params": convert_to_serializable(
+                best_ode_system.get("joint_params")
+            ),
         }
 
     write_json_atomic(equations_file, data, ensure_ascii=False, indent=2)
@@ -464,6 +471,7 @@ def save_final_report(
     stage_runtime_metrics_history=None,
     nmse_ood: float = None,
     nmse_final_t: float = None,
+    joint_params: Dict[str, Any] = None,
 ) -> None:
     """Save final experiment reports (JSON, Text, Buffer Dump).
 
@@ -506,6 +514,7 @@ def save_final_report(
         "best_iteration": best_iteration,
         "nmse_ood": nmse_ood,
         "nmse_final_t": nmse_final_t,
+        "joint_params": joint_params,
         "runtime_metrics_summary": runtime_metrics_summary,
         "resource_usage": resource_usage,
     }
@@ -627,6 +636,16 @@ def save_final_report(
             add("  " + "-" * 40)
     else:
         add("  No best ODE system recorded.")
+
+    if joint_params:
+        add("\n[Joint Forward Parameters]")
+        add(f"  source_mode: {joint_params.get('source_mode', 'n/a')}")
+        add("  Primary source target: h(x)=gamma*f(x)")
+        add("  gamma/f split: non-unique unless a normalization/prior is configured")
+        for key in ["alpha", "beta", "lam", "g", "eta"]:
+            add(f"  {key}: {joint_params.get(key)}")
+        add(f"  identifiability_status: {joint_params.get('identifiability_status')}")
+        add(f"  optimizer_status: {joint_params.get('optimizer_status')}")
 
     # OOD generalization via py-pde forward solve (see docs/loop.md).
     add("\n[OOD Generalization (py-pde forward solve)]")
