@@ -436,32 +436,36 @@ def make_synthetic_case(
 ) -> SyntheticCase:
     """Generate one analytic benchmark case.
 
-    The spatial terms are chosen so the two boundary measurements agree under
-    the configured lambda.  Lambda is still treated as unknown by the fitter;
-    it is estimated from boundary data only.
+    The supplied terms define q(t,x) directly.  The observed u(t,x) is then
+    obtained by integrating a small spatial-coefficient ODE for the PDE.  This
+    keeps q(t,x) identifiable while still treating alpha, beta, gamma, and
+    lambda as unknown in the fitter.
     """
 
     ts = np.linspace(0.0, float(t_max), int(nt), dtype=float)
     xs = np.linspace(0.0, 1.0, int(nx), dtype=float)
+    term_tuple = tuple(terms)
+    state = _integrate_state(ts, term_tuple, alpha=alpha, beta=beta, lam=lam)
+
     u = np.zeros((ts.size, xs.size), dtype=float)
-    u_t = np.zeros_like(u)
     u_x = np.zeros_like(u)
     u_xx = np.zeros_like(u)
-    term_tuple = tuple(terms)
+    q = np.zeros_like(u)
 
+    for idx, space in enumerate(_STATE_SPACES):
+        sv = _space_values(space, xs, lam)
+        sdx = _space_dx_values(space, xs, lam)
+        sdxx = _space_dxx_values(space, xs, lam)
+        u += _mesh_product(state[:, idx], sv)
+        u_x += _mesh_product(state[:, idx], sdx)
+        u_xx += _mesh_product(state[:, idx], sdxx)
     for term in term_tuple:
-        tv = _time_values(term.time, ts)
-        tdv = _time_dt_values(term.time, ts)
-        sv = _space_values(term.space, xs, lam)
-        sdx = _space_dx_values(term.space, xs, lam)
-        sdxx = _space_dxx_values(term.space, xs, lam)
-        c = float(term.coefficient)
-        u += c * _mesh_product(tv, sv)
-        u_t += c * _mesh_product(tdv, sv)
-        u_x += c * _mesh_product(tv, sdx)
-        u_xx += c * _mesh_product(tv, sdxx)
+        q += float(term.coefficient) * _mesh_product(
+            _time_values(term.time, ts),
+            _space_values(term.space, xs, lam),
+        )
 
-    q = u_t - float(alpha) * u_xx - float(beta) * u
+    u_t = float(alpha) * u_xx + float(beta) * u + q
     f = q / float(gamma)
     boundary_left = u_x[:, 0] + float(lam) * u[:, 0]
     boundary_right = u_x[:, -1] + float(lam) * u[:, -1]
@@ -482,7 +486,7 @@ def make_synthetic_case(
         "t_max": float(t_max),
         "does_not_use_existing_benchmarks": True,
         "excluded_benchmarks": ["ID_01", "experiments/06_large_pde"],
-        "terms": [term.__dict__ for term in term_tuple],
+        "q_terms": [term.__dict__ for term in term_tuple],
     }
     return SyntheticCase(
         name=name,

@@ -7,8 +7,8 @@
   "beta": -0.16,
   "gamma": 0.72,
   "lambda": 1.35,
-  "nt": 41,
-  "nx": 51,
+  "nt": 33,
+  "nx": 65,
   "t_max": 1.0,
   "does_not_use_existing_benchmarks": true,
   "excluded_benchmarks": [
