@@ -1,57 +1,43 @@
-# Experiment 08 — true f(t,x) GPU benchmark
+# f(t,x) GPU benchmark fitter (task G002)
 
-This benchmark is a clean synthetic `f(t,x)` / `q(t,x)` experiment. It does **not**
-reuse the legacy `ID_01` f(x) case or `experiments/06_large_pde` benchmark.
-
-## PDE and identifiability policy
-
-Generated cases satisfy
+This task-2 slice implements the fitter/metrics arm for true time-dependent
+forcing benchmarks. It estimates heat-PDE scalars and the identifiable source
 
 ```text
-u_t = alpha*u_xx + beta*u + q(t,x)
-q(t,x) = gamma*f(t,x)
+q(t,x) = gamma * f(t,x)
 ```
 
-`alpha`, `beta`, `gamma`, and Robin `lambda` are treated as unknown by the
-fitter. Because `gamma` and `f(t,x)` have scale ambiguity, the primary recovery
-metric is `q(t,x)=gamma*f(t,x)` NMSE. Reports explicitly avoid claiming a unique
-`gamma`/`f` split.
+for two derivative sources:
 
-## What is included
+- `oracle`: solver/precomputed derivatives supplied by the synthetic generator.
+- `raw_fd`: finite differences recomputed only from observed `u,t,x` grids.
 
-- `fxt_benchmark.py` — deterministic analytic dataset generator, oracle/raw
-  derivative arms, GPU-aware torch least-squares fitter, NumPy fallback, and
-  q-primary metrics.
-- `run_smoke.py` — writes compact synthetic datasets and a JSON smoke report.
-- `environment.yml` and `setup_micromamba.sh` — conda/micromamba-style isolated
-  environment setup with PyTorch CUDA.
-- `tests/test_fxt_benchmark.py` — experiment-local regression tests that run
-  without torch by exercising the NumPy fallback.
-- `datasets/` and `reports/` — smoke artifacts from the current local run.
+`q_nmse` is the primary source metric because `gamma` and `f` are scale
+ambiguous unless a later benchmark policy fixes one of them.
 
-## Setup
+## Generator contract
+
+`fxt_benchmark.py` accepts a worker-1 generator case as a mapping/dataclass with:
+
+- `ts`, `xs`, `u`/`U`
+- `q_truth`/`q`/`gamma_f`
+- `oracle_time_derivative` or `oracle_derivatives.time_derivative`
+- `oracle_u_xx` or `oracle_derivatives.u_xx`
+- `truth.alpha`, `truth.beta`, optional `truth.lambda`
+- optional boundary arrays: `g_left`, `g_right`, `oracle_ux_left`, `oracle_ux_right`
+
+It also tries same-directory generator modules named `synthetic_generator`,
+`generate_fxt_dataset`, or `generator` with functions such as
+`make_task2_smoke_case()` or `make_synthetic_case()`.
+
+## Run
 
 ```bash
-cd experiments/08_fxt_gpu_benchmark
-./setup_micromamba.sh
-micromamba run -n pdesr-fxt-gpu-benchmark python run_smoke.py --device auto
+python3 experiments/08_fxt_gpu_benchmark/run_torch_fitter.py \
+  --output experiments/08_fxt_gpu_benchmark/outputs/task2_smoke_metrics.json
 ```
 
-When torch with CUDA is available, `run_smoke.py --device auto` uses CUDA. If
-torch is absent, the benchmark records `numpy_lstsq_fallback` and
-`cpu_fallback_torch_unavailable` in the report so CPU smoke verification remains
-reproducible.
-
-## Local smoke commands
-
-From the repository root:
-
-```bash
-python3 experiments/08_fxt_gpu_benchmark/run_smoke.py
-python3 -m unittest discover -s experiments/08_fxt_gpu_benchmark/tests -v
-python3 -m compileall experiments/08_fxt_gpu_benchmark
-```
-
-The generated report includes alpha/beta/lambda absolute errors, q(t,x) NMSE,
-PDE residual RMSE, boundary residual RMSE, q coefficient diagnostics, backend,
-and device.
+The backend is `auto`: PyTorch CUDA when available, PyTorch CPU otherwise. If
+PyTorch is not installed, the script uses a NumPy fallback so local smoke checks
+still validate the math and schema; production GPU runs should install torch and
+may force `--backend torch --device cuda`.
