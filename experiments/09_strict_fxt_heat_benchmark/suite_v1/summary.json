@@ -177,6 +177,9 @@
     "mixed": 1,
     "polynomial": 1
   },
+  "final_report_primary_metric": "f_expression_match",
+  "formula_match_markdown_report": "formula_match_experiment/REPORT.md",
+  "formula_match_report": "formula_match_experiment/summary.json",
   "full_physics_pinn_status": "deferred_first_pass",
   "fxt_only": true,
   "gate_policy": {
@@ -192,7 +195,9 @@
   },
   "generated_at": "2026-06-30T07:11:35.184964Z",
   "generator": "experiments/09_strict_fxt_heat_benchmark/generate_strict_fxt_heat.py",
+  "iteration_search_objective": "nmse",
   "legacy_paths_read": [],
+  "nmse_role": "iteration/search objective and secondary final evidence, not the primary final report metric",
   "oracle_derivative_provenance": "sr/{case}/{case}_boundary.json plus npz oracle_u_t/oracle_u_xx generated from heat PDE",
   "rejected_count": 2,
   "rejection_reasons": {

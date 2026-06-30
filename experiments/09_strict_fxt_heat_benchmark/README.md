@@ -130,3 +130,18 @@ Each sampler call receives exactly two images, in this order:
 
 The manifest forbids true `f`/`q` heatmaps, true formulas, coefficients,
 candidate-`u`/error panels, PINN derivative panels, and any extra images.
+
+## G004 formula-match-first smoke report
+
+The smoke experiment/report runner is:
+
+```bash
+python experiments/09_strict_fxt_heat_benchmark/formula_match_experiment.py \
+  --suite-root experiments/09_strict_fxt_heat_benchmark/suite_v1 \
+  --max-terms 5 --min-improvement 1e-6
+```
+
+It uses NMSE only as the greedy iteration/search objective. Final report tables
+prioritize `f_expression_match`: selected term support, missing/extra terms,
+coefficient/scale comparison, and per-arm/per-case formula strings. NMSE is
+kept as secondary evidence.

@@ -44,6 +44,8 @@ forcing task:
   [`experiments/09_strict_fxt_heat_benchmark/suite_v1/derivative_arms/summary.json`](experiments/09_strict_fxt_heat_benchmark/suite_v1/derivative_arms/summary.json);
 - two-image sampler feedback manifest:
   [`experiments/09_strict_fxt_heat_benchmark/suite_v1/multimodal_feedback/manifest.json`](experiments/09_strict_fxt_heat_benchmark/suite_v1/multimodal_feedback/manifest.json);
+- formula-match-first smoke report:
+  [`experiments/09_strict_fxt_heat_benchmark/suite_v1/formula_match_experiment/REPORT.md`](experiments/09_strict_fxt_heat_benchmark/suite_v1/formula_match_experiment/REPORT.md);
 - exclusion rule: experiment-08 smoke outputs, historical `f(x)` assets such as
   `ID_01`, and `experiments/06_large_pde` are not benchmark evidence for G001.
 

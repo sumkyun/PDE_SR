@@ -1,0 +1,1675 @@
+{
+  "arms": [
+    "oracle_derivatives",
+    "raw_finite_difference",
+    "smoothed_finite_difference",
+    "nn_pinn_ad_surrogate",
+    "joint_forward_baseline"
+  ],
+  "case_count": 4,
+  "excluded_benchmarks": [
+    "ID_01",
+    "experiments/06_large_pde",
+    "experiment-08",
+    "legacy f(x)-only corpora"
+  ],
+  "generated_at": "2026-06-30T07:28:45.052065Z",
+  "greedy_stop_rule": {
+    "max_terms": 5,
+    "min_nmse_improvement": 1e-06
+  },
+  "iteration_trace": [
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_POLY_001",
+      "iteration": 1,
+      "selected_expression": "x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_base",
+      "train_nmse_objective": 0.007445288814050577
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_POLY_001",
+      "iteration": 2,
+      "selected_expression": "t*x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_t",
+      "train_nmse_objective": 3.694591246050668e-05
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_POLY_001",
+      "iteration": 3,
+      "selected_expression": "t^2*x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_t2",
+      "train_nmse_objective": 3.544085193857138e-20
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 1,
+      "selected_expression": "x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_base",
+      "train_nmse_objective": 0.007536820388601033
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 2,
+      "selected_expression": "t*x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_t",
+      "train_nmse_objective": 4.85849687803969e-05
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 3,
+      "selected_expression": "t^2*x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_t2",
+      "train_nmse_objective": 1.2116156715055982e-05
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 4,
+      "selected_expression": "t",
+      "selected_term": "extra_t",
+      "train_nmse_objective": 1.0426814967599695e-05
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 5,
+      "selected_expression": "t*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_t",
+      "train_nmse_objective": 8.987687782918728e-06
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 1,
+      "selected_expression": "x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_base",
+      "train_nmse_objective": 0.03283124107695009
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 2,
+      "selected_expression": "t*x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_t",
+      "train_nmse_objective": 0.019264401018327614
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 3,
+      "selected_expression": "t",
+      "selected_term": "extra_t",
+      "train_nmse_objective": 0.01179083535281849
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 4,
+      "selected_expression": "t*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_t",
+      "train_nmse_objective": 0.008122846841032282
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_POLY_001",
+      "iteration": 5,
+      "selected_expression": "sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_sin_2p5pit",
+      "train_nmse_objective": 0.006753542981664962
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_POLY_001",
+      "iteration": 1,
+      "selected_expression": "1",
+      "selected_term": "extra_const",
+      "train_nmse_objective": 0.0009864028684156072
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_POLY_001",
+      "iteration": 2,
+      "selected_expression": "x",
+      "selected_term": "extra_x",
+      "train_nmse_objective": 0.0005171298974418879
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_POLY_001",
+      "iteration": 3,
+      "selected_expression": "t*x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_t",
+      "train_nmse_objective": 9.361165766709473e-05
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_POLY_001",
+      "iteration": 4,
+      "selected_expression": "t^2*x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_t2",
+      "train_nmse_objective": 2.5545305759917755e-05
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_POLY_001",
+      "iteration": 5,
+      "selected_expression": "sin(2*pi*x)",
+      "selected_term": "extra_sin_2pi_x",
+      "train_nmse_objective": 2.1818880374195938e-05
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 1,
+      "selected_expression": "sin(pi*x)",
+      "selected_term": "fourier_sin_pi_const",
+      "train_nmse_objective": 0.20089406678956193
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 2,
+      "selected_expression": "sin(pi*x)*sin(2*pi*t)",
+      "selected_term": "fourier_sin_pi_sin_2pit",
+      "train_nmse_objective": 0.03355122242637937
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 3,
+      "selected_expression": "sin(3*pi*x)*cos(1.5*pi*t)",
+      "selected_term": "fourier_sin_3pi_cos_1p5pit",
+      "train_nmse_objective": 2.2151728377739846e-22
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 1,
+      "selected_expression": "sin(pi*x)",
+      "selected_term": "fourier_sin_pi_const",
+      "train_nmse_objective": 0.21155024850163387
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 2,
+      "selected_expression": "sin(pi*x)*sin(2*pi*t)",
+      "selected_term": "fourier_sin_pi_sin_2pit",
+      "train_nmse_objective": 0.03383995070021636
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 3,
+      "selected_expression": "sin(3*pi*x)*cos(1.5*pi*t)",
+      "selected_term": "fourier_sin_3pi_cos_1p5pit",
+      "train_nmse_objective": 0.0012266356529678254
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 4,
+      "selected_expression": "cos(2*pi*t)",
+      "selected_term": "extra_cos_2pi_t",
+      "train_nmse_objective": 0.00022719343784633747
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 5,
+      "selected_expression": "t*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_t",
+      "train_nmse_objective": 0.0001184399181964063
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 1,
+      "selected_expression": "sin(pi*x)",
+      "selected_term": "fourier_sin_pi_const",
+      "train_nmse_objective": 0.23070824877727025
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 2,
+      "selected_expression": "sin(pi*x)*sin(2*pi*t)",
+      "selected_term": "fourier_sin_pi_sin_2pit",
+      "train_nmse_objective": 0.049097985501437
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 3,
+      "selected_expression": "sin(3*pi*x)*cos(1.5*pi*t)",
+      "selected_term": "fourier_sin_3pi_cos_1p5pit",
+      "train_nmse_objective": 0.018672229438291513
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 4,
+      "selected_expression": "1",
+      "selected_term": "extra_const",
+      "train_nmse_objective": 0.011487409181791546
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 5,
+      "selected_expression": "x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_const",
+      "train_nmse_objective": 0.008954795171065785
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 1,
+      "selected_expression": "1",
+      "selected_term": "extra_const",
+      "train_nmse_objective": 0.0009856271913643306
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 2,
+      "selected_expression": "x",
+      "selected_term": "extra_x",
+      "train_nmse_objective": 0.0004582837113362646
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 3,
+      "selected_expression": "sin(pi*x)",
+      "selected_term": "fourier_sin_pi_const",
+      "train_nmse_objective": 0.0001576092348313534
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 4,
+      "selected_expression": "cos(2*pi*t)",
+      "selected_term": "extra_cos_2pi_t",
+      "train_nmse_objective": 0.00012294656659598635
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_FOURIER_001",
+      "iteration": 5,
+      "selected_expression": "t",
+      "selected_term": "extra_t",
+      "train_nmse_objective": 8.434178351464428e-05
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 1,
+      "selected_expression": "x*(1-x)*exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))",
+      "selected_term": "localized_train_bump",
+      "train_nmse_objective": 0.00021168236969861835
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 2,
+      "selected_expression": "x*(1-x)*exp(-((t-1.18)^2/0.075+(x-0.70)^2/0.045))",
+      "selected_term": "localized_ood_bump",
+      "train_nmse_objective": 3.817477960537177e-15
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 1,
+      "selected_expression": "x*(1-x)*exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))",
+      "selected_term": "localized_train_bump",
+      "train_nmse_objective": 0.002850143961620342
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 2,
+      "selected_expression": "sin(pi*x)*sin(2*pi*t)",
+      "selected_term": "fourier_sin_pi_sin_2pit",
+      "train_nmse_objective": 0.0011998073226199074
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 3,
+      "selected_expression": "x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_base",
+      "train_nmse_objective": 0.001002949590174696
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 4,
+      "selected_expression": "sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_sin_2p5pit",
+      "train_nmse_objective": 0.000846167243622176
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 5,
+      "selected_expression": "sin(2*pi*x)*sin(pi*t)",
+      "selected_term": "mixed_cross_sin",
+      "train_nmse_objective": 0.0006973813468625502
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 1,
+      "selected_expression": "x*(1-x)*exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))",
+      "selected_term": "localized_train_bump",
+      "train_nmse_objective": 0.004275200722827124
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 2,
+      "selected_expression": "sin(pi*x)*sin(2*pi*t)",
+      "selected_term": "fourier_sin_pi_sin_2pit",
+      "train_nmse_objective": 0.0023202597508998057
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 3,
+      "selected_expression": "sin(2*pi*x)",
+      "selected_term": "extra_sin_2pi_x",
+      "train_nmse_objective": 0.002105455865635716
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 4,
+      "selected_expression": "sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_sin_2p5pit",
+      "train_nmse_objective": 0.001804078731001442
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 5,
+      "selected_expression": "t",
+      "selected_term": "extra_t",
+      "train_nmse_objective": 0.0016879313857730356
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 1,
+      "selected_expression": "1",
+      "selected_term": "extra_const",
+      "train_nmse_objective": 0.3449436977311958
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 2,
+      "selected_expression": "x",
+      "selected_term": "extra_x",
+      "train_nmse_objective": 0.026687594704688667
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 3,
+      "selected_expression": "sin(pi*x)",
+      "selected_term": "fourier_sin_pi_const",
+      "train_nmse_objective": 0.017244137501880294
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 4,
+      "selected_expression": "sin(2*pi*x)",
+      "selected_term": "extra_sin_2pi_x",
+      "train_nmse_objective": 0.012896545274013316
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_LOCALIZED_001",
+      "iteration": 5,
+      "selected_expression": "cos(2*pi*t)",
+      "selected_term": "extra_cos_2pi_t",
+      "train_nmse_objective": 0.010368522114791376
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_MIXED_001",
+      "iteration": 1,
+      "selected_expression": "x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_const",
+      "train_nmse_objective": 0.10397600597011739
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_MIXED_001",
+      "iteration": 2,
+      "selected_expression": "sin(2*pi*x)*sin(pi*t)",
+      "selected_term": "mixed_cross_sin",
+      "train_nmse_objective": 0.051082583918515084
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_MIXED_001",
+      "iteration": 3,
+      "selected_expression": "sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_sin_2p5pit",
+      "train_nmse_objective": 0.001390725164312297
+    },
+    {
+      "arm": "oracle_derivatives",
+      "case": "HFXT_MIXED_001",
+      "iteration": 4,
+      "selected_expression": "t*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_t",
+      "train_nmse_objective": 1.0770091185290174e-19
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 1,
+      "selected_expression": "x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_const",
+      "train_nmse_objective": 0.10341647376092951
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 2,
+      "selected_expression": "sin(2*pi*x)*sin(pi*t)",
+      "selected_term": "mixed_cross_sin",
+      "train_nmse_objective": 0.05039277583201098
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 3,
+      "selected_expression": "sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_sin_2p5pit",
+      "train_nmse_objective": 0.0011359619272591432
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 4,
+      "selected_expression": "t^2*x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_t2",
+      "train_nmse_objective": 0.00031404427356507893
+    },
+    {
+      "arm": "raw_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 5,
+      "selected_expression": "sin(3*pi*x)*cos(1.5*pi*t)",
+      "selected_term": "fourier_sin_3pi_cos_1p5pit",
+      "train_nmse_objective": 0.00023028540971588713
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 1,
+      "selected_expression": "x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_const",
+      "train_nmse_objective": 0.1415188890410604
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 2,
+      "selected_expression": "sin(2*pi*x)*sin(pi*t)",
+      "selected_term": "mixed_cross_sin",
+      "train_nmse_objective": 0.08980687341385486
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 3,
+      "selected_expression": "sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_sin_2p5pit",
+      "train_nmse_objective": 0.04195185257938484
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 4,
+      "selected_expression": "1",
+      "selected_term": "extra_const",
+      "train_nmse_objective": 0.02437946975640409
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "case": "HFXT_MIXED_001",
+      "iteration": 5,
+      "selected_expression": "t*x*(1-x)*(1+0.25*cos(2*pi*x))",
+      "selected_term": "mixed_envelope_t",
+      "train_nmse_objective": 0.019286075766165076
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_MIXED_001",
+      "iteration": 1,
+      "selected_expression": "1",
+      "selected_term": "extra_const",
+      "train_nmse_objective": 0.001323418831254025
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_MIXED_001",
+      "iteration": 2,
+      "selected_expression": "x",
+      "selected_term": "extra_x",
+      "train_nmse_objective": 0.0004866617361086957
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_MIXED_001",
+      "iteration": 3,
+      "selected_expression": "t*x*(1-x)*(1+0.45*(x-0.5))",
+      "selected_term": "poly_t",
+      "train_nmse_objective": 0.0001627037049670082
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_MIXED_001",
+      "iteration": 4,
+      "selected_expression": "sin(pi*x)*sin(2*pi*t)",
+      "selected_term": "fourier_sin_pi_sin_2pit",
+      "train_nmse_objective": 7.015227041326582e-05
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "case": "HFXT_MIXED_001",
+      "iteration": 5,
+      "selected_expression": "sin(2*pi*x)",
+      "selected_term": "extra_sin_2pi_x",
+      "train_nmse_objective": 5.646137466039512e-05
+    }
+  ],
+  "legacy_evidence_used": false,
+  "nmse_role": "iteration/search objective and secondary final evidence, not the primary final report metric",
+  "primary_metric": "f_expression_match",
+  "row_count": 20,
+  "rows": [
+    {
+      "arm": "oracle_derivatives",
+      "candidate_formula": "4.8*(x*(1-x)*(1+0.45*(x-0.5))) +1.68*(t*x*(1-x)*(1+0.45*(x-0.5))) +0.864*(t^2*x*(1-x)*(1+0.45*(x-0.5)))",
+      "case": "HFXT_POLY_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 4.799999998314352,
+          "relative_error": 3.5117668032806176e-10,
+          "term": "poly_base",
+          "true_coefficient": 4.8
+        },
+        {
+          "estimated_coefficient": 1.680000006219389,
+          "relative_error": 3.7020172641685384e-09,
+          "term": "poly_t",
+          "true_coefficient": 1.68
+        },
+        {
+          "estimated_coefficient": 0.8639999911151196,
+          "relative_error": 1.0283426373810564e-08,
+          "term": "poly_t2",
+          "true_coefficient": 0.864
+        }
+      ],
+      "expected_terms": [
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "extra_terms": [],
+      "matched_terms": [
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "missing_terms": [],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "support_f1": 1.0,
+      "support_precision": 1.0,
+      "support_recall": 1.0,
+      "target_source": "derivative_arms/HFXT_POLY_001/oracle_derivatives.npz",
+      "test_id_f_nmse_secondary": 1.926806546597472e-19,
+      "test_id_target_nmse_objective": 1.9268065952081828e-19,
+      "test_ood_f_nmse_secondary": 1.2513416158479023e-18,
+      "test_ood_target_nmse_objective": 1.2513416209749296e-18,
+      "train_f_nmse_secondary": 3.544085236712816e-20,
+      "train_target_nmse_objective": 3.544085193857138e-20,
+      "true_formula": "4.8*(1+0.35*t+0.18*t^2)*x*(1-x)*(1+0.45*(x-0.5))",
+      "uses_derivative_target": true
+    },
+    {
+      "arm": "raw_finite_difference",
+      "candidate_formula": "4.80645*(x*(1-x)*(1+0.45*(x-0.5))) +1.75969*(t*x*(1-x)*(1+0.45*(x-0.5))) +0.860453*(t^2*x*(1-x)*(1+0.45*(x-0.5))) +0.0129421*(t) -0.140807*(t*x*(1-x)*(1+0.25*cos(2*pi*x)))",
+      "case": "HFXT_POLY_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 4.806454646343015,
+          "relative_error": 0.0013447179881281857,
+          "term": "poly_base",
+          "true_coefficient": 4.8
+        },
+        {
+          "estimated_coefficient": 1.759685152824542,
+          "relative_error": 0.04743163858603699,
+          "term": "poly_t",
+          "true_coefficient": 1.68
+        },
+        {
+          "estimated_coefficient": 0.8604531770887925,
+          "relative_error": 0.004105119110193805,
+          "term": "poly_t2",
+          "true_coefficient": 0.864
+        }
+      ],
+      "expected_terms": [
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "extra_terms": [
+        "extra_t",
+        "mixed_envelope_t"
+      ],
+      "matched_terms": [
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "missing_terms": [],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_t",
+        "mixed_envelope_t",
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "support_f1": 0.7499999999999999,
+      "support_precision": 0.6,
+      "support_recall": 1.0,
+      "target_source": "derivative_arms/HFXT_POLY_001/raw_finite_difference.npz",
+      "test_id_f_nmse_secondary": 1.850293354212945e-05,
+      "test_id_target_nmse_objective": 1.61852886985979e-05,
+      "test_ood_f_nmse_secondary": 2.3881655278657247e-05,
+      "test_ood_target_nmse_objective": 2.0943682593691344e-05,
+      "train_f_nmse_secondary": 9.03573561638043e-06,
+      "train_target_nmse_objective": 8.987687782918728e-06,
+      "true_formula": "4.8*(1+0.35*t+0.18*t^2)*x*(1-x)*(1+0.45*(x-0.5))",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "candidate_formula": "3.85763*(x*(1-x)*(1+0.45*(x-0.5))) +1.69679*(t*x*(1-x)*(1+0.45*(x-0.5))) -0.763469*(t) +7.38558*(t*x*(1-x)*(1+0.25*cos(2*pi*x))) +0.530704*(sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x)))",
+      "case": "HFXT_POLY_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 3.857630232172483,
+          "relative_error": 0.19632703496406603,
+          "term": "poly_base",
+          "true_coefficient": 4.8
+        },
+        {
+          "estimated_coefficient": 1.6967906531668506,
+          "relative_error": 0.009994436408839695,
+          "term": "poly_t",
+          "true_coefficient": 1.68
+        }
+      ],
+      "expected_terms": [
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "extra_terms": [
+        "extra_t",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "matched_terms": [
+        "poly_base",
+        "poly_t"
+      ],
+      "missing_terms": [
+        "poly_t2"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_t",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t",
+        "poly_base",
+        "poly_t"
+      ],
+      "support_f1": 0.5,
+      "support_precision": 0.4,
+      "support_recall": 0.6666666666666666,
+      "target_source": "derivative_arms/HFXT_POLY_001/smoothed_finite_difference.npz",
+      "test_id_f_nmse_secondary": 0.05051094902787025,
+      "test_id_target_nmse_objective": 0.033019195236203336,
+      "test_ood_f_nmse_secondary": 0.06299804393294979,
+      "test_ood_target_nmse_objective": 0.05188798409453214,
+      "train_f_nmse_secondary": 0.013903656813745169,
+      "train_target_nmse_objective": 0.006753542981664962,
+      "true_formula": "4.8*(1+0.35*t+0.18*t^2)*x*(1-x)*(1+0.45*(x-0.5))",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "candidate_formula": "0.961042*(1) -0.0715173*(x) +0.999846*(t*x*(1-x)*(1+0.45*(x-0.5))) -0.923391*(t^2*x*(1-x)*(1+0.45*(x-0.5))) +0.0040495*(sin(2*pi*x))",
+      "case": "HFXT_POLY_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 0.999846062351085,
+          "relative_error": 0.40485353431483034,
+          "term": "poly_t",
+          "true_coefficient": 1.68
+        },
+        {
+          "estimated_coefficient": -0.9233911875633742,
+          "relative_error": 2.068739800420572,
+          "term": "poly_t2",
+          "true_coefficient": 0.864
+        }
+      ],
+      "expected_terms": [
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "extra_terms": [
+        "extra_const",
+        "extra_sin_2pi_x",
+        "extra_x"
+      ],
+      "matched_terms": [
+        "poly_t",
+        "poly_t2"
+      ],
+      "missing_terms": [
+        "poly_base"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_const",
+        "extra_sin_2pi_x",
+        "extra_x",
+        "poly_t",
+        "poly_t2"
+      ],
+      "support_f1": 0.5,
+      "support_precision": 0.4,
+      "support_recall": 0.6666666666666666,
+      "target_source": "derivative_arms/HFXT_POLY_001/nn_pinn_ad_surrogate.npz",
+      "test_id_f_nmse_secondary": 0.2031077599141116,
+      "test_id_target_nmse_objective": 0.0004016766844629106,
+      "test_ood_f_nmse_secondary": 0.3270635998192594,
+      "test_ood_target_nmse_objective": 0.00652623025316562,
+      "train_f_nmse_secondary": 0.18704596857046699,
+      "train_target_nmse_objective": 2.1818880374195938e-05,
+      "true_formula": "4.8*(1+0.35*t+0.18*t^2)*x*(1-x)*(1+0.45*(x-0.5))",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "joint_forward_baseline",
+      "candidate_formula": "0",
+      "case": "HFXT_POLY_001",
+      "coefficient_comparison": [],
+      "expected_terms": [
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "extra_terms": [],
+      "matched_terms": [],
+      "missing_terms": [
+        "poly_base",
+        "poly_t",
+        "poly_t2"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "none",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [],
+      "support_f1": 0.0,
+      "support_precision": 0.0,
+      "support_recall": 0.0,
+      "target_source": "zero_f_hat_baseline",
+      "test_id_f_nmse_secondary": 1.0,
+      "test_id_target_nmse_objective": 0.0,
+      "test_ood_f_nmse_secondary": 1.0,
+      "test_ood_target_nmse_objective": 0.0,
+      "train_f_nmse_secondary": 1.0,
+      "train_target_nmse_objective": 0.0,
+      "true_formula": "4.8*(1+0.35*t+0.18*t^2)*x*(1-x)*(1+0.45*(x-0.5))",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "oracle_derivatives",
+      "candidate_formula": "1.87*(sin(pi*x)) +1.7*(sin(pi*x)*sin(2*pi*t)) +0.65*(sin(3*pi*x)*cos(1.5*pi*t))",
+      "case": "HFXT_FOURIER_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 0.6499999999833765,
+          "relative_error": 2.5574585184638354e-11,
+          "term": "fourier_sin_3pi_cos_1p5pit",
+          "true_coefficient": 0.65
+        },
+        {
+          "estimated_coefficient": 1.8699999999855355,
+          "relative_error": 7.73510786023065e-12,
+          "term": "fourier_sin_pi_const",
+          "true_coefficient": 1.87
+        },
+        {
+          "estimated_coefficient": 1.6999999999581061,
+          "relative_error": 2.4643424555894372e-11,
+          "term": "fourier_sin_pi_sin_2pit",
+          "true_coefficient": 1.7
+        }
+      ],
+      "expected_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "extra_terms": [],
+      "matched_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "missing_terms": [],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "support_f1": 1.0,
+      "support_precision": 1.0,
+      "support_recall": 1.0,
+      "target_source": "derivative_arms/HFXT_FOURIER_001/oracle_derivatives.npz",
+      "test_id_f_nmse_secondary": 4.964295085494562e-22,
+      "test_id_target_nmse_objective": 4.96429475810019e-22,
+      "test_ood_f_nmse_secondary": 2.13925395424805e-22,
+      "test_ood_target_nmse_objective": 2.13925367085361e-22,
+      "train_f_nmse_secondary": 2.215173923996754e-22,
+      "train_target_nmse_objective": 2.2151728377739846e-22,
+      "true_formula": "1.7*sin(pi*x)*(1.1+sin(2*pi*t))+0.65*sin(3*pi*x)*cos(1.5*pi*t)",
+      "uses_derivative_target": true
+    },
+    {
+      "arm": "raw_finite_difference",
+      "candidate_formula": "1.95949*(sin(pi*x)) +1.64766*(sin(pi*x)*sin(2*pi*t)) +0.60119*(sin(3*pi*x)*cos(1.5*pi*t)) +0.0496993*(cos(2*pi*t)) -1.22256*(t*x*(1-x)*(1+0.25*cos(2*pi*x)))",
+      "case": "HFXT_FOURIER_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 0.6011895867701462,
+          "relative_error": 0.0750929434305443,
+          "term": "fourier_sin_3pi_cos_1p5pit",
+          "true_coefficient": 0.65
+        },
+        {
+          "estimated_coefficient": 1.9594930231550225,
+          "relative_error": 0.047857231633701806,
+          "term": "fourier_sin_pi_const",
+          "true_coefficient": 1.87
+        },
+        {
+          "estimated_coefficient": 1.6476573005920672,
+          "relative_error": 0.030789823181136936,
+          "term": "fourier_sin_pi_sin_2pit",
+          "true_coefficient": 1.7
+        }
+      ],
+      "expected_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "extra_terms": [
+        "extra_cos_2pi_t",
+        "mixed_envelope_t"
+      ],
+      "matched_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "missing_terms": [],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_cos_2pi_t",
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit",
+        "mixed_envelope_t"
+      ],
+      "support_f1": 0.7499999999999999,
+      "support_precision": 0.6,
+      "support_recall": 1.0,
+      "target_source": "derivative_arms/HFXT_FOURIER_001/raw_finite_difference.npz",
+      "test_id_f_nmse_secondary": 0.006922206933197825,
+      "test_id_target_nmse_objective": 0.02490024128353977,
+      "test_ood_f_nmse_secondary": 0.014542903133357286,
+      "test_ood_target_nmse_objective": 0.011086884352602397,
+      "train_f_nmse_secondary": 0.0013615324844273617,
+      "train_target_nmse_objective": 0.0001184399181964063,
+      "true_formula": "1.7*sin(pi*x)*(1.1+sin(2*pi*t))+0.65*sin(3*pi*x)*cos(1.5*pi*t)",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "candidate_formula": "1.4791*(sin(pi*x)) +1.73543*(sin(pi*x)*sin(2*pi*t)) +0.602823*(sin(3*pi*x)*cos(1.5*pi*t)) -0.524879*(1) +4.22831*(x*(1-x)*(1+0.25*cos(2*pi*x)))",
+      "case": "HFXT_FOURIER_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 0.6028234621218992,
+          "relative_error": 0.07257928904323205,
+          "term": "fourier_sin_3pi_cos_1p5pit",
+          "true_coefficient": 0.65
+        },
+        {
+          "estimated_coefficient": 1.4790975042095242,
+          "relative_error": 0.2090387678023935,
+          "term": "fourier_sin_pi_const",
+          "true_coefficient": 1.87
+        },
+        {
+          "estimated_coefficient": 1.7354324326319814,
+          "relative_error": 0.020842607430577344,
+          "term": "fourier_sin_pi_sin_2pit",
+          "true_coefficient": 1.7
+        }
+      ],
+      "expected_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "extra_terms": [
+        "extra_const",
+        "mixed_envelope_const"
+      ],
+      "matched_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "missing_terms": [],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_const",
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit",
+        "mixed_envelope_const"
+      ],
+      "support_f1": 0.7499999999999999,
+      "support_precision": 0.6,
+      "support_recall": 1.0,
+      "target_source": "derivative_arms/HFXT_FOURIER_001/smoothed_finite_difference.npz",
+      "test_id_f_nmse_secondary": 0.0752148153041482,
+      "test_id_target_nmse_objective": 0.05793335084765218,
+      "test_ood_f_nmse_secondary": 0.009348895605979983,
+      "test_ood_target_nmse_objective": 0.03447752407215204,
+      "train_f_nmse_secondary": 0.010740081000209015,
+      "train_target_nmse_objective": 0.008954795171065785,
+      "true_formula": "1.7*sin(pi*x)*(1.1+sin(2*pi*t))+0.65*sin(3*pi*x)*cos(1.5*pi*t)",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "candidate_formula": "1.10377*(1) -0.0843873*(x) +0.0590538*(sin(pi*x)) -0.0251947*(cos(2*pi*t)) -0.0630971*(t)",
+      "case": "HFXT_FOURIER_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 0.05905376403225309,
+          "relative_error": 0.9684204470415759,
+          "term": "fourier_sin_pi_const",
+          "true_coefficient": 1.87
+        }
+      ],
+      "expected_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "extra_terms": [
+        "extra_const",
+        "extra_cos_2pi_t",
+        "extra_t",
+        "extra_x"
+      ],
+      "matched_terms": [
+        "fourier_sin_pi_const"
+      ],
+      "missing_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_const",
+        "extra_cos_2pi_t",
+        "extra_t",
+        "extra_x",
+        "fourier_sin_pi_const"
+      ],
+      "support_f1": 0.25,
+      "support_precision": 0.2,
+      "support_recall": 0.3333333333333333,
+      "target_source": "derivative_arms/HFXT_FOURIER_001/nn_pinn_ad_surrogate.npz",
+      "test_id_f_nmse_secondary": 1.596520097941916,
+      "test_id_target_nmse_objective": 0.00047704431165740603,
+      "test_ood_f_nmse_secondary": 0.34453699454963616,
+      "test_ood_target_nmse_objective": 0.022245589326456663,
+      "train_f_nmse_secondary": 0.40182853323520973,
+      "train_target_nmse_objective": 8.434178351464428e-05,
+      "true_formula": "1.7*sin(pi*x)*(1.1+sin(2*pi*t))+0.65*sin(3*pi*x)*cos(1.5*pi*t)",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "joint_forward_baseline",
+      "candidate_formula": "0",
+      "case": "HFXT_FOURIER_001",
+      "coefficient_comparison": [],
+      "expected_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "extra_terms": [],
+      "matched_terms": [],
+      "missing_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "fourier_sin_pi_const",
+        "fourier_sin_pi_sin_2pit"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "none",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [],
+      "support_f1": 0.0,
+      "support_precision": 0.0,
+      "support_recall": 0.0,
+      "target_source": "zero_f_hat_baseline",
+      "test_id_f_nmse_secondary": 1.0,
+      "test_id_target_nmse_objective": 0.0,
+      "test_ood_f_nmse_secondary": 1.0,
+      "test_ood_target_nmse_objective": 0.0,
+      "train_f_nmse_secondary": 1.0,
+      "train_target_nmse_objective": 0.0,
+      "true_formula": "1.7*sin(pi*x)*(1.1+sin(2*pi*t))+0.65*sin(3*pi*x)*cos(1.5*pi*t)",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "oracle_derivatives",
+      "candidate_formula": "6*(x*(1-x)*exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))) -4.19998*(x*(1-x)*exp(-((t-1.18)^2/0.075+(x-0.70)^2/0.045)))",
+      "case": "HFXT_LOCALIZED_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": -4.199982171885188,
+          "relative_error": 4.244789240950181e-06,
+          "term": "localized_ood_bump",
+          "true_coefficient": -4.2
+        },
+        {
+          "estimated_coefficient": 5.99999995362319,
+          "relative_error": 7.729468324650194e-09,
+          "term": "localized_train_bump",
+          "true_coefficient": 6.0
+        }
+      ],
+      "expected_terms": [
+        "localized_ood_bump",
+        "localized_train_bump"
+      ],
+      "extra_terms": [],
+      "matched_terms": [
+        "localized_ood_bump",
+        "localized_train_bump"
+      ],
+      "missing_terms": [],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "localized_ood_bump",
+        "localized_train_bump"
+      ],
+      "support_f1": 1.0,
+      "support_precision": 1.0,
+      "support_recall": 1.0,
+      "target_source": "derivative_arms/HFXT_LOCALIZED_001/oracle_derivatives.npz",
+      "test_id_f_nmse_secondary": 9.202500083044935e-12,
+      "test_id_target_nmse_objective": 9.202500083078559e-12,
+      "test_ood_f_nmse_secondary": 1.8033185509078435e-11,
+      "test_ood_target_nmse_objective": 1.8033185509070648e-11,
+      "train_f_nmse_secondary": 3.817477960540276e-15,
+      "train_target_nmse_objective": 3.817477960537177e-15,
+      "true_formula": "6*x*(1-x)*(exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))-0.70*exp(-((t-1.18)^2/0.075+(x-0.70)^2/0.045)))",
+      "uses_derivative_target": true
+    },
+    {
+      "arm": "raw_finite_difference",
+      "candidate_formula": "5.83851*(x*(1-x)*exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))) +0.0634446*(sin(pi*x)*sin(2*pi*t)) -0.025022*(x*(1-x)*(1+0.45*(x-0.5))) -0.136795*(sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))) +0.0137648*(sin(2*pi*x)*sin(pi*t))",
+      "case": "HFXT_LOCALIZED_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 5.838505921349547,
+          "relative_error": 0.026915679775075436,
+          "term": "localized_train_bump",
+          "true_coefficient": 6.0
+        }
+      ],
+      "expected_terms": [
+        "localized_ood_bump",
+        "localized_train_bump"
+      ],
+      "extra_terms": [
+        "fourier_sin_pi_sin_2pit",
+        "mixed_cross_sin",
+        "mixed_envelope_sin_2p5pit",
+        "poly_base"
+      ],
+      "matched_terms": [
+        "localized_train_bump"
+      ],
+      "missing_terms": [
+        "localized_ood_bump"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "fourier_sin_pi_sin_2pit",
+        "localized_train_bump",
+        "mixed_cross_sin",
+        "mixed_envelope_sin_2p5pit",
+        "poly_base"
+      ],
+      "support_f1": 0.28571428571428575,
+      "support_precision": 0.2,
+      "support_recall": 0.5,
+      "target_source": "derivative_arms/HFXT_LOCALIZED_001/raw_finite_difference.npz",
+      "test_id_f_nmse_secondary": 0.3737410006803426,
+      "test_id_target_nmse_objective": 0.44105109695693095,
+      "test_ood_f_nmse_secondary": 1.1543053633155795,
+      "test_ood_target_nmse_objective": 1.153323857424949,
+      "train_f_nmse_secondary": 0.0015959221246138547,
+      "train_target_nmse_objective": 0.0006973813468625502,
+      "true_formula": "6*x*(1-x)*(exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))-0.70*exp(-((t-1.18)^2/0.075+(x-0.70)^2/0.045)))",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "candidate_formula": "5.75603*(x*(1-x)*exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))) +0.0673839*(sin(pi*x)*sin(2*pi*t)) +0.011168*(sin(2*pi*x)) -0.162612*(sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))) -0.013628*(t)",
+      "case": "HFXT_LOCALIZED_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 5.75603276902113,
+          "relative_error": 0.04066120516314505,
+          "term": "localized_train_bump",
+          "true_coefficient": 6.0
+        }
+      ],
+      "expected_terms": [
+        "localized_ood_bump",
+        "localized_train_bump"
+      ],
+      "extra_terms": [
+        "extra_sin_2pi_x",
+        "extra_t",
+        "fourier_sin_pi_sin_2pit",
+        "mixed_envelope_sin_2p5pit"
+      ],
+      "matched_terms": [
+        "localized_train_bump"
+      ],
+      "missing_terms": [
+        "localized_ood_bump"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_sin_2pi_x",
+        "extra_t",
+        "fourier_sin_pi_sin_2pit",
+        "localized_train_bump",
+        "mixed_envelope_sin_2p5pit"
+      ],
+      "support_f1": 0.28571428571428575,
+      "support_precision": 0.2,
+      "support_recall": 0.5,
+      "target_source": "derivative_arms/HFXT_LOCALIZED_001/smoothed_finite_difference.npz",
+      "test_id_f_nmse_secondary": 0.3358318206817467,
+      "test_id_target_nmse_objective": 0.4028492656692385,
+      "test_ood_f_nmse_secondary": 1.0736159663636944,
+      "test_ood_target_nmse_objective": 1.070175482173658,
+      "train_f_nmse_secondary": 0.0022758013836452263,
+      "train_target_nmse_objective": 0.0016879313857730356,
+      "true_formula": "6*x*(1-x)*(exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))-0.70*exp(-((t-1.18)^2/0.075+(x-0.70)^2/0.045)))",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "candidate_formula": "0.0320489*(1) -0.0363535*(x) +0.0067093*(sin(pi*x)) +0.00315552*(sin(2*pi*x)) +0.00156723*(cos(2*pi*t))",
+      "case": "HFXT_LOCALIZED_001",
+      "coefficient_comparison": [],
+      "expected_terms": [
+        "localized_ood_bump",
+        "localized_train_bump"
+      ],
+      "extra_terms": [
+        "extra_const",
+        "extra_cos_2pi_t",
+        "extra_sin_2pi_x",
+        "extra_x",
+        "fourier_sin_pi_const"
+      ],
+      "matched_terms": [],
+      "missing_terms": [
+        "localized_ood_bump",
+        "localized_train_bump"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_const",
+        "extra_cos_2pi_t",
+        "extra_sin_2pi_x",
+        "extra_x",
+        "fourier_sin_pi_const"
+      ],
+      "support_f1": 0.0,
+      "support_precision": 0.0,
+      "support_recall": 0.0,
+      "target_source": "derivative_arms/HFXT_LOCALIZED_001/nn_pinn_ad_surrogate.npz",
+      "test_id_f_nmse_secondary": 0.9700490737465212,
+      "test_id_target_nmse_objective": 0.1768351868347539,
+      "test_ood_f_nmse_secondary": 1.0507675128862957,
+      "test_ood_target_nmse_objective": 3.8187875020627637,
+      "train_f_nmse_secondary": 0.9318801080478174,
+      "train_target_nmse_objective": 0.010368522114791376,
+      "true_formula": "6*x*(1-x)*(exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))-0.70*exp(-((t-1.18)^2/0.075+(x-0.70)^2/0.045)))",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "joint_forward_baseline",
+      "candidate_formula": "0",
+      "case": "HFXT_LOCALIZED_001",
+      "coefficient_comparison": [],
+      "expected_terms": [
+        "localized_ood_bump",
+        "localized_train_bump"
+      ],
+      "extra_terms": [],
+      "matched_terms": [],
+      "missing_terms": [
+        "localized_ood_bump",
+        "localized_train_bump"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "none",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [],
+      "support_f1": 0.0,
+      "support_precision": 0.0,
+      "support_recall": 0.0,
+      "target_source": "zero_f_hat_baseline",
+      "test_id_f_nmse_secondary": 1.0,
+      "test_id_target_nmse_objective": 0.0,
+      "test_ood_f_nmse_secondary": 1.0,
+      "test_ood_target_nmse_objective": 0.0,
+      "train_f_nmse_secondary": 1.0,
+      "train_target_nmse_objective": 0.0,
+      "true_formula": "6*x*(1-x)*(exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))-0.70*exp(-((t-1.18)^2/0.075+(x-0.70)^2/0.045)))",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "oracle_derivatives",
+      "candidate_formula": "5.04*(x*(1-x)*(1+0.25*cos(2*pi*x))) +0.42*(sin(2*pi*x)*sin(pi*t)) +2.31*(sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))) +1.89*(t*x*(1-x)*(1+0.25*cos(2*pi*x)))",
+      "case": "HFXT_MIXED_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 0.41999999999031545,
+          "relative_error": 2.305840703561065e-11,
+          "term": "mixed_cross_sin",
+          "true_coefficient": 0.42
+        },
+        {
+          "estimated_coefficient": 5.040000002691383,
+          "relative_error": 5.340045865815618e-10,
+          "term": "mixed_envelope_const",
+          "true_coefficient": 5.04
+        },
+        {
+          "estimated_coefficient": 2.3099999963977873,
+          "relative_error": 1.559399651254553e-09,
+          "term": "mixed_envelope_sin_2p5pit",
+          "true_coefficient": 2.3100000000000005
+        },
+        {
+          "estimated_coefficient": 1.8899999889854404,
+          "relative_error": 5.827809369711746e-09,
+          "term": "mixed_envelope_t",
+          "true_coefficient": 1.8900000000000001
+        }
+      ],
+      "expected_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "extra_terms": [],
+      "matched_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "missing_terms": [],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "support_f1": 1.0,
+      "support_precision": 1.0,
+      "support_recall": 1.0,
+      "target_source": "derivative_arms/HFXT_MIXED_001/oracle_derivatives.npz",
+      "test_id_f_nmse_secondary": 1.2214544079891634e-18,
+      "test_id_target_nmse_objective": 1.221454392410325e-18,
+      "test_ood_f_nmse_secondary": 2.3278839204810045e-18,
+      "test_ood_target_nmse_objective": 2.3278839215566063e-18,
+      "train_f_nmse_secondary": 1.0770091022412164e-19,
+      "train_target_nmse_objective": 1.0770091185290174e-19,
+      "true_formula": "4.2*x*(1-x)*(1+0.25*cos(2*pi*x))*(1.2+0.45*t+0.55*sin(2.5*pi*t))+0.42*sin(2*pi*x)*sin(pi*t)",
+      "uses_derivative_target": true
+    },
+    {
+      "arm": "raw_finite_difference",
+      "candidate_formula": "5.29961*(x*(1-x)*(1+0.25*cos(2*pi*x))) +0.430599*(sin(2*pi*x)*sin(pi*t)) +2.28741*(sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))) +2.09323*(t^2*x*(1-x)*(1+0.45*(x-0.5))) -0.01818*(sin(3*pi*x)*cos(1.5*pi*t))",
+      "case": "HFXT_MIXED_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 0.4305992000822567,
+          "relative_error": 0.02523619067203984,
+          "term": "mixed_cross_sin",
+          "true_coefficient": 0.42
+        },
+        {
+          "estimated_coefficient": 5.299612761408479,
+          "relative_error": 0.051510468533428395,
+          "term": "mixed_envelope_const",
+          "true_coefficient": 5.04
+        },
+        {
+          "estimated_coefficient": 2.287414115130861,
+          "relative_error": 0.009777439337289865,
+          "term": "mixed_envelope_sin_2p5pit",
+          "true_coefficient": 2.3100000000000005
+        }
+      ],
+      "expected_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "extra_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "poly_t2"
+      ],
+      "matched_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit"
+      ],
+      "missing_terms": [
+        "mixed_envelope_t"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "fourier_sin_3pi_cos_1p5pit",
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "poly_t2"
+      ],
+      "support_f1": 0.6666666666666665,
+      "support_precision": 0.6,
+      "support_recall": 0.75,
+      "target_source": "derivative_arms/HFXT_MIXED_001/raw_finite_difference.npz",
+      "test_id_f_nmse_secondary": 0.0038510809715265513,
+      "test_id_target_nmse_objective": 0.002644076384787316,
+      "test_ood_f_nmse_secondary": 0.08590468869378838,
+      "test_ood_target_nmse_objective": 0.08539574344264604,
+      "train_f_nmse_secondary": 0.0003820784326412012,
+      "train_target_nmse_objective": 0.00023028540971588713,
+      "true_formula": "4.2*x*(1-x)*(1+0.25*cos(2*pi*x))*(1.2+0.45*t+0.55*sin(2.5*pi*t))+0.42*sin(2*pi*x)*sin(pi*t)",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "candidate_formula": "6.35241*(x*(1-x)*(1+0.25*cos(2*pi*x))) +0.411394*(sin(2*pi*x)*sin(pi*t)) +2.65403*(sin(2.5*pi*t)*x*(1-x)*(1+0.25*cos(2*pi*x))) -0.36253*(1) +3.58309*(t*x*(1-x)*(1+0.25*cos(2*pi*x)))",
+      "case": "HFXT_MIXED_001",
+      "coefficient_comparison": [
+        {
+          "estimated_coefficient": 0.4113935656483508,
+          "relative_error": 0.02049151036106954,
+          "term": "mixed_cross_sin",
+          "true_coefficient": 0.42
+        },
+        {
+          "estimated_coefficient": 6.352409040474907,
+          "relative_error": 0.2603986191418466,
+          "term": "mixed_envelope_const",
+          "true_coefficient": 5.04
+        },
+        {
+          "estimated_coefficient": 2.654026126987528,
+          "relative_error": 0.14892905930195993,
+          "term": "mixed_envelope_sin_2p5pit",
+          "true_coefficient": 2.3100000000000005
+        },
+        {
+          "estimated_coefficient": 3.583093024973383,
+          "relative_error": 0.895816415329832,
+          "term": "mixed_envelope_t",
+          "true_coefficient": 1.8900000000000001
+        }
+      ],
+      "expected_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "extra_terms": [
+        "extra_const"
+      ],
+      "matched_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "missing_terms": [],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_const",
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "support_f1": 0.888888888888889,
+      "support_precision": 0.8,
+      "support_recall": 1.0,
+      "target_source": "derivative_arms/HFXT_MIXED_001/smoothed_finite_difference.npz",
+      "test_id_f_nmse_secondary": 0.023779697337766317,
+      "test_id_target_nmse_objective": 0.04853043973835088,
+      "test_ood_f_nmse_secondary": 0.048387703507707304,
+      "test_ood_target_nmse_objective": 0.16538853920231833,
+      "train_f_nmse_secondary": 0.01924642797988307,
+      "train_target_nmse_objective": 0.019286075766165076,
+      "true_formula": "4.2*x*(1-x)*(1+0.25*cos(2*pi*x))*(1.2+0.45*t+0.55*sin(2.5*pi*t))+0.42*sin(2*pi*x)*sin(pi*t)",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "candidate_formula": "0.809524*(1) -0.0727736*(x) +0.394945*(t*x*(1-x)*(1+0.45*(x-0.5))) +0.0194469*(sin(pi*x)*sin(2*pi*t)) +0.00647336*(sin(2*pi*x))",
+      "case": "HFXT_MIXED_001",
+      "coefficient_comparison": [],
+      "expected_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "extra_terms": [
+        "extra_const",
+        "extra_sin_2pi_x",
+        "extra_x",
+        "fourier_sin_pi_sin_2pit",
+        "poly_t"
+      ],
+      "matched_terms": [],
+      "missing_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "evaluator_solver_config_after_arm_outputs_frozen",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [
+        "extra_const",
+        "extra_sin_2pi_x",
+        "extra_x",
+        "fourier_sin_pi_sin_2pit",
+        "poly_t"
+      ],
+      "support_f1": 0.0,
+      "support_precision": 0.0,
+      "support_recall": 0.0,
+      "target_source": "derivative_arms/HFXT_MIXED_001/nn_pinn_ad_surrogate.npz",
+      "test_id_f_nmse_secondary": 0.213794293749451,
+      "test_id_target_nmse_objective": 0.0026906933161659936,
+      "test_ood_f_nmse_secondary": 0.19937979486487267,
+      "test_ood_target_nmse_objective": 0.046771285979168534,
+      "train_f_nmse_secondary": 0.21106631915827861,
+      "train_target_nmse_objective": 5.646137466039512e-05,
+      "true_formula": "4.2*x*(1-x)*(1+0.25*cos(2*pi*x))*(1.2+0.45*t+0.55*sin(2.5*pi*t))+0.42*sin(2*pi*x)*sin(pi*t)",
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "joint_forward_baseline",
+      "candidate_formula": "0",
+      "case": "HFXT_MIXED_001",
+      "coefficient_comparison": [],
+      "expected_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "extra_terms": [],
+      "matched_terms": [],
+      "missing_terms": [
+        "mixed_cross_sin",
+        "mixed_envelope_const",
+        "mixed_envelope_sin_2p5pit",
+        "mixed_envelope_t"
+      ],
+      "nmse_is_secondary_final_evidence": true,
+      "parameter_source": "none",
+      "primary_metric": "f_expression_match",
+      "search_objective": "nmse",
+      "selected_terms": [],
+      "support_f1": 0.0,
+      "support_precision": 0.0,
+      "support_recall": 0.0,
+      "target_source": "zero_f_hat_baseline",
+      "test_id_f_nmse_secondary": 1.0,
+      "test_id_target_nmse_objective": 0.0,
+      "test_ood_f_nmse_secondary": 1.0,
+      "test_ood_target_nmse_objective": 0.0,
+      "train_f_nmse_secondary": 1.0,
+      "train_target_nmse_objective": 0.0,
+      "true_formula": "4.2*x*(1-x)*(1+0.25*cos(2*pi*x))*(1.2+0.45*t+0.55*sin(2.5*pi*t))+0.42*sin(2*pi*x)*sin(pi*t)",
+      "uses_derivative_target": false
+    }
+  ],
+  "search_objective": "nmse",
+  "strict_version": "strict_fxt_heat_v1",
+  "suite_root": "experiments/09_strict_fxt_heat_benchmark/suite_v1"
+}

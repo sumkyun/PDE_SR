@@ -451,6 +451,20 @@ def verify_fxt_heat_suite_root(root: Path, *, min_accepted: int = 1) -> dict[str
     for path_key in ("derivative_arms_manifest", "derivative_arms_report"):
         if summary.get(path_key) is not None:
             _assert_path_exists(root, summary[path_key], path_key)
+    if summary.get("formula_match_report") is not None:
+        _assert_path_exists(root, summary["formula_match_report"], "formula_match_report")
+        report_path = Path(str(summary["formula_match_report"]))
+        if not report_path.is_absolute():
+            report_path = root / report_path
+        report = _read_json(report_path)
+        if _lower_text(report.get("primary_metric")) != "f_expression_match":
+            raise AssertionError("formula-match report primary_metric must be f_expression_match")
+        if _lower_text(report.get("search_objective")) != "nmse":
+            raise AssertionError("formula-match report search_objective must be nmse")
+        if report.get("nmse_role") and "secondary" not in _lower_text(report.get("nmse_role")):
+            raise AssertionError("formula-match report must keep NMSE as secondary final evidence")
+    if summary.get("formula_match_markdown_report") is not None:
+        _assert_path_exists(root, summary["formula_match_markdown_report"], "formula_match_markdown_report")
 
     records = _summary_records(summary)
     json_records = sorted((root / "json").glob("*.json"))

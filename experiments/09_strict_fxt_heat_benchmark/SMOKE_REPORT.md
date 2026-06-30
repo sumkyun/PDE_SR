@@ -62,3 +62,16 @@ Current manifest:
 It records 8 sampler calls, each with exactly two images:
 `observed_u` and `previous_f_hat`; no true `f`/`q`, formula, coefficient,
 candidate error, or derivative-panel images are supplied.
+
+## G004 formula-match smoke
+
+```bash
+python experiments/09_strict_fxt_heat_benchmark/formula_match_experiment.py \
+  --suite-root experiments/09_strict_fxt_heat_benchmark/suite_v1 \
+  --max-terms 5 --min-improvement 1e-6
+```
+
+Current report:
+`experiments/09_strict_fxt_heat_benchmark/suite_v1/formula_match_experiment/REPORT.md`.
+The report marks `f_expression_match` as the primary final metric and `nmse`
+as the iteration/search objective plus secondary final evidence.
