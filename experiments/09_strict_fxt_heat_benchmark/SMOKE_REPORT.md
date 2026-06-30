@@ -48,3 +48,17 @@ with 4 cases × 5 arms: oracle derivatives, raw finite difference, smoothed
 finite difference, NN/PINN-AD surrogate, and joint-forward no-derivative
 baseline. Weak form and full physics-residual PINN are deferred for the first
 pass.
+
+## G003 two-image feedback smoke
+
+```bash
+python experiments/09_strict_fxt_heat_benchmark/multimodal_feedback.py \
+  --suite-root experiments/09_strict_fxt_heat_benchmark/suite_v1 \
+  --iterations 2
+```
+
+Current manifest:
+`experiments/09_strict_fxt_heat_benchmark/suite_v1/multimodal_feedback/manifest.json`.
+It records 8 sampler calls, each with exactly two images:
+`observed_u` and `previous_f_hat`; no true `f`/`q`, formula, coefficient,
+candidate error, or derivative-panel images are supplied.

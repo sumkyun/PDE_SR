@@ -111,3 +111,22 @@ It writes `suite_v1/derivative_arms/manifest.json`,
 For strict arms, `metadata_json`, true formulas, coefficients, oracle
 derivatives, and sidecars are evaluator-only and are not read by the arm
 loader. Weak form remains deferred.
+
+## G003 two-image feedback protocol
+
+The sampler-facing image generator is:
+
+```bash
+python experiments/09_strict_fxt_heat_benchmark/multimodal_feedback.py \
+  --suite-root experiments/09_strict_fxt_heat_benchmark/suite_v1 \
+  --iterations 2
+```
+
+Each sampler call receives exactly two images, in this order:
+
+1. `observed_u` — heatmap of the observed/true solution `u(t,x)`;
+2. `previous_f_hat` — previous-iteration best candidate `f_hat(t,x)` heatmap
+   (iteration 1 uses a clearly marked blank baseline).
+
+The manifest forbids true `f`/`q` heatmaps, true formulas, coefficients,
+candidate-`u`/error panels, PINN derivative panels, and any extra images.

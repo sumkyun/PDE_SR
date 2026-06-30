@@ -1,0 +1,265 @@
+{
+  "allowed_image_kinds": [
+    "observed_u",
+    "previous_f_hat"
+  ],
+  "calls": [
+    {
+      "case": "HFXT_FOURIER_001",
+      "images": [
+        {
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "observed_u",
+          "path": "multimodal_feedback/HFXT_FOURIER_001/iter_001_observed_u.png",
+          "source": "observed_true_solution_u"
+        },
+        {
+          "blank_baseline": true,
+          "candidate_derived": false,
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "previous_f_hat",
+          "path": "multimodal_feedback/HFXT_FOURIER_001/iter_001_previous_f_hat.png",
+          "previous_iteration": null,
+          "source": "blank_baseline"
+        }
+      ],
+      "iteration": 1
+    },
+    {
+      "case": "HFXT_FOURIER_001",
+      "images": [
+        {
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "observed_u",
+          "path": "multimodal_feedback/HFXT_FOURIER_001/iter_002_observed_u.png",
+          "source": "observed_true_solution_u"
+        },
+        {
+          "blank_baseline": false,
+          "candidate_derived": true,
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "previous_f_hat",
+          "path": "multimodal_feedback/HFXT_FOURIER_001/iter_002_previous_f_hat.png",
+          "previous_iteration": 1,
+          "source": "previous_iteration_best_f_hat_protocol_smoke_from_observed_u_proxy"
+        }
+      ],
+      "iteration": 2
+    },
+    {
+      "case": "HFXT_LOCALIZED_001",
+      "images": [
+        {
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "observed_u",
+          "path": "multimodal_feedback/HFXT_LOCALIZED_001/iter_001_observed_u.png",
+          "source": "observed_true_solution_u"
+        },
+        {
+          "blank_baseline": true,
+          "candidate_derived": false,
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "previous_f_hat",
+          "path": "multimodal_feedback/HFXT_LOCALIZED_001/iter_001_previous_f_hat.png",
+          "previous_iteration": null,
+          "source": "blank_baseline"
+        }
+      ],
+      "iteration": 1
+    },
+    {
+      "case": "HFXT_LOCALIZED_001",
+      "images": [
+        {
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "observed_u",
+          "path": "multimodal_feedback/HFXT_LOCALIZED_001/iter_002_observed_u.png",
+          "source": "observed_true_solution_u"
+        },
+        {
+          "blank_baseline": false,
+          "candidate_derived": true,
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "previous_f_hat",
+          "path": "multimodal_feedback/HFXT_LOCALIZED_001/iter_002_previous_f_hat.png",
+          "previous_iteration": 1,
+          "source": "previous_iteration_best_f_hat_protocol_smoke_from_observed_u_proxy"
+        }
+      ],
+      "iteration": 2
+    },
+    {
+      "case": "HFXT_MIXED_001",
+      "images": [
+        {
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "observed_u",
+          "path": "multimodal_feedback/HFXT_MIXED_001/iter_001_observed_u.png",
+          "source": "observed_true_solution_u"
+        },
+        {
+          "blank_baseline": true,
+          "candidate_derived": false,
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "previous_f_hat",
+          "path": "multimodal_feedback/HFXT_MIXED_001/iter_001_previous_f_hat.png",
+          "previous_iteration": null,
+          "source": "blank_baseline"
+        }
+      ],
+      "iteration": 1
+    },
+    {
+      "case": "HFXT_MIXED_001",
+      "images": [
+        {
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "observed_u",
+          "path": "multimodal_feedback/HFXT_MIXED_001/iter_002_observed_u.png",
+          "source": "observed_true_solution_u"
+        },
+        {
+          "blank_baseline": false,
+          "candidate_derived": true,
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "previous_f_hat",
+          "path": "multimodal_feedback/HFXT_MIXED_001/iter_002_previous_f_hat.png",
+          "previous_iteration": 1,
+          "source": "previous_iteration_best_f_hat_protocol_smoke_from_observed_u_proxy"
+        }
+      ],
+      "iteration": 2
+    },
+    {
+      "case": "HFXT_POLY_001",
+      "images": [
+        {
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "observed_u",
+          "path": "multimodal_feedback/HFXT_POLY_001/iter_001_observed_u.png",
+          "source": "observed_true_solution_u"
+        },
+        {
+          "blank_baseline": true,
+          "candidate_derived": false,
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "previous_f_hat",
+          "path": "multimodal_feedback/HFXT_POLY_001/iter_001_previous_f_hat.png",
+          "previous_iteration": null,
+          "source": "blank_baseline"
+        }
+      ],
+      "iteration": 1
+    },
+    {
+      "case": "HFXT_POLY_001",
+      "images": [
+        {
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "observed_u",
+          "path": "multimodal_feedback/HFXT_POLY_001/iter_002_observed_u.png",
+          "source": "observed_true_solution_u"
+        },
+        {
+          "blank_baseline": false,
+          "candidate_derived": true,
+          "contains_coefficients": false,
+          "contains_derivative_panel": false,
+          "contains_formula": false,
+          "contains_true_f": false,
+          "contains_true_q": false,
+          "kind": "previous_f_hat",
+          "path": "multimodal_feedback/HFXT_POLY_001/iter_002_previous_f_hat.png",
+          "previous_iteration": 1,
+          "source": "previous_iteration_best_f_hat_protocol_smoke_from_observed_u_proxy"
+        }
+      ],
+      "iteration": 2
+    }
+  ],
+  "candidate_u_error_or_derivative_panels_allowed": false,
+  "forbidden_image_kinds": [
+    "true_f",
+    "true_q",
+    "oracle_derivative",
+    "oracle_derivatives",
+    "candidate_u",
+    "candidate_error",
+    "error_panel",
+    "pinn_derivative",
+    "derivative_panel",
+    "formula_panel"
+  ],
+  "formula_or_coefficients_allowed": false,
+  "generated_at": "2026-06-30T07:25:04.851001Z",
+  "protocol": "two_image_previous_iteration_best_f_hat",
+  "required_image_kinds_per_call": [
+    "observed_u",
+    "previous_f_hat"
+  ],
+  "strict_two_image_feedback": true,
+  "strict_version": "strict_fxt_heat_v1",
+  "suite_root": "experiments/09_strict_fxt_heat_benchmark/suite_v1",
+  "true_f_or_q_images_allowed": false,
+  "truth_u_allowed": true
+}

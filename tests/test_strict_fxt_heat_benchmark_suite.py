@@ -26,6 +26,15 @@ def _write_csv(path: Path) -> None:
 def _minimal_suite(tmp_path: Path) -> tuple[Path, str]:
     root = tmp_path / "experiments" / "09_strict_fxt_heat_benchmark"
     name = "HFXT_STRICT_SMOKE_001"
+    for rel in (
+        "feedback/iter001_observed_u.png",
+        "feedback/iter001_previous_f_hat.png",
+        "feedback/iter002_observed_u.png",
+        "feedback/iter002_previous_f_hat.png",
+    ):
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"\x89PNG\r\n\x1a\n")
     _write_csv(root / "2D" / f"{name}.csv")
     _write_csv(root / "2D" / f"{name}_ood.csv")
     for split in ("train", "test_id", "test_ood"):
@@ -77,8 +86,20 @@ def _minimal_suite(tmp_path: Path) -> tuple[Path, str]:
         root / "sampler_manifest.json",
         {
             "calls": [
-                {"iteration": 1, "images": [{"kind": "observed_u"}]},
-                {"iteration": 2, "images": [{"kind": "observed_u"}, {"kind": "previous_f_hat"}]},
+                {
+                    "iteration": 1,
+                    "images": [
+                        {"kind": "observed_u", "path": "feedback/iter001_observed_u.png"},
+                        {"kind": "previous_f_hat", "path": "feedback/iter001_previous_f_hat.png", "blank_baseline": True},
+                    ],
+                },
+                {
+                    "iteration": 2,
+                    "images": [
+                        {"kind": "observed_u", "path": "feedback/iter002_observed_u.png"},
+                        {"kind": "previous_f_hat", "path": "feedback/iter002_previous_f_hat.png"},
+                    ],
+                },
             ]
         },
     )
@@ -223,6 +244,38 @@ def test_verifier_rejects_forbidden_sampler_images(tmp_path: Path) -> None:
     )
 
     with pytest.raises(AssertionError, match="forbidden image kinds"):
+        verify_fxt_heat_suite_root(root)
+
+
+def test_verifier_rejects_sampler_calls_without_exactly_two_images(tmp_path: Path) -> None:
+    root, _ = _minimal_suite(tmp_path)
+    _write_json(
+        root / "sampler_manifest.json",
+        {"calls": [{"iteration": 1, "images": [{"kind": "observed_u"}]}]},
+    )
+
+    with pytest.raises(AssertionError, match="expected exactly two images"):
+        verify_fxt_heat_suite_root(root)
+
+
+def test_verifier_rejects_sampler_truth_or_derivative_content_flags(tmp_path: Path) -> None:
+    root, _ = _minimal_suite(tmp_path)
+    _write_json(
+        root / "sampler_manifest.json",
+        {
+            "calls": [
+                {
+                    "iteration": 2,
+                    "images": [
+                        {"kind": "observed_u"},
+                        {"kind": "previous_f_hat", "contains_derivative_panel": True},
+                    ],
+                }
+            ]
+        },
+    )
+
+    with pytest.raises(AssertionError, match="forbidden truth/formula/derivative content"):
         verify_fxt_heat_suite_root(root)
 
 

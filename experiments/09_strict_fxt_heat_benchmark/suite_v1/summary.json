@@ -199,11 +199,30 @@
     "source_not_time_dependent": 1,
     "source_rms_below_min": 1
   },
+  "sampler_feedback_allowed_image_kinds": [
+    "observed_u",
+    "previous_f_hat"
+  ],
+  "sampler_feedback_forbidden_image_kinds": [
+    "true_f",
+    "true_q",
+    "oracle_derivative",
+    "oracle_derivatives",
+    "candidate_u",
+    "candidate_error",
+    "error_panel",
+    "pinn_derivative",
+    "derivative_panel",
+    "formula_panel"
+  ],
+  "sampler_feedback_manifest": "multimodal_feedback/manifest.json",
+  "sampler_feedback_protocol": "two_image_previous_iteration_best_f_hat",
   "splits": {
     "test_id": "2D/{case}_test_id.csv and sr/{case}/{case}_test_id.csv",
     "test_ood": "2D/{case}_ood.csv and sr/{case}/{case}_test_ood.csv",
     "train": "2D/{case}.csv and sr/{case}/{case}_train.csv"
   },
+  "strict_two_image_feedback": true,
   "strict_version": "strict_fxt_heat_v1",
   "suite_id": "experiments/09_strict_fxt_heat_benchmark/suite_v1",
   "suite_kind": "strict f(t,x)-only heat benchmark suite",

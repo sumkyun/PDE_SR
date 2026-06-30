@@ -86,7 +86,8 @@ FORBIDDEN_SAMPLER_IMAGE_KINDS = {
     "pinn_derivative",
     "derivative_panel",
 }
-ALLOWED_SAMPLER_IMAGE_KINDS = {"observed_u", "previous_f_hat", "blank_previous_f_hat", "blank"}
+ALLOWED_SAMPLER_IMAGE_KINDS = {"observed_u", "previous_f_hat"}
+REQUIRED_SAMPLER_IMAGE_KINDS = {"observed_u", "previous_f_hat"}
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -335,8 +336,8 @@ def _assert_sampler_manifest(summary: Mapping[str, Any], root: Path) -> None:
         images = call.get("images", []) if isinstance(call, dict) else []
         if not isinstance(images, list):
             raise AssertionError(f"sampler call {idx}: images must be a list")
-        if len(images) > 2:
-            raise AssertionError(f"sampler call {idx}: more than two images supplied")
+        if len(images) != 2:
+            raise AssertionError(f"sampler call {idx}: expected exactly two images")
         kinds = {_lower_text(img.get("kind") if isinstance(img, dict) else img) for img in images}
         forbidden = kinds & FORBIDDEN_SAMPLER_IMAGE_KINDS
         if forbidden:
@@ -344,6 +345,21 @@ def _assert_sampler_manifest(summary: Mapping[str, Any], root: Path) -> None:
         unknown = kinds - ALLOWED_SAMPLER_IMAGE_KINDS
         if unknown:
             raise AssertionError(f"sampler call {idx}: unknown image kinds {sorted(unknown)}")
+        if kinds != REQUIRED_SAMPLER_IMAGE_KINDS:
+            raise AssertionError(f"sampler call {idx}: image kinds must be exactly {sorted(REQUIRED_SAMPLER_IMAGE_KINDS)}")
+        for image_idx, image in enumerate(images, start=1):
+            if not isinstance(image, dict):
+                continue
+            if (
+                image.get("contains_true_f") is True
+                or image.get("contains_true_q") is True
+                or image.get("contains_formula") is True
+                or image.get("contains_coefficients") is True
+                or image.get("contains_derivative_panel") is True
+            ):
+                raise AssertionError(f"sampler call {idx} image {image_idx}: forbidden truth/formula/derivative content")
+            if image.get("path") is not None:
+                _assert_path_exists(root, image["path"], f"sampler call {idx} image {image_idx}")
         iteration = int(call.get("iteration", idx) if isinstance(call, dict) else idx)
         if iteration > 1 and "previous_f_hat" not in kinds:
             raise AssertionError(f"sampler call {idx}: iteration {iteration} missing previous_f_hat image")
