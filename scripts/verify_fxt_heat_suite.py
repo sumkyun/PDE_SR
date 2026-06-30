@@ -19,7 +19,7 @@ from typing import Any, Iterable, Mapping
 
 STRICT_FXT_VERSION = "strict_fxt_heat_v1"
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SUITE_ROOT = REPO_ROOT / "experiments" / "09_strict_fxt_heat_benchmark" / "suite_v1"
+DEFAULT_SUITE_ROOT = REPO_ROOT / "experiments" / "09_strict_fxt_heat_benchmark"
 REQUIRED_EFFECT_THRESHOLDS = {
     "effect_rel_id": 0.30,
     "effect_rel_ood": 0.30,
@@ -421,7 +421,7 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
         type=Path,
         nargs="?",
         default=DEFAULT_SUITE_ROOT,
-        help="strict f(t,x) heat suite root to verify (default: experiments/09_strict_fxt_heat_benchmark/suite_v1)",
+        help="strict f(t,x) heat suite root to verify (default: experiments/09_strict_fxt_heat_benchmark)",
     )
     parser.add_argument("--min-accepted", type=int, default=1)
     return parser.parse_args(argv)
