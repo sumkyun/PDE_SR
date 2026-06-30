@@ -57,7 +57,7 @@
           "kind": "previous_f_hat",
           "path": "multimodal_feedback/HFXT_FOURIER_001/iter_002_previous_f_hat.png",
           "previous_iteration": 1,
-          "source": "previous_iteration_best_f_hat_protocol_smoke_from_observed_u_proxy"
+          "source": "previous_iteration_best_f_hat_from_observed_u_candidate_seed"
         }
       ],
       "iteration": 2
@@ -115,7 +115,7 @@
           "kind": "previous_f_hat",
           "path": "multimodal_feedback/HFXT_LOCALIZED_001/iter_002_previous_f_hat.png",
           "previous_iteration": 1,
-          "source": "previous_iteration_best_f_hat_protocol_smoke_from_observed_u_proxy"
+          "source": "previous_iteration_best_f_hat_from_observed_u_candidate_seed"
         }
       ],
       "iteration": 2
@@ -173,7 +173,7 @@
           "kind": "previous_f_hat",
           "path": "multimodal_feedback/HFXT_MIXED_001/iter_002_previous_f_hat.png",
           "previous_iteration": 1,
-          "source": "previous_iteration_best_f_hat_protocol_smoke_from_observed_u_proxy"
+          "source": "previous_iteration_best_f_hat_from_observed_u_candidate_seed"
         }
       ],
       "iteration": 2
@@ -231,7 +231,7 @@
           "kind": "previous_f_hat",
           "path": "multimodal_feedback/HFXT_POLY_001/iter_002_previous_f_hat.png",
           "previous_iteration": 1,
-          "source": "previous_iteration_best_f_hat_protocol_smoke_from_observed_u_proxy"
+          "source": "previous_iteration_best_f_hat_from_observed_u_candidate_seed"
         }
       ],
       "iteration": 2

@@ -143,7 +143,7 @@
         "harness_config",
         "forward_solver_config"
       ],
-      "baseline": "zero-forcing forward placeholder; G004 replaces with symbolic joint-forward search",
+      "baseline": "zero-forcing no-derivative baseline; G004 reports formula-match search separately",
       "derivative_fields_emitted": false,
       "kind": "no_derivative_target_baseline",
       "name": "joint_forward_baseline",

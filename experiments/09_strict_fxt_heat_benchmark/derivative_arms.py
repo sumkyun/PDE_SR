@@ -100,7 +100,7 @@ DERIVATIVE_ARM_SPECS: list[dict[str, Any]] = [
         "uses_derivative_target": False,
         "strict_u_t_x_only": True,
         "derivative_fields_emitted": False,
-        "baseline": "zero-forcing forward placeholder; G004 replaces with symbolic joint-forward search",
+        "baseline": "zero-forcing no-derivative baseline; G004 reports formula-match search separately",
     },
 ]
 
@@ -227,8 +227,8 @@ def _smooth_u(u: np.ndarray, *, sigma_t: float, sigma_x: float, mode: str) -> np
         from scipy.ndimage import gaussian_filter  # type: ignore
 
         return np.asarray(gaussian_filter(u, sigma=(sigma_t, sigma_x), mode=mode), dtype=float)
-    except Exception:
-        # Small deterministic fallback used only if scipy is unavailable.
+    except ImportError:
+        # Small deterministic compatibility path used only if scipy is unavailable.
         kernel = np.array([0.25, 0.5, 0.25], dtype=float)
         work = np.asarray(u, dtype=float)
         for axis in (0, 1):
@@ -386,7 +386,7 @@ def joint_forward_baseline(case: ObservedCase) -> dict[str, Any]:
             "reads_hidden_sidecars": False,
             "uses_derivative_target": False,
             "derivative_fields_emitted": False,
-            "baseline": "zero-forcing forward placeholder; no derivative target is consumed",
+            "baseline": "zero-forcing no-derivative baseline; no derivative target is consumed",
         },
     }
 

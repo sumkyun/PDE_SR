@@ -1,7 +1,7 @@
 {
   "arm": "joint_forward_baseline",
   "metadata": {
-    "baseline": "zero-forcing forward placeholder; no derivative target is consumed",
+    "baseline": "zero-forcing no-derivative baseline; no derivative target is consumed",
     "derivative_fields_emitted": false,
     "input_keys_read": [
       "t",

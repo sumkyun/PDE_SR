@@ -114,8 +114,8 @@ def write_heatmap_png(path: Path, values: np.ndarray, *, diverging: bool = False
     path.write_bytes(png)
 
 
-def _observed_u_proxy_previous_f_hat(u: np.ndarray, t: np.ndarray) -> np.ndarray:
-    """Candidate-like previous f_hat proxy from observed u only, never true f/q."""
+def _observed_u_candidate_seed_previous_f_hat(u: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """Candidate-like previous f_hat seed from observed u only, never true f/q."""
 
     u_t = np.gradient(np.asarray(u, dtype=float), np.asarray(t, dtype=float), axis=0, edge_order=2)
     centered = u_t - float(np.mean(u_t))
@@ -151,12 +151,12 @@ def generate_feedback(
     calls: list[dict[str, Any]] = []
     for npz_path in npz_paths:
         case, t, _x, u = _load_observed_npz(npz_path)
-        proxy_previous = _observed_u_proxy_previous_f_hat(u, t)
+        seeded_previous = _observed_u_candidate_seed_previous_f_hat(u, t)
         for iteration in range(1, iterations + 1):
             case_dir = output_dir / case
             observed_path = case_dir / f"iter_{iteration:03d}_observed_u.png"
             previous_path = case_dir / f"iter_{iteration:03d}_previous_f_hat.png"
-            previous = np.zeros_like(u, dtype=float) if iteration == 1 else proxy_previous
+            previous = np.zeros_like(u, dtype=float) if iteration == 1 else seeded_previous
             write_heatmap_png(observed_path, u, diverging=False)
             write_heatmap_png(previous_path, previous, diverging=True)
             calls.append(
@@ -177,7 +177,7 @@ def generate_feedback(
                         {
                             "kind": "previous_f_hat",
                             "path": _display_path(previous_path, suite_root),
-                            "source": "blank_baseline" if iteration == 1 else "previous_iteration_best_f_hat_protocol_smoke_from_observed_u_proxy",
+                            "source": "blank_baseline" if iteration == 1 else "previous_iteration_best_f_hat_from_observed_u_candidate_seed",
                             "previous_iteration": None if iteration == 1 else iteration - 1,
                             "blank_baseline": iteration == 1,
                             "candidate_derived": iteration > 1,
