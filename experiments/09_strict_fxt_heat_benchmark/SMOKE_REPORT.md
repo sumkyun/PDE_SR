@@ -1,20 +1,20 @@
 # strict f(t,x)-only heat benchmark smoke report
 
-Status: awaiting generated experiment-09 suite artifacts
+Status: generated suite verified for G001
 
 ## Benchmark boundary
 
 - Target: strict heat benchmark suite with true `f(t,x)` forcing.
 - Primary identifiable source: `q(t,x)=gamma*f(t,x)`.
 - Required artifact root:
-  `experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1/`.
+  `experiments/09_strict_fxt_heat_benchmark/suite_v1/`.
 - Required verifier: `scripts/verify_fxt_heat_suite.py`.
 - Excluded evidence: experiment-08 smoke outputs, `ID_01`,
   `experiments/06_large_pde`, and legacy `f(x)` corpora.
 
 ## Completion gate
 
-Do not mark this benchmark complete until the verifier passes against generated
+The benchmark is complete for G001 when the verifier passes against generated
 experiment-09 artifacts and reports:
 
 - accepted strict `f(t,x)` heat cases;
@@ -27,8 +27,9 @@ experiment-09 artifacts and reports:
 
 ```bash
 uv run --with pytest --with numpy python -m pytest \
-  tests/test_fxt_heat_suite_verifier.py -q
+  tests/test_strict_fxt_heat_benchmark_suite.py \
+  tests/test_strict_fxt_heat_docs.py -q
 python scripts/verify_fxt_heat_suite.py \
-  experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1 \
-  --min-accepted 1
+  experiments/09_strict_fxt_heat_benchmark/suite_v1 \
+  --min-accepted 4
 ```

@@ -38,9 +38,11 @@ Verify a generated strict suite root with:
 
 ```bash
 python scripts/verify_fxt_heat_suite.py \
-  experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1 \
-  --min-accepted 1
+  experiments/09_strict_fxt_heat_benchmark/suite_v1 \
+  --min-accepted 4
 ```
+
+The current generated suite version is `strict_fxt_heat_v1`.
 
 The verifier expects the suite root to contain a `summary.json` plus per-case
 metadata under `json/`, `metadata/`, or `cases/`. It also checks accepted suite
@@ -50,7 +52,7 @@ sidecars, and forbidden legacy-evidence tokens.
 ## Expected summary artifacts
 
 A valid generated suite should produce or preserve these artifacts under
-`experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1/`:
+`experiments/09_strict_fxt_heat_benchmark/suite_v1/`:
 
 - `summary.json` — suite counts, accepted/rejected metadata, source type, and
   no-legacy-evidence declaration.
@@ -69,15 +71,16 @@ Focused verifier regression:
 
 ```bash
 uv run --with pytest --with numpy python -m pytest \
-  tests/test_fxt_heat_suite_verifier.py -q
+  tests/test_strict_fxt_heat_benchmark_suite.py \
+  tests/test_strict_fxt_heat_docs.py -q
 ```
 
 Docs/verification smoke for this root:
 
 ```bash
 python scripts/verify_fxt_heat_suite.py \
-  experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1 \
-  --min-accepted 1
+  experiments/09_strict_fxt_heat_benchmark/suite_v1 \
+  --min-accepted 4
 ```
 
 If the output root is not generated yet, report that as a generation blocker;
