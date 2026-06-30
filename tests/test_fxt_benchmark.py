@@ -129,3 +129,62 @@ def test_smoke_runner_writes_report_with_q_policy(tmp_path):
     assert report["device_summary"]["cuda_used"] is False
     assert report["does_not_use_existing_benchmarks"] is True
     assert len(report["dataset_artifacts"]) >= 4
+
+
+def test_smoke_artifacts_keep_legacy_ids_exclusion_only(tmp_path):
+    out = tmp_path / "smoke.json"
+    dataset_dir = tmp_path / "datasets"
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(EXP / "run_smoke.py"),
+            "--output",
+            str(out),
+            "--dataset-dir",
+            str(dataset_dir),
+            "--nt",
+            "17",
+            "--nx",
+            "19",
+            "--device",
+            "cpu",
+        ],
+        cwd=ROOT,
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["excluded_benchmarks"] == ["ID_01", "experiments/06_large_pde"]
+    assert report["does_not_use_existing_benchmarks"] is True
+    assert "ID_01" not in json.dumps(report["dataset_artifacts"])
+    assert "06_large_pde" not in json.dumps(report["dataset_artifacts"])
+
+    for meta_path in dataset_dir.glob("*.json"):
+        metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+        assert metadata["excluded_benchmarks"] == [
+            "ID_01",
+            "experiments/06_large_pde",
+        ]
+        assert metadata["does_not_use_existing_benchmarks"] is True
+        evidence_fields = {
+            key: value
+            for key, value in metadata.items()
+            if key != "excluded_benchmarks"
+        }
+        serialized = json.dumps(evidence_fields, sort_keys=True)
+        assert "ID_01" not in serialized
+        assert "06_large_pde" not in serialized
+
+
+def test_root_readme_points_to_fxt_smoke_boundary():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    assert "Strict f(t,x) heat benchmark smoke" in readme
+    assert "q(t,x)=gamma*f(t,x)" in readme
+    assert "experiments/08_fxt_gpu_benchmark/run_smoke.py" in readme
+    assert "ID_01" in readme
+    assert "experiments/06_large_pde" in readme
+

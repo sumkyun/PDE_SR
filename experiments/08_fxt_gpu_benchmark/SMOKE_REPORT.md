@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD013 MD060 -->
+
 # f(t,x) GPU benchmark smoke report
 
 Status: smoke_pass
