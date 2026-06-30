@@ -3,6 +3,7 @@
 numpy>=1.26.2
 pandas==2.3.0
 scipy>=1.11.4
+torch>=2.2
 tqdm
 
 # PDE forward-solve for final-report OOD NMSE (data generator's solver)

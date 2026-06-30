@@ -107,9 +107,9 @@
       "uses_derivative_target": false
     }
   ],
-  "generated_at": "2026-06-30T07:20:50.990382Z",
+  "generated_at": "2026-06-30T07:44:39.454699Z",
   "leakage_boundary": {
-    "evaluator_loads_truth_after_outputs_are_written": true,
+    "evaluator_loads_truth_after_strict_no_truth_outputs_are_written": true,
     "forbidden_for_strict_arms": [
       "oracle_u_t",
       "oracle_u_xx",
@@ -120,6 +120,7 @@
       "coefficients",
       "sidecars"
     ],
+    "oracle_upper_bound_written_after_truth_load": true,
     "strict_arms": [
       "nn_pinn_ad_surrogate",
       "raw_finite_difference",

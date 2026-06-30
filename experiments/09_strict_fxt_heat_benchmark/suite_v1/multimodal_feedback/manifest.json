@@ -251,7 +251,7 @@
     "formula_panel"
   ],
   "formula_or_coefficients_allowed": false,
-  "generated_at": "2026-06-30T07:25:04.851001Z",
+  "generated_at": "2026-06-30T07:44:42.501176Z",
   "protocol": "two_image_previous_iteration_best_f_hat",
   "required_image_kinds_per_call": [
     "observed_u",

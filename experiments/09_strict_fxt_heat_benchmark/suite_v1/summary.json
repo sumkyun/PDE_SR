@@ -2,9 +2,9 @@
   "accepted": [
     {
       "effect_bucket": "persistent_id_ood_forcing",
-      "effect_rel_id": 1.0,
-      "effect_rel_late_ood": 1.0,
-      "effect_rel_ood": 1.0,
+      "effect_rel_id": 0.9155443454277912,
+      "effect_rel_late_ood": 0.8165650600071696,
+      "effect_rel_ood": 0.8240700939003966,
       "metadata": "json/HFXT_POLY_001.json",
       "name": "HFXT_POLY_001",
       "shape_bucket": "smooth_polynomial_space_time_product",
@@ -13,9 +13,9 @@
     },
     {
       "effect_bucket": "oscillatory_id_ood_forcing",
-      "effect_rel_id": 1.0,
-      "effect_rel_late_ood": 1.0,
-      "effect_rel_ood": 1.0,
+      "effect_rel_id": 0.9155952694657397,
+      "effect_rel_late_ood": 0.8085726096113668,
+      "effect_rel_ood": 0.8455009307249685,
       "metadata": "json/HFXT_FOURIER_001.json",
       "name": "HFXT_FOURIER_001",
       "shape_bucket": "multi_mode_fourier_time_space",
@@ -24,9 +24,9 @@
     },
     {
       "effect_bucket": "localized_id_and_ood_bumps",
-      "effect_rel_id": 1.0,
-      "effect_rel_late_ood": 1.0,
-      "effect_rel_ood": 1.0,
+      "effect_rel_id": 0.8319591198355415,
+      "effect_rel_late_ood": 0.5994142763427884,
+      "effect_rel_ood": 0.7054098648413267,
       "metadata": "json/HFXT_LOCALIZED_001.json",
       "name": "HFXT_LOCALIZED_001",
       "shape_bucket": "two_time_space_gaussian_bumps",
@@ -35,9 +35,9 @@
     },
     {
       "effect_bucket": "mixed_scale_id_ood_forcing",
-      "effect_rel_id": 1.0,
-      "effect_rel_late_ood": 1.0,
-      "effect_rel_ood": 1.0,
+      "effect_rel_id": 0.87241050716815,
+      "effect_rel_late_ood": 0.7400684114017386,
+      "effect_rel_ood": 0.7688943170402301,
       "metadata": "json/HFXT_MIXED_001.json",
       "name": "HFXT_MIXED_001",
       "shape_bucket": "polynomial_fourier_modulated",
@@ -183,6 +183,7 @@
   "full_physics_pinn_status": "deferred_first_pass",
   "fxt_only": true,
   "gate_policy": {
+    "effect_metric_definition": "rms(gamma*f) / (rms(gamma*f) + rms(alpha*u_xx + beta*u)) on train/id/ood split masks",
     "effect_rel_id_min": 0.3,
     "effect_rel_late_ood_min": 0.25,
     "effect_rel_ood_min": 0.3,
@@ -193,7 +194,7 @@
     "source_solution_corr_max": 0.985,
     "source_solution_residual_min": 0.15
   },
-  "generated_at": "2026-06-30T07:11:35.184964Z",
+  "generated_at": "2026-06-30T07:43:01.177511Z",
   "generator": "experiments/09_strict_fxt_heat_benchmark/generate_strict_fxt_heat.py",
   "iteration_search_objective": "nmse",
   "legacy_paths_read": [],

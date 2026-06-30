@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -11,6 +12,16 @@ from scripts.verify_fxt_heat_suite import verify_fxt_heat_suite_root
 
 
 ROOT = Path(__file__).resolve().parents[1]
+GENERATOR_PATH = ROOT / "experiments" / "09_strict_fxt_heat_benchmark" / "generate_strict_fxt_heat.py"
+
+
+def _load_generator_module():
+    spec = importlib.util.spec_from_file_location("strict_fxt_heat_generator", GENERATOR_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 def _write_json(path: Path, payload: dict) -> None:
@@ -316,4 +327,38 @@ def test_verifier_rejects_joint_forward_derivative_target(tmp_path: Path) -> Non
     _write_json(summary_path, summary)
 
     with pytest.raises(AssertionError, match="joint-forward baseline must not use derivative target"):
+        verify_fxt_heat_suite_root(root)
+
+
+def test_generator_effect_gates_are_pde_source_contribution_not_self_division() -> None:
+    generator = _load_generator_module()
+    case = generator._generate_case(
+        generator._source_specs()[0],
+        nt_train=24,
+        nt_ood=12,
+        nx=24,
+        t_train_end=1.0,
+        t_ood_end=1.45,
+    )
+
+    for key, threshold in (
+        ("effect_rel_id", generator.EFFECT_ID_MIN),
+        ("effect_rel_ood", generator.EFFECT_OOD_MIN),
+        ("effect_rel_late_ood", generator.EFFECT_LATE_OOD_MIN),
+    ):
+        value = case.diagnostics[key]
+        assert value >= threshold
+        assert abs(value - 1.0) > 1.0e-6
+
+
+def test_verifier_rejects_joint_forward_truth_inputs(tmp_path: Path) -> None:
+    root, _ = _minimal_suite(tmp_path)
+    summary_path = root / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    for arm in summary["derivative_arms"]:
+        if arm["name"] == "joint_forward_baseline":
+            arm["allowed_inputs"].extend(["f", "q"])
+    _write_json(summary_path, summary)
+
+    with pytest.raises(AssertionError, match="forbidden inputs"):
         verify_fxt_heat_suite_root(root)

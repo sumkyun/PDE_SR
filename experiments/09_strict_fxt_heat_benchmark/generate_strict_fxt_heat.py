@@ -301,6 +301,22 @@ def _split_masks(t: Array, t_train_end: float) -> tuple[Array, Array, Array]:
     return train_mask, id_test_mask, ood_mask
 
 
+def _source_contribution_ratio(case: GeneratedCase, selector: Array) -> float:
+    """Relative contribution of the explicit source term in the heat RHS.
+
+    The previous no-source-control trajectory is identically zero because this
+    strict suite uses zero initial and boundary conditions.  This gate therefore
+    uses a non-tautological PDE-balance diagnostic: RMS(gamma*f) divided by the
+    RMS source contribution plus the RMS diffusion/reaction contribution.
+    """
+
+    source_term = np.asarray(case.q, dtype=float)
+    diffusion_reaction = float(case.spec.alpha) * case.oracle_u_xx + float(case.spec.beta) * case.u
+    source_rms = _rms(source_term[selector])
+    other_rms = _rms(diffusion_reaction[selector])
+    return float(source_rms / max(source_rms + other_rms, 1.0e-12))
+
+
 def _diagnostics(case: GeneratedCase) -> dict[str, float]:
     train = case.train_mask
     ood = case.ood_mask
@@ -316,11 +332,9 @@ def _diagnostics(case: GeneratedCase) -> dict[str, float]:
     growth_ratio = float(np.max(time_rms) / max(float(np.mean(time_rms)), 1.0e-12))
     corr = abs(_safe_corr(case.f[train], case.u[train]))
     residual = float(math.sqrt(max(0.0, 1.0 - min(corr, 1.0) ** 2)))
-    # Zero initial/no-source baseline is identically zero for this suite; the
-    # relative effect is therefore measured against the source-driven solution.
-    effect_id = _rms(case.u[train]) / max(_rms(case.u[train]), 1.0e-12)
-    effect_ood = _rms(case.u[ood]) / max(_rms(case.u[ood]), 1.0e-12)
-    effect_late_ood = _rms(case.u[late_ood_idx]) / max(_rms(case.u[late_ood_idx]), 1.0e-12)
+    effect_id = _source_contribution_ratio(case, train)
+    effect_ood = _source_contribution_ratio(case, ood)
+    effect_late_ood = _source_contribution_ratio(case, late_ood_idx)
     return {
         "source_rms": source_rms,
         "solution_rms": solution_rms,
@@ -380,7 +394,10 @@ def _generate_case(spec: SourceSpec, *, nt_train: int, nt_ood: int, nx: int, t_t
 def _metadata(case: GeneratedCase, *, suite_root: Path) -> dict[str, Any]:
     spec = case.spec
     name = spec.case_id
-    rel = lambda p: str(p.relative_to(suite_root))
+
+    def rel(path: Path) -> str:
+        return str(path.relative_to(suite_root))
+
     artifacts = {
         "train_grid": rel(suite_root / "2D" / f"{name}.csv"),
         "test_id_grid": rel(suite_root / "2D" / f"{name}_test_id.csv"),
@@ -434,6 +451,7 @@ def _metadata(case: GeneratedCase, *, suite_root: Path) -> dict[str, Any]:
                 "ood": {"mask": "t > t_train_end"},
             },
             "effect_metrics": {
+                "definition": "rms(gamma*f) / (rms(gamma*f) + rms(alpha*u_xx + beta*u)) on each split",
                 "effect_rel_id": case.diagnostics["effect_rel_id"],
                 "effect_rel_ood": case.diagnostics["effect_rel_ood"],
                 "effect_rel_late_ood": case.diagnostics["effect_rel_late_ood"],
@@ -589,7 +607,7 @@ def generate_suite(
                 }
             )
             continue
-        metadata = _write_case(case, output_root)
+        _write_case(case, output_root)
         accepted.append(
             {
                 "name": spec.case_id,
@@ -642,6 +660,7 @@ def generate_suite(
             "unique_source_skeletons": len({row["shape_bucket"] for row in accepted}),
         },
         "gate_policy": {
+            "effect_metric_definition": "rms(gamma*f) / (rms(gamma*f) + rms(alpha*u_xx + beta*u)) on train/id/ood split masks",
             "min_source_rms": MIN_SOURCE_RMS,
             "min_solution_rms": MIN_SOLUTION_RMS,
             "max_abs_solution": MAX_SOLUTION_ABS,

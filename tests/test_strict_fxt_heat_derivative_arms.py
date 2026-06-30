@@ -98,3 +98,31 @@ def test_nn_pinn_ad_surrogate_smoke_trains_from_observed_u_only(tmp_path: Path) 
     assert result["metadata"]["reads_true_formula"] is False
     assert result["metadata"]["uses_autodiff_derivatives"] is True
     assert result["metadata"]["full_physics_pinn"] is False
+
+
+def test_run_suite_loads_truth_only_after_no_truth_arm_artifacts_are_written(tmp_path: Path, monkeypatch) -> None:
+    arms_mod = _load_derivative_arms_module()
+    suite_root = tmp_path / "suite"
+    npz_path = suite_root / "npz" / "CASE_ORDER.npz"
+    npz_path.parent.mkdir(parents=True, exist_ok=True)
+    _write_observed_npz(npz_path, oracle_scale=2.0, metadata_text='{"source_formula":"POISON"}')
+
+    original_load_truth = arms_mod.load_truth_case
+    truth_loads: list[str] = []
+
+    def guarded_load_truth(path: Path):
+        case_dir = suite_root / "derivative_arms" / "CASE_ORDER"
+        assert (case_dir / "raw_finite_difference.npz").exists()
+        assert (case_dir / "smoothed_finite_difference.npz").exists()
+        assert (case_dir / "joint_forward_baseline.json").exists()
+        assert not (case_dir / "oracle_derivatives.npz").exists()
+        truth_loads.append(Path(path).name)
+        return original_load_truth(path)
+
+    monkeypatch.setattr(arms_mod, "load_truth_case", guarded_load_truth)
+
+    summary = arms_mod.run_suite(suite_root, skip_nn=True, update_suite_summary=False)
+
+    assert truth_loads == ["CASE_ORDER.npz"]
+    assert summary["rows"][0]["arm"] == "oracle_derivatives"
+    assert {row["arm"] for row in summary["rows"]} >= {"raw_finite_difference", "smoothed_finite_difference", "joint_forward_baseline"}

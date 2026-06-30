@@ -491,7 +491,8 @@ def run_suite(
             "strict_arms": sorted(STRICT_UTX_ARM_NAMES),
             "strict_loader_keys": list(STRICT_OBSERVED_KEYS),
             "forbidden_for_strict_arms": ["oracle_u_t", "oracle_u_xx", "f", "q", "metadata_json", "source_formula", "coefficients", "sidecars"],
-            "evaluator_loads_truth_after_outputs_are_written": True,
+            "evaluator_loads_truth_after_strict_no_truth_outputs_are_written": True,
+            "oracle_upper_bound_written_after_truth_load": True,
         },
         "arms": arm_specs(),
     }
@@ -501,17 +502,15 @@ def run_suite(
     case_reports: list[dict[str, Any]] = []
     for npz_path in npz_paths:
         observed = load_observed_case(npz_path)
-        truth = load_truth_case(npz_path)
         case_dir = output_dir / observed.name
         case_rows: list[dict[str, Any]] = []
 
-        arm_payloads: list[dict[str, Any]] = [
-            oracle_derivative_fields(truth),
+        strict_payloads: list[dict[str, Any]] = [
             raw_finite_difference_fields(observed),
             smoothed_finite_difference_fields(observed),
         ]
         if not skip_nn:
-            arm_payloads.append(
+            strict_payloads.append(
                 nn_pinn_ad_surrogate_fields(
                     observed,
                     epochs=nn_epochs,
@@ -521,9 +520,10 @@ def run_suite(
                     device=nn_device,
                 )
             )
-        arm_payloads.append(joint_forward_baseline(observed))
+        strict_payloads.append(joint_forward_baseline(observed))
 
-        for payload in arm_payloads:
+        written_payloads: list[tuple[dict[str, Any], Path]] = []
+        for payload in strict_payloads:
             arm = str(payload["arm"])
             suffix = "json" if arm == "joint_forward_baseline" else "npz"
             out_path = case_dir / f"{arm}.{suffix}"
@@ -531,6 +531,15 @@ def run_suite(
                 _write_npz(out_path, payload)
             else:
                 _write_json(out_path, payload)
+            written_payloads.append((payload, out_path))
+
+        truth = load_truth_case(npz_path)
+        oracle_payload = oracle_derivative_fields(truth)
+        oracle_path = case_dir / "oracle_derivatives.npz"
+        _write_npz(oracle_path, oracle_payload)
+
+        for payload, out_path in [(oracle_payload, oracle_path), *written_payloads]:
+            arm = str(payload["arm"])
             metrics = _evaluate_derivative_arm(observed, truth, payload)
             metrics.update(
                 {

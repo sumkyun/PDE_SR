@@ -456,7 +456,7 @@
     }
   ],
   "full_physics_pinn_status": "deferred_first_pass",
-  "generated_at": "2026-06-30T07:20:53.542675Z",
+  "generated_at": "2026-06-30T07:44:41.940705Z",
   "manifest": "derivative_arms/manifest.json",
   "required_arms": [
     "oracle_derivatives",

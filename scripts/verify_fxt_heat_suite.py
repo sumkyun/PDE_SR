@@ -68,6 +68,10 @@ FORBIDDEN_STRICT_ARM_INPUTS = {
     "oracle_u_xx",
     "true_formula",
     "source_formula",
+    "f",
+    "q",
+    "true_f",
+    "true_q",
     "coefficients",
     "metadata_json",
     "sidecars",
@@ -397,10 +401,10 @@ def _assert_derivative_arm_policies(summary: Mapping[str, Any]) -> None:
                 or arm.get("reads_hidden_sidecars") is True
             ):
                 raise AssertionError(f"{name}: strict u,t,x/no-truth arm declares forbidden oracle/truth/sidecar access")
-        if name in STRICT_UTX_ARMS:
+        if name in STRICT_NO_TRUTH_ARMS:
             extra = allowed_inputs - STRICT_UTX_INPUTS
             if extra:
-                raise AssertionError(f"{name}: forbidden inputs for strict u,t,x arm: {sorted(extra)}")
+                raise AssertionError(f"{name}: forbidden inputs for strict u,t,x/no-truth arm: {sorted(extra)}")
         if name in NO_DERIVATIVE_TARGET_ARMS:
             if arm.get("uses_derivative_target") is True:
                 raise AssertionError(f"{name}: joint-forward baseline must not use derivative target")

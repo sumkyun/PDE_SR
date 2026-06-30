@@ -34,9 +34,9 @@
   "fxt_only": true,
   "gamma": 1.0,
   "gate_diagnostics": {
-    "effect_rel_id": 1.0,
-    "effect_rel_late_ood": 1.0,
-    "effect_rel_ood": 1.0,
+    "effect_rel_id": 0.9155443454277912,
+    "effect_rel_late_ood": 0.8165650600071696,
+    "effect_rel_ood": 0.8240700939003966,
     "growth_ratio": 2.1411638699978486,
     "solution_max_abs": 2.4036197363807363,
     "solution_rms": 0.3719353984053118,
@@ -57,9 +57,10 @@
     },
     "derivative_source": "oracle_derivatives",
     "effect_metrics": {
-      "effect_rel_id": 1.0,
-      "effect_rel_late_ood": 1.0,
-      "effect_rel_ood": 1.0,
+      "definition": "rms(gamma*f) / (rms(gamma*f) + rms(alpha*u_xx + beta*u)) on each split",
+      "effect_rel_id": 0.9155443454277912,
+      "effect_rel_late_ood": 0.8165650600071696,
+      "effect_rel_ood": 0.8240700939003966,
       "source_solution_max_abs_corr": 0.732507762542649,
       "source_solution_min_shape_residual": 0.6807586781046292
     },
