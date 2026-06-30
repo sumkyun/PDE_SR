@@ -36,9 +36,8 @@ forcing task:
 
 - benchmark target: heat PDE suites with `q(t,x)=gamma*f(t,x)` as the primary
   identifiable source;
-- verifier: `python scripts/verify_fxt_heat_suite.py
-  experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1
-  --min-accepted 1`;
+- verifier: `scripts/verify_fxt_heat_suite.py` against
+  `experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1`;
 - summary artifact:
   [`experiments/09_strict_fxt_heat_benchmark/SMOKE_REPORT.md`](experiments/09_strict_fxt_heat_benchmark/SMOKE_REPORT.md);
 - exclusion rule: experiment-08 smoke outputs, historical `f(x)` assets such as
