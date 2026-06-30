@@ -14,7 +14,7 @@ import math
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Mapping
 
 import numpy as np
 
@@ -23,6 +23,7 @@ from fxt_benchmark import SyntheticCase, SyntheticTerm, default_cases, make_synt
 BENCHMARK_NAME = "08_fxt_gpu_benchmark"
 STRICT_SUITE_SCHEMA_VERSION = 1
 STRICT_CONTRACT = "strict_f_t_x_heat_v1"
+STRICT_VERSION = STRICT_CONTRACT
 PRIMARY_TARGET = "q(t,x)=gamma*f(t,x)"
 EXCLUDED_BENCHMARKS = ("ID_01", "experiments/06_large_pde")
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "datasets" / "strict_fxt_heat_suite"
@@ -70,6 +71,8 @@ def legacy_exclusion_provenance() -> dict[str, Any]:
         ],
         "generator_path": "experiments/08_fxt_gpu_benchmark/generator.py",
         "basis_source": "hard-coded separable time/space analytic terms, not fitted from legacy data",
+        "derivative_source": "analytic_closed_form_oracle",
+        "sr_csv_source": "not_applicable_no_legacy_sr_csv",
     }
 
 
@@ -131,11 +134,15 @@ def strict_case_metadata(case: SyntheticCase, gate: Mapping[str, Any]) -> dict[s
             "schema_version": STRICT_SUITE_SCHEMA_VERSION,
             "benchmark": BENCHMARK_NAME,
             "strict_contract": STRICT_CONTRACT,
+            "strict_version": STRICT_VERSION,
+            "source_contract": STRICT_CONTRACT,
             "equation_kind": "heat",
             "equation": "u_t = alpha*u_xx + beta*u + q(t,x)",
             "primary_target": PRIMARY_TARGET,
             "f_definition": "f(t,x)=q(t,x)/gamma",
             "source_expression": "q(t,x)=gamma*f(t,x)=u_t-alpha*u_xx-beta*u",
+            "derivative_source": "analytic_closed_form_oracle",
+            "sr_csv_source": "not_applicable_no_legacy_sr_csv",
             "strict_gate": _json_safe(gate),
             "accepted": bool(gate.get("accepted")),
             "rejection_reason": None if gate.get("accepted") else str(gate.get("reason")),
@@ -166,6 +173,8 @@ def case_to_mapping(case: SyntheticCase, gate: Mapping[str, Any] | None = None) 
         "case_id": case.name,
         "schema_version": STRICT_SUITE_SCHEMA_VERSION,
         "strict_contract": STRICT_CONTRACT,
+        "strict_version": STRICT_VERSION,
+        "source_contract": STRICT_CONTRACT,
         "equation_kind": "heat",
         "ts": case.ts,
         "xs": case.xs,
@@ -236,11 +245,17 @@ def generate_suite(*, nt: int = 41, nx: int = 51, target_accepted: int | None = 
                 accepted.append(record)
             continue
         rejected.append(record)
+    rejection_reasons: dict[str, int] = {}
+    for record in rejected:
+        reason = str(record["gate"]["reason"])
+        rejection_reasons[reason] = rejection_reasons.get(reason, 0) + 1
     return {
         "schema_version": STRICT_SUITE_SCHEMA_VERSION,
         "suite_id": f"{BENCHMARK_NAME}_{STRICT_CONTRACT}",
         "benchmark": BENCHMARK_NAME,
         "strict_contract": STRICT_CONTRACT,
+        "strict_version": STRICT_VERSION,
+        "source_contract": STRICT_CONTRACT,
         "equation_kind": "heat",
         "primary_target": PRIMARY_TARGET,
         "generator": "experiments/08_fxt_gpu_benchmark/generator.py",
@@ -248,6 +263,7 @@ def generate_suite(*, nt: int = 41, nx: int = 51, target_accepted: int | None = 
         "grid": {"nt": int(nt), "nx": int(nx)},
         "accepted_count": len(accepted),
         "rejected_count": len(rejected),
+        "rejection_reasons": rejection_reasons,
         "accepted": accepted,
         "rejected": rejected,
         "strict_gate_policy": {
