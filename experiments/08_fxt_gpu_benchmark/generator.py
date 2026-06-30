@@ -231,10 +231,11 @@ def generate_suite(*, nt: int = 41, nx: int = 51, target_accepted: int | None = 
             "metadata": strict_case_metadata(case, gate),
             "gate": _json_safe(gate),
         }
-        if gate["accepted"] and (target_accepted is None or len(accepted) < target_accepted):
-            accepted.append(record)
-        else:
-            rejected.append(record)
+        if gate["accepted"]:
+            if target_accepted is None or len(accepted) < target_accepted:
+                accepted.append(record)
+            continue
+        rejected.append(record)
     return {
         "schema_version": STRICT_SUITE_SCHEMA_VERSION,
         "suite_id": f"{BENCHMARK_NAME}_{STRICT_CONTRACT}",
