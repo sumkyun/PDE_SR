@@ -919,6 +919,11 @@ def load_worker1_generator_dataset() -> FxtDataset | None:
     """Try known same-directory generator API names without hard-coupling to them."""
 
     module_names = (
+        # Same-directory module names are tried first because this experiment is
+        # commonly executed as a script with its directory on ``sys.path``.
+        "generator",
+        "synthetic_generator",
+        "generate_fxt_dataset",
         "experiments.08_fxt_gpu_benchmark.synthetic_generator",
         "experiments.08_fxt_gpu_benchmark.generate_fxt_dataset",
         "experiments.08_fxt_gpu_benchmark.generator",
