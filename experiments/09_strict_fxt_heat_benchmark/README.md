@@ -72,6 +72,7 @@ Focused verifier regression:
 ```bash
 uv run --with pytest --with numpy python -m pytest \
   tests/test_strict_fxt_heat_benchmark_suite.py \
+  tests/test_strict_fxt_heat_derivative_arms.py \
   tests/test_strict_fxt_heat_docs.py -q
 ```
 
@@ -85,3 +86,28 @@ python scripts/verify_fxt_heat_suite.py \
 
 If the output root is not generated yet, report that as a generation blocker;
 do not substitute experiment-08, `ID_01`, or other legacy `f(x)` evidence.
+
+## G002 derivative/baseline arms
+
+The derivative-arm harness is:
+
+```bash
+python experiments/09_strict_fxt_heat_benchmark/derivative_arms.py \
+  --suite-root experiments/09_strict_fxt_heat_benchmark/suite_v1 \
+  --nn-epochs 80 --nn-hidden 48 --nn-seed 1234 --nn-device cpu
+```
+
+It writes `suite_v1/derivative_arms/manifest.json`,
+`suite_v1/derivative_arms/summary.json`, and per-case arm outputs for:
+
+- `oracle_derivatives` — evaluator-only upper bound;
+- `raw_finite_difference` — strict `(u,t,x)` finite-difference derivatives;
+- `smoothed_finite_difference` — strict `(u,t,x)` derivatives with recorded
+  Gaussian smoothing params;
+- `nn_pinn_ad_surrogate` — strict observed-`u` neural/PINN-style AD surrogate
+  derivative fields, not a full physics-residual PINN first pass; and
+- `joint_forward_baseline` — no-derivative-target baseline.
+
+For strict arms, `metadata_json`, true formulas, coefficients, oracle
+derivatives, and sidecars are evaluator-only and are not read by the arm
+loader. Weak form remains deferred.

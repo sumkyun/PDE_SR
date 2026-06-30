@@ -96,12 +96,49 @@ def _minimal_suite(tmp_path: Path) -> tuple[Path, str]:
             "sampler_feedback_manifest": "sampler_manifest.json",
             "derivative_arms": [
                 {
+                    "name": "oracle_derivatives",
+                    "allowed_inputs": ["oracle_u_t", "oracle_u_xx", "t", "x", "u"],
+                    "reads_oracle_derivatives": True,
+                    "reads_true_formula": False,
+                    "reads_true_coefficients": False,
+                    "reads_hidden_sidecars": False,
+                    "uses_derivative_target": True,
+                },
+                {
                     "name": "raw_finite_difference",
                     "allowed_inputs": ["u", "t", "x", "finite_difference_config"],
                     "reads_oracle_derivatives": False,
                     "reads_true_formula": False,
+                    "reads_true_coefficients": False,
+                    "reads_hidden_sidecars": False,
                 },
-                {"name": "joint_forward_baseline", "uses_derivative_target": False},
+                {
+                    "name": "smoothed_finite_difference",
+                    "allowed_inputs": ["u", "t", "x", "smoothing_config", "finite_difference_config"],
+                    "reads_oracle_derivatives": False,
+                    "reads_true_formula": False,
+                    "reads_true_coefficients": False,
+                    "reads_hidden_sidecars": False,
+                },
+                {
+                    "name": "nn_pinn_ad_surrogate",
+                    "allowed_inputs": ["u", "t", "x", "harness_config", "nn_training_config"],
+                    "reads_oracle_derivatives": False,
+                    "reads_true_formula": False,
+                    "reads_true_coefficients": False,
+                    "reads_hidden_sidecars": False,
+                    "uses_derivative_target": False,
+                },
+                {
+                    "name": "joint_forward_baseline",
+                    "allowed_inputs": ["u", "t", "x", "harness_config", "forward_solver_config"],
+                    "reads_oracle_derivatives": False,
+                    "reads_true_formula": False,
+                    "reads_true_coefficients": False,
+                    "reads_hidden_sidecars": False,
+                    "uses_derivative_target": False,
+                    "derivative_fields_emitted": False,
+                },
             ],
         },
     )
@@ -193,9 +230,37 @@ def test_verifier_rejects_raw_fd_oracle_leakage(tmp_path: Path) -> None:
     root, _ = _minimal_suite(tmp_path)
     summary_path = root / "summary.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
-    summary["derivative_arms"][0]["allowed_inputs"].append("oracle_derivatives")
-    summary["derivative_arms"][0]["reads_oracle_derivatives"] = True
+    for arm in summary["derivative_arms"]:
+        if arm["name"] == "raw_finite_difference":
+            arm["allowed_inputs"].append("oracle_derivatives")
+            arm["reads_oracle_derivatives"] = True
     _write_json(summary_path, summary)
 
     with pytest.raises(AssertionError, match="forbidden inputs|forbidden oracle"):
+        verify_fxt_heat_suite_root(root)
+
+
+def test_verifier_rejects_missing_required_g002_derivative_arm(tmp_path: Path) -> None:
+    root, _ = _minimal_suite(tmp_path)
+    summary_path = root / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary["derivative_arms"] = [
+        arm for arm in summary["derivative_arms"] if arm["name"] != "nn_pinn_ad_surrogate"
+    ]
+    _write_json(summary_path, summary)
+
+    with pytest.raises(AssertionError, match="missing required derivative arms"):
+        verify_fxt_heat_suite_root(root)
+
+
+def test_verifier_rejects_joint_forward_derivative_target(tmp_path: Path) -> None:
+    root, _ = _minimal_suite(tmp_path)
+    summary_path = root / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    for arm in summary["derivative_arms"]:
+        if arm["name"] == "joint_forward_baseline":
+            arm["uses_derivative_target"] = True
+    _write_json(summary_path, summary)
+
+    with pytest.raises(AssertionError, match="joint-forward baseline must not use derivative target"):
         verify_fxt_heat_suite_root(root)

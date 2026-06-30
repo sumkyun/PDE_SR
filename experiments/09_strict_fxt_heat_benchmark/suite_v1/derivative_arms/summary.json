@@ -1,0 +1,905 @@
+{
+  "arm_count": 5,
+  "case_count": 4,
+  "cases": [
+    {
+      "arms": [
+        {
+          "arm": "oracle_derivatives",
+          "artifact": "derivative_arms/HFXT_FOURIER_001/oracle_derivatives.npz",
+          "case": "HFXT_FOURIER_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "oracle_u_t",
+            "oracle_u_xx"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": true,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.0,
+          "u_t_rmse_vs_oracle": 0.0,
+          "u_xx_nmse_vs_oracle": 0.0,
+          "u_xx_rmse_vs_oracle": 0.0,
+          "uses_derivative_target": true
+        },
+        {
+          "arm": "raw_finite_difference",
+          "artifact": "derivative_arms/HFXT_FOURIER_001/raw_finite_difference.npz",
+          "case": "HFXT_FOURIER_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.0019137292019089295,
+          "u_t_rmse_vs_oracle": 0.0629037319788612,
+          "u_xx_nmse_vs_oracle": 5.6367207722780455e-05,
+          "u_xx_rmse_vs_oracle": 0.09263095736629649,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "smoothed_finite_difference",
+          "artifact": "derivative_arms/HFXT_FOURIER_001/smoothed_finite_difference.npz",
+          "case": "HFXT_FOURIER_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.002148850620406425,
+          "u_t_rmse_vs_oracle": 0.06665600538007899,
+          "u_xx_nmse_vs_oracle": 0.7894876530966716,
+          "u_xx_rmse_vs_oracle": 10.962650359579849,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "nn_pinn_ad_surrogate",
+          "artifact": "derivative_arms/HFXT_FOURIER_001/nn_pinn_ad_surrogate.npz",
+          "case": "HFXT_FOURIER_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_hat_nmse_vs_observed": 0.20970831586281952,
+          "u_t_nmse_vs_oracle": 0.4331989135710006,
+          "u_t_rmse_vs_oracle": 0.9464111531210879,
+          "u_xx_nmse_vs_oracle": 0.9588801449367195,
+          "u_xx_rmse_vs_oracle": 12.081616744353438,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "joint_forward_baseline",
+          "artifact": "derivative_arms/HFXT_FOURIER_001/joint_forward_baseline.json",
+          "case": "HFXT_FOURIER_001",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_hat_nmse_vs_observed": 1.0,
+          "uses_derivative_target": false
+        }
+      ],
+      "case": "HFXT_FOURIER_001"
+    },
+    {
+      "arms": [
+        {
+          "arm": "oracle_derivatives",
+          "artifact": "derivative_arms/HFXT_LOCALIZED_001/oracle_derivatives.npz",
+          "case": "HFXT_LOCALIZED_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "oracle_u_t",
+            "oracle_u_xx"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": true,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.0,
+          "u_t_rmse_vs_oracle": 0.0,
+          "u_xx_nmse_vs_oracle": 0.0,
+          "u_xx_rmse_vs_oracle": 0.0,
+          "uses_derivative_target": true
+        },
+        {
+          "arm": "raw_finite_difference",
+          "artifact": "derivative_arms/HFXT_LOCALIZED_001/raw_finite_difference.npz",
+          "case": "HFXT_LOCALIZED_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.0032255454169427718,
+          "u_t_rmse_vs_oracle": 0.018137228867554346,
+          "u_xx_nmse_vs_oracle": 0.00021600572105630862,
+          "u_xx_rmse_vs_oracle": 0.10815881594859476,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "smoothed_finite_difference",
+          "artifact": "derivative_arms/HFXT_LOCALIZED_001/smoothed_finite_difference.npz",
+          "case": "HFXT_LOCALIZED_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.003512444256827558,
+          "u_t_rmse_vs_oracle": 0.018926664027440962,
+          "u_xx_nmse_vs_oracle": 0.04371555471601447,
+          "u_xx_rmse_vs_oracle": 1.5386764050666157,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "nn_pinn_ad_surrogate",
+          "artifact": "derivative_arms/HFXT_LOCALIZED_001/nn_pinn_ad_surrogate.npz",
+          "case": "HFXT_LOCALIZED_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_hat_nmse_vs_observed": 0.6381010147471393,
+          "u_t_nmse_vs_oracle": 0.9720336752356608,
+          "u_t_rmse_vs_oracle": 0.314854574893019,
+          "u_xx_nmse_vs_oracle": 0.996618775659857,
+          "u_xx_rmse_vs_oracle": 7.346725776318314,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "joint_forward_baseline",
+          "artifact": "derivative_arms/HFXT_LOCALIZED_001/joint_forward_baseline.json",
+          "case": "HFXT_LOCALIZED_001",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_hat_nmse_vs_observed": 1.0,
+          "uses_derivative_target": false
+        }
+      ],
+      "case": "HFXT_LOCALIZED_001"
+    },
+    {
+      "arms": [
+        {
+          "arm": "oracle_derivatives",
+          "artifact": "derivative_arms/HFXT_MIXED_001/oracle_derivatives.npz",
+          "case": "HFXT_MIXED_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "oracle_u_t",
+            "oracle_u_xx"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": true,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.0,
+          "u_t_rmse_vs_oracle": 0.0,
+          "u_xx_nmse_vs_oracle": 0.0,
+          "u_xx_rmse_vs_oracle": 0.0,
+          "uses_derivative_target": true
+        },
+        {
+          "arm": "raw_finite_difference",
+          "artifact": "derivative_arms/HFXT_MIXED_001/raw_finite_difference.npz",
+          "case": "HFXT_MIXED_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.0008004903914463963,
+          "u_t_rmse_vs_oracle": 0.022652879815512245,
+          "u_xx_nmse_vs_oracle": 0.0001965326809356514,
+          "u_xx_rmse_vs_oracle": 0.13226334695130165,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "smoothed_finite_difference",
+          "artifact": "derivative_arms/HFXT_MIXED_001/smoothed_finite_difference.npz",
+          "case": "HFXT_MIXED_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.0014535069008587915,
+          "u_t_rmse_vs_oracle": 0.03052487598651051,
+          "u_xx_nmse_vs_oracle": 0.8603552717967716,
+          "u_xx_rmse_vs_oracle": 8.751067450627263,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "nn_pinn_ad_surrogate",
+          "artifact": "derivative_arms/HFXT_MIXED_001/nn_pinn_ad_surrogate.npz",
+          "case": "HFXT_MIXED_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_hat_nmse_vs_observed": 0.1625539307628941,
+          "u_t_nmse_vs_oracle": 0.23531956646295285,
+          "u_t_rmse_vs_oracle": 0.38839566949563653,
+          "u_xx_nmse_vs_oracle": 0.9610185090891806,
+          "u_xx_rmse_vs_oracle": 9.248855521429348,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "joint_forward_baseline",
+          "artifact": "derivative_arms/HFXT_MIXED_001/joint_forward_baseline.json",
+          "case": "HFXT_MIXED_001",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_hat_nmse_vs_observed": 1.0,
+          "uses_derivative_target": false
+        }
+      ],
+      "case": "HFXT_MIXED_001"
+    },
+    {
+      "arms": [
+        {
+          "arm": "oracle_derivatives",
+          "artifact": "derivative_arms/HFXT_POLY_001/oracle_derivatives.npz",
+          "case": "HFXT_POLY_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "oracle_u_t",
+            "oracle_u_xx"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": true,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.0,
+          "u_t_rmse_vs_oracle": 0.0,
+          "u_xx_nmse_vs_oracle": 0.0,
+          "u_xx_rmse_vs_oracle": 0.0,
+          "uses_derivative_target": true
+        },
+        {
+          "arm": "raw_finite_difference",
+          "artifact": "derivative_arms/HFXT_POLY_001/raw_finite_difference.npz",
+          "case": "HFXT_POLY_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 1.3774402723898755e-05,
+          "u_t_rmse_vs_oracle": 0.004052074512590842,
+          "u_xx_nmse_vs_oracle": 8.091645044577218e-05,
+          "u_xx_rmse_vs_oracle": 0.08781582210315692,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "smoothed_finite_difference",
+          "artifact": "derivative_arms/HFXT_POLY_001/smoothed_finite_difference.npz",
+          "case": "HFXT_POLY_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_t_nmse_vs_oracle": 0.001167578577157206,
+          "u_t_rmse_vs_oracle": 0.037306464532538865,
+          "u_xx_nmse_vs_oracle": 0.9790323649364335,
+          "u_xx_rmse_vs_oracle": 9.659460796552898,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "nn_pinn_ad_surrogate",
+          "artifact": "derivative_arms/HFXT_POLY_001/nn_pinn_ad_surrogate.npz",
+          "case": "HFXT_POLY_001",
+          "evaluation_mask": "interior_time_and_space",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_hat_nmse_vs_observed": 0.19048145583879122,
+          "u_t_nmse_vs_oracle": 0.20518143586337628,
+          "u_t_rmse_vs_oracle": 0.494549841559542,
+          "u_xx_nmse_vs_oracle": 0.9483810761958504,
+          "u_xx_rmse_vs_oracle": 9.507050471295715,
+          "uses_derivative_target": false
+        },
+        {
+          "arm": "joint_forward_baseline",
+          "artifact": "derivative_arms/HFXT_POLY_001/joint_forward_baseline.json",
+          "case": "HFXT_POLY_001",
+          "input_keys_read": [
+            "t",
+            "x",
+            "u",
+            "train_mask",
+            "id_test_mask",
+            "ood_mask"
+          ],
+          "reads_hidden_sidecars": false,
+          "reads_oracle_derivatives": false,
+          "reads_true_coefficients": false,
+          "reads_true_formula": false,
+          "u_hat_nmse_vs_observed": 1.0,
+          "uses_derivative_target": false
+        }
+      ],
+      "case": "HFXT_POLY_001"
+    }
+  ],
+  "full_physics_pinn_status": "deferred_first_pass",
+  "generated_at": "2026-06-30T07:20:53.542675Z",
+  "manifest": "derivative_arms/manifest.json",
+  "required_arms": [
+    "oracle_derivatives",
+    "raw_finite_difference",
+    "smoothed_finite_difference",
+    "nn_pinn_ad_surrogate",
+    "joint_forward_baseline"
+  ],
+  "rows": [
+    {
+      "arm": "oracle_derivatives",
+      "artifact": "derivative_arms/HFXT_FOURIER_001/oracle_derivatives.npz",
+      "case": "HFXT_FOURIER_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "oracle_u_t",
+        "oracle_u_xx"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": true,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.0,
+      "u_t_rmse_vs_oracle": 0.0,
+      "u_xx_nmse_vs_oracle": 0.0,
+      "u_xx_rmse_vs_oracle": 0.0,
+      "uses_derivative_target": true
+    },
+    {
+      "arm": "raw_finite_difference",
+      "artifact": "derivative_arms/HFXT_FOURIER_001/raw_finite_difference.npz",
+      "case": "HFXT_FOURIER_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.0019137292019089295,
+      "u_t_rmse_vs_oracle": 0.0629037319788612,
+      "u_xx_nmse_vs_oracle": 5.6367207722780455e-05,
+      "u_xx_rmse_vs_oracle": 0.09263095736629649,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "artifact": "derivative_arms/HFXT_FOURIER_001/smoothed_finite_difference.npz",
+      "case": "HFXT_FOURIER_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.002148850620406425,
+      "u_t_rmse_vs_oracle": 0.06665600538007899,
+      "u_xx_nmse_vs_oracle": 0.7894876530966716,
+      "u_xx_rmse_vs_oracle": 10.962650359579849,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "artifact": "derivative_arms/HFXT_FOURIER_001/nn_pinn_ad_surrogate.npz",
+      "case": "HFXT_FOURIER_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_hat_nmse_vs_observed": 0.20970831586281952,
+      "u_t_nmse_vs_oracle": 0.4331989135710006,
+      "u_t_rmse_vs_oracle": 0.9464111531210879,
+      "u_xx_nmse_vs_oracle": 0.9588801449367195,
+      "u_xx_rmse_vs_oracle": 12.081616744353438,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "joint_forward_baseline",
+      "artifact": "derivative_arms/HFXT_FOURIER_001/joint_forward_baseline.json",
+      "case": "HFXT_FOURIER_001",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_hat_nmse_vs_observed": 1.0,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "oracle_derivatives",
+      "artifact": "derivative_arms/HFXT_LOCALIZED_001/oracle_derivatives.npz",
+      "case": "HFXT_LOCALIZED_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "oracle_u_t",
+        "oracle_u_xx"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": true,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.0,
+      "u_t_rmse_vs_oracle": 0.0,
+      "u_xx_nmse_vs_oracle": 0.0,
+      "u_xx_rmse_vs_oracle": 0.0,
+      "uses_derivative_target": true
+    },
+    {
+      "arm": "raw_finite_difference",
+      "artifact": "derivative_arms/HFXT_LOCALIZED_001/raw_finite_difference.npz",
+      "case": "HFXT_LOCALIZED_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.0032255454169427718,
+      "u_t_rmse_vs_oracle": 0.018137228867554346,
+      "u_xx_nmse_vs_oracle": 0.00021600572105630862,
+      "u_xx_rmse_vs_oracle": 0.10815881594859476,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "artifact": "derivative_arms/HFXT_LOCALIZED_001/smoothed_finite_difference.npz",
+      "case": "HFXT_LOCALIZED_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.003512444256827558,
+      "u_t_rmse_vs_oracle": 0.018926664027440962,
+      "u_xx_nmse_vs_oracle": 0.04371555471601447,
+      "u_xx_rmse_vs_oracle": 1.5386764050666157,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "artifact": "derivative_arms/HFXT_LOCALIZED_001/nn_pinn_ad_surrogate.npz",
+      "case": "HFXT_LOCALIZED_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_hat_nmse_vs_observed": 0.6381010147471393,
+      "u_t_nmse_vs_oracle": 0.9720336752356608,
+      "u_t_rmse_vs_oracle": 0.314854574893019,
+      "u_xx_nmse_vs_oracle": 0.996618775659857,
+      "u_xx_rmse_vs_oracle": 7.346725776318314,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "joint_forward_baseline",
+      "artifact": "derivative_arms/HFXT_LOCALIZED_001/joint_forward_baseline.json",
+      "case": "HFXT_LOCALIZED_001",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_hat_nmse_vs_observed": 1.0,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "oracle_derivatives",
+      "artifact": "derivative_arms/HFXT_MIXED_001/oracle_derivatives.npz",
+      "case": "HFXT_MIXED_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "oracle_u_t",
+        "oracle_u_xx"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": true,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.0,
+      "u_t_rmse_vs_oracle": 0.0,
+      "u_xx_nmse_vs_oracle": 0.0,
+      "u_xx_rmse_vs_oracle": 0.0,
+      "uses_derivative_target": true
+    },
+    {
+      "arm": "raw_finite_difference",
+      "artifact": "derivative_arms/HFXT_MIXED_001/raw_finite_difference.npz",
+      "case": "HFXT_MIXED_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.0008004903914463963,
+      "u_t_rmse_vs_oracle": 0.022652879815512245,
+      "u_xx_nmse_vs_oracle": 0.0001965326809356514,
+      "u_xx_rmse_vs_oracle": 0.13226334695130165,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "artifact": "derivative_arms/HFXT_MIXED_001/smoothed_finite_difference.npz",
+      "case": "HFXT_MIXED_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.0014535069008587915,
+      "u_t_rmse_vs_oracle": 0.03052487598651051,
+      "u_xx_nmse_vs_oracle": 0.8603552717967716,
+      "u_xx_rmse_vs_oracle": 8.751067450627263,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "artifact": "derivative_arms/HFXT_MIXED_001/nn_pinn_ad_surrogate.npz",
+      "case": "HFXT_MIXED_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_hat_nmse_vs_observed": 0.1625539307628941,
+      "u_t_nmse_vs_oracle": 0.23531956646295285,
+      "u_t_rmse_vs_oracle": 0.38839566949563653,
+      "u_xx_nmse_vs_oracle": 0.9610185090891806,
+      "u_xx_rmse_vs_oracle": 9.248855521429348,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "joint_forward_baseline",
+      "artifact": "derivative_arms/HFXT_MIXED_001/joint_forward_baseline.json",
+      "case": "HFXT_MIXED_001",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_hat_nmse_vs_observed": 1.0,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "oracle_derivatives",
+      "artifact": "derivative_arms/HFXT_POLY_001/oracle_derivatives.npz",
+      "case": "HFXT_POLY_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "oracle_u_t",
+        "oracle_u_xx"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": true,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.0,
+      "u_t_rmse_vs_oracle": 0.0,
+      "u_xx_nmse_vs_oracle": 0.0,
+      "u_xx_rmse_vs_oracle": 0.0,
+      "uses_derivative_target": true
+    },
+    {
+      "arm": "raw_finite_difference",
+      "artifact": "derivative_arms/HFXT_POLY_001/raw_finite_difference.npz",
+      "case": "HFXT_POLY_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 1.3774402723898755e-05,
+      "u_t_rmse_vs_oracle": 0.004052074512590842,
+      "u_xx_nmse_vs_oracle": 8.091645044577218e-05,
+      "u_xx_rmse_vs_oracle": 0.08781582210315692,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "smoothed_finite_difference",
+      "artifact": "derivative_arms/HFXT_POLY_001/smoothed_finite_difference.npz",
+      "case": "HFXT_POLY_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_t_nmse_vs_oracle": 0.001167578577157206,
+      "u_t_rmse_vs_oracle": 0.037306464532538865,
+      "u_xx_nmse_vs_oracle": 0.9790323649364335,
+      "u_xx_rmse_vs_oracle": 9.659460796552898,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "nn_pinn_ad_surrogate",
+      "artifact": "derivative_arms/HFXT_POLY_001/nn_pinn_ad_surrogate.npz",
+      "case": "HFXT_POLY_001",
+      "evaluation_mask": "interior_time_and_space",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_hat_nmse_vs_observed": 0.19048145583879122,
+      "u_t_nmse_vs_oracle": 0.20518143586337628,
+      "u_t_rmse_vs_oracle": 0.494549841559542,
+      "u_xx_nmse_vs_oracle": 0.9483810761958504,
+      "u_xx_rmse_vs_oracle": 9.507050471295715,
+      "uses_derivative_target": false
+    },
+    {
+      "arm": "joint_forward_baseline",
+      "artifact": "derivative_arms/HFXT_POLY_001/joint_forward_baseline.json",
+      "case": "HFXT_POLY_001",
+      "input_keys_read": [
+        "t",
+        "x",
+        "u",
+        "train_mask",
+        "id_test_mask",
+        "ood_mask"
+      ],
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "u_hat_nmse_vs_observed": 1.0,
+      "uses_derivative_target": false
+    }
+  ],
+  "strict_version": "strict_fxt_heat_v1",
+  "suite_root": "experiments/09_strict_fxt_heat_benchmark/suite_v1",
+  "weak_form_status": "deferred"
+}

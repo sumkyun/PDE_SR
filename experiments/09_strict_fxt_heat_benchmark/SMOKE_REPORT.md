@@ -33,3 +33,18 @@ python scripts/verify_fxt_heat_suite.py \
   experiments/09_strict_fxt_heat_benchmark/suite_v1 \
   --min-accepted 4
 ```
+
+## G002 derivative-arm smoke
+
+```bash
+python experiments/09_strict_fxt_heat_benchmark/derivative_arms.py \
+  --suite-root experiments/09_strict_fxt_heat_benchmark/suite_v1 \
+  --nn-epochs 80 --nn-hidden 48 --nn-seed 1234 --nn-device cpu
+```
+
+Current generated report:
+`experiments/09_strict_fxt_heat_benchmark/suite_v1/derivative_arms/summary.json`
+with 4 cases × 5 arms: oracle derivatives, raw finite difference, smoothed
+finite difference, NN/PINN-AD surrogate, and joint-forward no-derivative
+baseline. Weak form and full physics-residual PINN are deferred for the first
+pass.

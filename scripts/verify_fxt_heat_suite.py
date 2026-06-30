@@ -35,9 +35,44 @@ MAX_SOURCE_SOLUTION_CORR = 0.985
 MIN_SOURCE_SOLUTION_RESIDUAL = 0.15
 ALLOWED_SOURCE_FAMILIES = {"polynomial", "fourier", "localized", "mixed"}
 ALLOWED_DERIVATIVE_SOURCES = {"oracle_derivatives", "solver_trace"}
-STRICT_UTX_INPUTS = {"u", "t", "x", "harness_config", "finite_difference_config", "smoothing_config"}
-STRICT_UTX_ARMS = {"raw_finite_difference", "raw_fd", "smoothed_finite_difference", "smoothed_fd"}
+STRICT_UTX_INPUTS = {
+    "u",
+    "t",
+    "x",
+    "harness_config",
+    "finite_difference_config",
+    "smoothing_config",
+    "nn_training_config",
+    "forward_solver_config",
+}
+REQUIRED_DERIVATIVE_ARMS = {
+    "oracle_derivatives",
+    "raw_finite_difference",
+    "smoothed_finite_difference",
+    "nn_pinn_ad_surrogate",
+    "joint_forward_baseline",
+}
+STRICT_UTX_ARMS = {
+    "raw_finite_difference",
+    "raw_fd",
+    "smoothed_finite_difference",
+    "smoothed_fd",
+    "nn_pinn_ad_surrogate",
+}
+STRICT_NO_TRUTH_ARMS = STRICT_UTX_ARMS | {"joint_forward_baseline", "joint_forward"}
 NO_DERIVATIVE_TARGET_ARMS = {"joint_forward_baseline", "joint_forward"}
+FORBIDDEN_STRICT_ARM_INPUTS = {
+    "oracle_derivatives",
+    "oracle_derivative",
+    "oracle_u_t",
+    "oracle_u_xx",
+    "true_formula",
+    "source_formula",
+    "coefficients",
+    "metadata_json",
+    "sidecars",
+    "hidden_sidecars",
+}
 FORBIDDEN_LEGACY_TOKENS = ("ID_01", "experiments/06_large_pde", "legacy f(x)", "f(x)-only")
 FORBIDDEN_ROOT_TOKENS = ("experiments/08_fxt_gpu_benchmark", "08_fxt_gpu_benchmark", "ID_01", "experiments/06_large_pde")
 FORBIDDEN_SAMPLER_IMAGE_KINDS = {
@@ -320,22 +355,41 @@ def _assert_derivative_arm_policies(summary: Mapping[str, Any]) -> None:
     arms = summary.get("derivative_arms") or summary.get("arms") or []
     if not isinstance(arms, list):
         raise AssertionError("derivative arms must be a list when present")
+    names = {_lower_text(arm.get("name") or arm.get("derivative_source")) for arm in arms if isinstance(arm, dict)}
+    missing = REQUIRED_DERIVATIVE_ARMS - names
+    if missing:
+        raise AssertionError(f"missing required derivative arms: {sorted(missing)}")
+    for path_key in ("derivative_arms_manifest", "derivative_arms_report"):
+        if summary.get(path_key) is not None:
+            # Existence is checked in verify_fxt_heat_suite_root where root is available.
+            continue
     for arm in arms:
         if not isinstance(arm, dict):
             continue
         name = _lower_text(arm.get("name") or arm.get("derivative_source"))
         allowed_inputs = {_lower_text(item) for item in _sequence(arm.get("allowed_inputs"))}
-        if name in STRICT_UTX_ARMS:
+        if name in STRICT_NO_TRUTH_ARMS:
             if not allowed_inputs:
-                raise AssertionError(f"{name}: strict u,t,x arm must declare allowed_inputs")
+                raise AssertionError(f"{name}: strict u,t,x/no-truth arm must declare allowed_inputs")
+            forbidden_inputs = allowed_inputs & FORBIDDEN_STRICT_ARM_INPUTS
+            if forbidden_inputs:
+                raise AssertionError(f"{name}: forbidden inputs for strict u,t,x arm: {sorted(forbidden_inputs)}")
+            if (
+                arm.get("reads_oracle_derivatives") is True
+                or arm.get("reads_true_formula") is True
+                or arm.get("reads_true_coefficients") is True
+                or arm.get("reads_hidden_sidecars") is True
+            ):
+                raise AssertionError(f"{name}: strict u,t,x/no-truth arm declares forbidden oracle/truth/sidecar access")
+        if name in STRICT_UTX_ARMS:
             extra = allowed_inputs - STRICT_UTX_INPUTS
             if extra:
                 raise AssertionError(f"{name}: forbidden inputs for strict u,t,x arm: {sorted(extra)}")
-            if arm.get("reads_oracle_derivatives") is True or arm.get("reads_true_formula") is True:
-                raise AssertionError(f"{name}: strict u,t,x arm declares forbidden oracle/truth access")
         if name in NO_DERIVATIVE_TARGET_ARMS:
             if arm.get("uses_derivative_target") is True:
                 raise AssertionError(f"{name}: joint-forward baseline must not use derivative target")
+            if arm.get("derivative_fields_emitted") is True:
+                raise AssertionError(f"{name}: joint-forward baseline must not emit derivative fields")
 
 
 def _summary_records(summary: Mapping[str, Any]) -> list[Mapping[str, Any]]:
@@ -378,6 +432,9 @@ def verify_fxt_heat_suite_root(root: Path, *, min_accepted: int = 1) -> dict[str
         raise AssertionError("rejected_count must be non-negative")
     if "rejection_reasons" not in summary and "rejected_by_reason" not in summary:
         raise AssertionError("summary must include rejected suite metadata/rejection reasons")
+    for path_key in ("derivative_arms_manifest", "derivative_arms_report"):
+        if summary.get(path_key) is not None:
+            _assert_path_exists(root, summary[path_key], path_key)
 
     records = _summary_records(summary)
     json_records = sorted((root / "json").glob("*.json"))

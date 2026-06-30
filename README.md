@@ -40,6 +40,8 @@ forcing task:
   `experiments/09_strict_fxt_heat_benchmark/suite_v1`;
 - summary artifact:
   [`experiments/09_strict_fxt_heat_benchmark/suite_v1/summary.json`](experiments/09_strict_fxt_heat_benchmark/suite_v1/summary.json);
+- derivative/baseline arm report:
+  [`experiments/09_strict_fxt_heat_benchmark/suite_v1/derivative_arms/summary.json`](experiments/09_strict_fxt_heat_benchmark/suite_v1/derivative_arms/summary.json);
 - exclusion rule: experiment-08 smoke outputs, historical `f(x)` assets such as
   `ID_01`, and `experiments/06_large_pde` are not benchmark evidence for G001.
 

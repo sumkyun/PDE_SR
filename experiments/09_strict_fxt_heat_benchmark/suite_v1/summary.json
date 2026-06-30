@@ -50,31 +50,113 @@
   "derivative_arms": [
     {
       "allowed_inputs": [
-        "u",
+        "oracle_u_t",
+        "oracle_u_xx",
         "t",
         "x",
-        "finite_difference_config"
+        "u"
       ],
-      "name": "raw_finite_difference",
-      "reads_oracle_derivatives": false,
-      "reads_true_formula": false
+      "kind": "oracle_upper_bound",
+      "name": "oracle_derivatives",
+      "purpose": "upper-bound derivative source for evaluator comparison only",
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": true,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "strict_u_t_x_only": false,
+      "uses_derivative_target": true
     },
     {
       "allowed_inputs": [
         "u",
         "t",
         "x",
-        "smoothing_config"
+        "finite_difference_config"
       ],
-      "name": "smoothed_finite_difference",
+      "finite_difference_config": {
+        "space_second": "gradient_of_gradient_edge_order_2",
+        "time": "numpy_gradient_edge_order_2"
+      },
+      "kind": "strict_observed_derivative",
+      "name": "raw_finite_difference",
+      "reads_hidden_sidecars": false,
       "reads_oracle_derivatives": false,
-      "reads_true_formula": false
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "strict_u_t_x_only": true,
+      "uses_derivative_target": false
     },
     {
+      "allowed_inputs": [
+        "u",
+        "t",
+        "x",
+        "smoothing_config",
+        "finite_difference_config"
+      ],
+      "finite_difference_config": {
+        "space_second": "gradient_of_gradient_edge_order_2",
+        "time": "numpy_gradient_edge_order_2"
+      },
+      "kind": "strict_observed_derivative",
+      "name": "smoothed_finite_difference",
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "smoothing_config": {
+        "filter": "gaussian",
+        "mode": "nearest",
+        "sigma_t": 1.0,
+        "sigma_x": 1.0
+      },
+      "strict_u_t_x_only": true,
+      "uses_derivative_target": false
+    },
+    {
+      "allowed_inputs": [
+        "u",
+        "t",
+        "x",
+        "harness_config",
+        "nn_training_config"
+      ],
+      "full_physics_pinn": false,
+      "kind": "strict_observed_neural_ad_derivative",
+      "name": "nn_pinn_ad_surrogate",
+      "physics_residual_used": false,
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "strict_u_t_x_only": true,
+      "training_target": "observed_u_with_boundary_and_initial_points_only",
+      "trains_neural_surrogate": true,
+      "uses_autodiff_derivatives": true,
+      "uses_derivative_target": false
+    },
+    {
+      "allowed_inputs": [
+        "u",
+        "t",
+        "x",
+        "harness_config",
+        "forward_solver_config"
+      ],
+      "baseline": "zero-forcing forward placeholder; G004 replaces with symbolic joint-forward search",
+      "derivative_fields_emitted": false,
+      "kind": "no_derivative_target_baseline",
       "name": "joint_forward_baseline",
+      "reads_hidden_sidecars": false,
+      "reads_oracle_derivatives": false,
+      "reads_true_coefficients": false,
+      "reads_true_formula": false,
+      "strict_u_t_x_only": true,
       "uses_derivative_target": false
     }
   ],
+  "derivative_arms_manifest": "derivative_arms/manifest.json",
+  "derivative_arms_report": "derivative_arms/summary.json",
   "diversity_diagnostics": {
     "pairwise_source_shape_corr_max": 0.6746889747108241,
     "shape_similarity_threshold": 0.985,
@@ -95,6 +177,7 @@
     "mixed": 1,
     "polynomial": 1
   },
+  "full_physics_pinn_status": "deferred_first_pass",
   "fxt_only": true,
   "gate_policy": {
     "effect_rel_id_min": 0.3,
@@ -125,5 +208,6 @@
   "suite_id": "experiments/09_strict_fxt_heat_benchmark/suite_v1",
   "suite_kind": "strict f(t,x)-only heat benchmark suite",
   "suite_version": "strict_fxt_heat_v1",
-  "uses_legacy_evidence": false
+  "uses_legacy_evidence": false,
+  "weak_form_status": "deferred"
 }

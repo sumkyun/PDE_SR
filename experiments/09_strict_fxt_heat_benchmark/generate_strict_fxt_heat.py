@@ -38,6 +38,74 @@ Array = np.ndarray
 SourceFn = Callable[[Array, Array], Array]
 
 
+def _derivative_arm_specs() -> list[dict[str, Any]]:
+    """G002 derivative/baseline arm policy recorded in generated summaries."""
+
+    return [
+        {
+            "name": "oracle_derivatives",
+            "kind": "oracle_upper_bound",
+            "allowed_inputs": ["oracle_u_t", "oracle_u_xx", "t", "x", "u"],
+            "reads_oracle_derivatives": True,
+            "reads_true_formula": False,
+            "reads_true_coefficients": False,
+            "reads_hidden_sidecars": False,
+            "uses_derivative_target": True,
+            "strict_u_t_x_only": False,
+        },
+        {
+            "name": "raw_finite_difference",
+            "kind": "strict_observed_derivative",
+            "allowed_inputs": ["u", "t", "x", "finite_difference_config"],
+            "reads_oracle_derivatives": False,
+            "reads_true_formula": False,
+            "reads_true_coefficients": False,
+            "reads_hidden_sidecars": False,
+            "uses_derivative_target": False,
+            "strict_u_t_x_only": True,
+        },
+        {
+            "name": "smoothed_finite_difference",
+            "kind": "strict_observed_derivative",
+            "allowed_inputs": ["u", "t", "x", "smoothing_config", "finite_difference_config"],
+            "reads_oracle_derivatives": False,
+            "reads_true_formula": False,
+            "reads_true_coefficients": False,
+            "reads_hidden_sidecars": False,
+            "uses_derivative_target": False,
+            "strict_u_t_x_only": True,
+            "smoothing_config": {"filter": "gaussian", "sigma_t": 1.0, "sigma_x": 1.0, "mode": "nearest"},
+        },
+        {
+            "name": "nn_pinn_ad_surrogate",
+            "kind": "strict_observed_neural_ad_derivative",
+            "allowed_inputs": ["u", "t", "x", "harness_config", "nn_training_config"],
+            "reads_oracle_derivatives": False,
+            "reads_true_formula": False,
+            "reads_true_coefficients": False,
+            "reads_hidden_sidecars": False,
+            "uses_derivative_target": False,
+            "strict_u_t_x_only": True,
+            "trains_neural_surrogate": True,
+            "uses_autodiff_derivatives": True,
+            "full_physics_pinn": False,
+            "physics_residual_used": False,
+        },
+        {
+            "name": "joint_forward_baseline",
+            "kind": "no_derivative_target_baseline",
+            "allowed_inputs": ["u", "t", "x", "harness_config", "forward_solver_config"],
+            "reads_oracle_derivatives": False,
+            "reads_true_formula": False,
+            "reads_true_coefficients": False,
+            "reads_hidden_sidecars": False,
+            "uses_derivative_target": False,
+            "strict_u_t_x_only": True,
+            "derivative_fields_emitted": False,
+        },
+    ]
+
+
 @dataclass(frozen=True)
 class SourceSpec:
     case_id: str
@@ -590,21 +658,9 @@ def generate_suite(
             "test_ood": "2D/{case}_ood.csv and sr/{case}/{case}_test_ood.csv",
         },
         "oracle_derivative_provenance": "sr/{case}/{case}_boundary.json plus npz oracle_u_t/oracle_u_xx generated from heat PDE",
-        "derivative_arms": [
-            {
-                "name": "raw_finite_difference",
-                "allowed_inputs": ["u", "t", "x", "finite_difference_config"],
-                "reads_oracle_derivatives": False,
-                "reads_true_formula": False,
-            },
-            {
-                "name": "smoothed_finite_difference",
-                "allowed_inputs": ["u", "t", "x", "smoothing_config"],
-                "reads_oracle_derivatives": False,
-                "reads_true_formula": False,
-            },
-            {"name": "joint_forward_baseline", "uses_derivative_target": False},
-        ],
+        "derivative_arms": _derivative_arm_specs(),
+        "weak_form_status": "deferred",
+        "full_physics_pinn_status": "deferred_first_pass",
         "does_not_use_legacy_evidence": True,
         "does_not_use_existing_benchmarks": True,
         "uses_legacy_evidence": False,
