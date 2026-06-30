@@ -1,0 +1,191 @@
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from scripts.verify_fxt_heat_suite import verify_fxt_heat_suite_root
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _write_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def _write_csv(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("t/x,0.0,1.0\n0.0,0.1,0.2\n", encoding="utf-8")
+
+
+def _minimal_suite(tmp_path: Path) -> tuple[Path, str]:
+    root = tmp_path / "strict_fxt_heat_v1"
+    name = "HFXT_STRICT_SMOKE_001"
+    _write_csv(root / "2D" / f"{name}.csv")
+    _write_csv(root / "2D" / f"{name}_ood.csv")
+    for split in ("train", "test_id", "test_ood"):
+        _write_csv(root / "sr" / name / f"{name}_{split}.csv")
+    _write_json(
+        root / "sr" / name / f"{name}_boundary.json",
+        {
+            "problem": name,
+            "derivative_source": "oracle_derivatives",
+            "parameter_source": "solver_config",
+        },
+    )
+    _write_json(
+        root / "json" / f"{name}.json",
+        {
+            "name": name,
+            "equation_kind": "heat",
+            "source_type": "f(t,x)-only heat source",
+            "does_not_use_legacy_evidence": True,
+            "excluded_benchmarks": ["ID_01", "experiments/06_large_pde"],
+            "generation": {
+                "source_family": "fourier",
+                "source_formula": "1.5 * sin(pi*x) * cos(2*pi*t)",
+                "source_variables": ["t", "x"],
+                "coefficients": {"a": 1.5},
+                "alpha": 0.01,
+                "beta": 0.03,
+                "gamma": 0.02,
+                "derivative_source": "oracle_derivatives",
+                "parameter_source": "solver_config",
+                "splits": {"train": {"t_max": 0.6}, "ood": {"t_min": 0.6}},
+                "effect_metrics": {
+                    "effect_rel_id": 0.31,
+                    "effect_rel_ood": 0.33,
+                    "effect_rel_late_ood": 0.27,
+                    "source_solution_max_abs_corr": 0.4,
+                    "source_solution_min_shape_residual": 0.7,
+                },
+                "numerical_diagnostics": {
+                    "source_rms": 0.4,
+                    "solution_rms": 0.08,
+                    "solution_max_abs": 1.5,
+                    "growth_ratio": 2.0,
+                },
+            },
+        },
+    )
+    _write_json(
+        root / "sampler_manifest.json",
+        {
+            "calls": [
+                {"iteration": 1, "images": [{"kind": "observed_u"}]},
+                {"iteration": 2, "images": [{"kind": "observed_u"}, {"kind": "previous_f_hat"}]},
+            ]
+        },
+    )
+    _write_json(
+        root / "summary.json",
+        {
+            "benchmark_kind": "strict f(t,x)-only heat benchmark suite",
+            "equation_kind": "heat",
+            "strict_version": "strict_fxt_heat_v1",
+            "does_not_use_legacy_evidence": True,
+            "accepted_count": 1,
+            "accepted": [{"name": name, "source_family": "fourier"}],
+            "rejected_count": 1,
+            "rejection_reasons": {"near_constant_source": 1},
+            "sampler_feedback_manifest": "sampler_manifest.json",
+            "derivative_arms": [
+                {
+                    "name": "raw_finite_difference",
+                    "allowed_inputs": ["u", "t", "x", "finite_difference_config"],
+                    "reads_oracle_derivatives": False,
+                    "reads_true_formula": False,
+                },
+                {"name": "joint_forward_baseline", "uses_derivative_target": False},
+            ],
+        },
+    )
+    return root, name
+
+
+def test_verifier_accepts_minimal_strict_fxt_heat_suite(tmp_path: Path) -> None:
+    root, name = _minimal_suite(tmp_path)
+
+    report = verify_fxt_heat_suite_root(root, min_accepted=1)
+
+    assert report["ok"] is True
+    assert report["accepted_count"] == 1
+    assert report["problems"] == [name]
+    assert report["legacy_evidence_used"] is False
+
+
+def test_verifier_cli_smoke_accepts_minimal_suite(tmp_path: Path) -> None:
+    root, _ = _minimal_suite(tmp_path)
+
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "verify_fxt_heat_suite.py"), str(root), "--min-accepted", "1"],
+        cwd=ROOT,
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+
+    assert '"ok": true' in proc.stdout
+    assert '"legacy_evidence_used": false' in proc.stdout
+
+
+def test_verifier_rejects_fx_only_formula(tmp_path: Path) -> None:
+    root, name = _minimal_suite(tmp_path)
+    meta_path = root / "json" / f"{name}.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["generation"]["source_formula"] = "sin(pi*x) + x**2"
+    meta["generation"]["source_variables"] = ["x"]
+    _write_json(meta_path, meta)
+
+    with pytest.raises(AssertionError, match="depend on both t and x"):
+        verify_fxt_heat_suite_root(root)
+
+
+def test_verifier_rejects_missing_gate_diagnostics(tmp_path: Path) -> None:
+    root, name = _minimal_suite(tmp_path)
+    meta_path = root / "json" / f"{name}.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    del meta["generation"]["effect_metrics"]["effect_rel_ood"]
+    _write_json(meta_path, meta)
+
+    with pytest.raises(AssertionError, match="effect_rel_ood"):
+        verify_fxt_heat_suite_root(root)
+
+
+def test_verifier_rejects_legacy_benchmark_evidence(tmp_path: Path) -> None:
+    root, name = _minimal_suite(tmp_path)
+    meta_path = root / "json" / f"{name}.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["generation"]["source_benchmark"] = "ID_01 legacy f(x) benchmark"
+    _write_json(meta_path, meta)
+
+    with pytest.raises(AssertionError, match="forbidden legacy evidence"):
+        verify_fxt_heat_suite_root(root)
+
+
+def test_verifier_rejects_forbidden_sampler_images(tmp_path: Path) -> None:
+    root, _ = _minimal_suite(tmp_path)
+    _write_json(
+        root / "sampler_manifest.json",
+        {"calls": [{"iteration": 1, "images": [{"kind": "observed_u"}, {"kind": "true_f"}]}]},
+    )
+
+    with pytest.raises(AssertionError, match="forbidden image kinds"):
+        verify_fxt_heat_suite_root(root)
+
+
+def test_verifier_rejects_raw_fd_oracle_leakage(tmp_path: Path) -> None:
+    root, _ = _minimal_suite(tmp_path)
+    summary_path = root / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary["derivative_arms"][0]["allowed_inputs"].append("oracle_derivatives")
+    summary["derivative_arms"][0]["reads_oracle_derivatives"] = True
+    _write_json(summary_path, summary)
+
+    with pytest.raises(AssertionError, match="forbidden inputs|forbidden oracle"):
+        verify_fxt_heat_suite_root(root)
