@@ -1,0 +1,136 @@
+{
+  "alpha": 0.022,
+  "artifacts": {
+    "arrays": "npz/HFXT_MIXED_001.npz",
+    "ood_grid": "2D/HFXT_MIXED_001_ood.csv",
+    "oracle_provenance": "sr/HFXT_MIXED_001/HFXT_MIXED_001_boundary.json",
+    "sr_test_id": "sr/HFXT_MIXED_001/HFXT_MIXED_001_test_id.csv",
+    "sr_test_ood": "sr/HFXT_MIXED_001/HFXT_MIXED_001_test_ood.csv",
+    "sr_train": "sr/HFXT_MIXED_001/HFXT_MIXED_001_train.csv",
+    "test_id_grid": "2D/HFXT_MIXED_001_test_id.csv",
+    "train_grid": "2D/HFXT_MIXED_001.csv"
+  },
+  "beta": -0.03,
+  "case_id": "HFXT_MIXED_001",
+  "coefficients": {
+    "cos_2pi_x": 0.25,
+    "cross_mode": 0.42,
+    "envelope": 4.2,
+    "linear_t": 0.45,
+    "sin_2p5pi_t": 0.55
+  },
+  "data_source": "standalone_strict_fxt_heat_generator_v1",
+  "derivative_source": "oracle_derivatives",
+  "does_not_use_existing_benchmarks": true,
+  "does_not_use_legacy_evidence": true,
+  "effect_bucket": "mixed_scale_id_ood_forcing",
+  "equation": "u_t = alpha*u_xx + beta*u + gamma*f(t,x)",
+  "equation_kind": "heat",
+  "excluded_benchmarks": [
+    "ID_01",
+    "experiments/06_large_pde",
+    "legacy f(x)-only corpora"
+  ],
+  "family_bucket": "mixed",
+  "fxt_only": true,
+  "gamma": 0.85,
+  "gate_diagnostics": {
+    "effect_rel_id": 1.0,
+    "effect_rel_late_ood": 1.0,
+    "effect_rel_ood": 1.0,
+    "growth_ratio": 1.8903696038580122,
+    "solution_max_abs": 1.570286736828879,
+    "solution_rms": 0.3321093758880864,
+    "source_rms": 0.9889247855038253,
+    "source_solution_max_abs_corr": 0.28285998469073353,
+    "source_solution_min_shape_residual": 0.9591612111948429,
+    "space_variance_mean": 0.1976882409899769,
+    "time_variance_mean": 0.10506797838385122
+  },
+  "generation": {
+    "alpha": 0.022,
+    "beta": -0.03,
+    "coefficients": {
+      "cos_2pi_x": 0.25,
+      "cross_mode": 0.42,
+      "envelope": 4.2,
+      "linear_t": 0.45,
+      "sin_2p5pi_t": 0.55
+    },
+    "derivative_source": "oracle_derivatives",
+    "effect_metrics": {
+      "effect_rel_id": 1.0,
+      "effect_rel_late_ood": 1.0,
+      "effect_rel_ood": 1.0,
+      "source_solution_max_abs_corr": 0.28285998469073353,
+      "source_solution_min_shape_residual": 0.9591612111948429
+    },
+    "gamma": 0.85,
+    "numerical_diagnostics": {
+      "growth_ratio": 1.8903696038580122,
+      "solution_max_abs": 1.570286736828879,
+      "solution_rms": 0.3321093758880864,
+      "source_rms": 0.9889247855038253
+    },
+    "parameter_source": "generator_config",
+    "source_family": "mixed",
+    "source_formula": "4.2*x*(1-x)*(1+0.25*cos(2*pi*x))*(1.2+0.45*t+0.55*sin(2.5*pi*t))+0.42*sin(2*pi*x)*sin(pi*t)",
+    "source_variables": [
+      "t",
+      "x"
+    ],
+    "splits": {
+      "ood": {
+        "mask": "t > t_train_end"
+      },
+      "test_id": {
+        "mask": "0.70*t_train_end < t <= t_train_end"
+      },
+      "train": {
+        "mask": "t <= 0.70*t_train_end"
+      }
+    }
+  },
+  "name": "HFXT_MIXED_001",
+  "parameter_source": "generator_config",
+  "parameters": {
+    "alpha": 0.022,
+    "beta": -0.03,
+    "boundary_condition": "zero_dirichlet",
+    "gamma": 0.85
+  },
+  "provenance": {
+    "generator_path": "experiments/09_strict_fxt_heat_benchmark/generate_strict_fxt_heat.py",
+    "input_data_sources": [
+      "closed_form_f_t_x_formulas",
+      "local_heat_solver"
+    ],
+    "legacy_paths_read": [],
+    "oracle_derivative_provenance": "computed from generated heat PDE fields: u_t=alpha*u_xx+beta*u+gamma*f(t,x)"
+  },
+  "shape_bucket": "polynomial_fourier_modulated",
+  "source_family": "mixed",
+  "source_formula": "4.2*x*(1-x)*(1+0.25*cos(2*pi*x))*(1.2+0.45*t+0.55*sin(2.5*pi*t))+0.42*sin(2*pi*x)*sin(pi*t)",
+  "source_type": "f(t,x)-only heat source",
+  "source_variables": [
+    "t",
+    "x"
+  ],
+  "splits": {
+    "ood": {
+      "t_max": 1.6,
+      "t_min": 1.024
+    },
+    "test_id": {
+      "t_max": 1.0,
+      "t_min": 0.7000000000000001
+    },
+    "train": {
+      "t_max": 0.7000000000000001,
+      "t_min": 0.0
+    }
+  },
+  "strict_version": "strict_fxt_heat_v1",
+  "time_space_formula": "4.2*x*(1-x)*(1+0.25*cos(2*pi*x))*(1.2+0.45*t+0.55*sin(2.5*pi*t))+0.42*sin(2*pi*x)*sin(pi*t)",
+  "uses_legacy_evidence": false
+}

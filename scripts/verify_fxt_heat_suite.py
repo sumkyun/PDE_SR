@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 STRICT_FXT_VERSION = "strict_fxt_heat_v1"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_SUITE_ROOT = REPO_ROOT / "experiments" / "09_strict_fxt_heat_benchmark" / "suite_v1"
 REQUIRED_EFFECT_THRESHOLDS = {
     "effect_rel_id": 0.30,
     "effect_rel_ood": 0.30,
@@ -37,6 +39,7 @@ STRICT_UTX_INPUTS = {"u", "t", "x", "harness_config", "finite_difference_config"
 STRICT_UTX_ARMS = {"raw_finite_difference", "raw_fd", "smoothed_finite_difference", "smoothed_fd"}
 NO_DERIVATIVE_TARGET_ARMS = {"joint_forward_baseline", "joint_forward"}
 FORBIDDEN_LEGACY_TOKENS = ("ID_01", "experiments/06_large_pde", "legacy f(x)", "f(x)-only")
+FORBIDDEN_ROOT_TOKENS = ("experiments/08_fxt_gpu_benchmark", "08_fxt_gpu_benchmark", "ID_01", "experiments/06_large_pde")
 FORBIDDEN_SAMPLER_IMAGE_KINDS = {
     "true_f",
     "true_q",
@@ -340,10 +343,18 @@ def _summary_records(summary: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     return [item for item in _sequence(accepted) if isinstance(item, dict)]
 
 
+def _assert_allowed_suite_root(root: Path) -> None:
+    normalized = root.as_posix()
+    forbidden = [token for token in FORBIDDEN_ROOT_TOKENS if token in normalized]
+    if forbidden:
+        raise AssertionError(f"suite root uses forbidden legacy location tokens: {forbidden}")
+
+
 def verify_fxt_heat_suite_root(root: Path, *, min_accepted: int = 1) -> dict[str, Any]:
     """Validate a strict f(t,x)-only heat suite root and return a compact report."""
 
     root = root.resolve()
+    _assert_allowed_suite_root(root)
     summary_path = root / "summary.json"
     if not summary_path.exists():
         raise AssertionError(f"missing summary.json under {root}")
@@ -405,7 +416,13 @@ def verify_fxt_heat_suite_root(root: Path, *, min_accepted: int = 1) -> dict[str
 
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite_root", type=Path, help="strict f(t,x) heat suite root to verify")
+    parser.add_argument(
+        "suite_root",
+        type=Path,
+        nargs="?",
+        default=DEFAULT_SUITE_ROOT,
+        help="strict f(t,x) heat suite root to verify (default: experiments/09_strict_fxt_heat_benchmark/suite_v1)",
+    )
     parser.add_argument("--min-accepted", type=int, default=1)
     return parser.parse_args(argv)
 

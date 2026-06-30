@@ -1,0 +1,26 @@
+{
+  "records": [
+    {
+      "accepted": false,
+      "case_id": "REJECT_FX_ONLY_STATIC_001",
+      "rejection_reason": "source_not_time_dependent",
+      "source_family": "polynomial",
+      "source_formula": "x*(1-x)",
+      "source_variables": [
+        "x"
+      ]
+    },
+    {
+      "accepted": false,
+      "case_id": "REJECT_NEAR_ZERO_001",
+      "rejection_reason": "source_rms_below_min",
+      "source_family": "fourier",
+      "source_formula": "1e-9*sin(pi*x)*sin(pi*t)",
+      "source_variables": [
+        "t",
+        "x"
+      ]
+    }
+  ],
+  "rejected_count": 2
+}

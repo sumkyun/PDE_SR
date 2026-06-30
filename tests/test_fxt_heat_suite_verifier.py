@@ -134,6 +134,16 @@ def test_verifier_cli_smoke_accepts_minimal_suite(tmp_path: Path) -> None:
     assert '"legacy_evidence_used": false' in proc.stdout
 
 
+def test_verifier_rejects_legacy_08_root_even_with_valid_artifacts(tmp_path: Path) -> None:
+    root, _ = _minimal_suite(tmp_path)
+    legacy_root = tmp_path / "experiments" / "08_fxt_gpu_benchmark"
+    legacy_root.parent.mkdir(parents=True, exist_ok=True)
+    root.rename(legacy_root)
+
+    with pytest.raises(AssertionError, match="forbidden legacy location"):
+        verify_fxt_heat_suite_root(legacy_root)
+
+
 def test_verifier_rejects_fx_only_formula(tmp_path: Path) -> None:
     root, name = _minimal_suite(tmp_path)
     meta_path = root / "json" / f"{name}.json"

@@ -1,0 +1,129 @@
+{
+  "accepted": [
+    {
+      "effect_bucket": "persistent_id_ood_forcing",
+      "effect_rel_id": 1.0,
+      "effect_rel_late_ood": 1.0,
+      "effect_rel_ood": 1.0,
+      "metadata": "json/HFXT_POLY_001.json",
+      "name": "HFXT_POLY_001",
+      "shape_bucket": "smooth_polynomial_space_time_product",
+      "source_family": "polynomial",
+      "source_formula": "4.8*(1+0.35*t+0.18*t^2)*x*(1-x)*(1+0.45*(x-0.5))"
+    },
+    {
+      "effect_bucket": "oscillatory_id_ood_forcing",
+      "effect_rel_id": 1.0,
+      "effect_rel_late_ood": 1.0,
+      "effect_rel_ood": 1.0,
+      "metadata": "json/HFXT_FOURIER_001.json",
+      "name": "HFXT_FOURIER_001",
+      "shape_bucket": "multi_mode_fourier_time_space",
+      "source_family": "fourier",
+      "source_formula": "1.7*sin(pi*x)*(1.1+sin(2*pi*t))+0.65*sin(3*pi*x)*cos(1.5*pi*t)"
+    },
+    {
+      "effect_bucket": "localized_id_and_ood_bumps",
+      "effect_rel_id": 1.0,
+      "effect_rel_late_ood": 1.0,
+      "effect_rel_ood": 1.0,
+      "metadata": "json/HFXT_LOCALIZED_001.json",
+      "name": "HFXT_LOCALIZED_001",
+      "shape_bucket": "two_time_space_gaussian_bumps",
+      "source_family": "localized",
+      "source_formula": "6*x*(1-x)*(exp(-((t-0.52)^2/0.055+(x-0.32)^2/0.030))-0.70*exp(-((t-1.18)^2/0.075+(x-0.70)^2/0.045)))"
+    },
+    {
+      "effect_bucket": "mixed_scale_id_ood_forcing",
+      "effect_rel_id": 1.0,
+      "effect_rel_late_ood": 1.0,
+      "effect_rel_ood": 1.0,
+      "metadata": "json/HFXT_MIXED_001.json",
+      "name": "HFXT_MIXED_001",
+      "shape_bucket": "polynomial_fourier_modulated",
+      "source_family": "mixed",
+      "source_formula": "4.2*x*(1-x)*(1+0.25*cos(2*pi*x))*(1.2+0.45*t+0.55*sin(2.5*pi*t))+0.42*sin(2*pi*x)*sin(pi*t)"
+    }
+  ],
+  "accepted_count": 4,
+  "benchmark_kind": "strict f(t,x)-only heat benchmark suite",
+  "derivative_arms": [
+    {
+      "allowed_inputs": [
+        "u",
+        "t",
+        "x",
+        "finite_difference_config"
+      ],
+      "name": "raw_finite_difference",
+      "reads_oracle_derivatives": false,
+      "reads_true_formula": false
+    },
+    {
+      "allowed_inputs": [
+        "u",
+        "t",
+        "x",
+        "smoothing_config"
+      ],
+      "name": "smoothed_finite_difference",
+      "reads_oracle_derivatives": false,
+      "reads_true_formula": false
+    },
+    {
+      "name": "joint_forward_baseline",
+      "uses_derivative_target": false
+    }
+  ],
+  "diversity_diagnostics": {
+    "pairwise_source_shape_corr_max": 0.6746889747108241,
+    "shape_similarity_threshold": 0.985,
+    "unique_source_skeletons": 4
+  },
+  "does_not_use_existing_benchmarks": true,
+  "does_not_use_legacy_evidence": true,
+  "equation": "u_t = alpha*u_xx + beta*u + gamma*f(t,x)",
+  "equation_kind": "heat",
+  "excluded_benchmarks": [
+    "ID_01",
+    "experiments/06_large_pde",
+    "legacy f(x)-only corpora"
+  ],
+  "families": {
+    "fourier": 1,
+    "localized": 1,
+    "mixed": 1,
+    "polynomial": 1
+  },
+  "fxt_only": true,
+  "gate_policy": {
+    "effect_rel_id_min": 0.3,
+    "effect_rel_late_ood_min": 0.25,
+    "effect_rel_ood_min": 0.3,
+    "max_abs_solution": 25.0,
+    "max_growth_ratio": 12.0,
+    "min_solution_rms": 0.02,
+    "min_source_rms": 0.2,
+    "source_solution_corr_max": 0.985,
+    "source_solution_residual_min": 0.15
+  },
+  "generated_at": "2026-06-30T07:11:35.184964Z",
+  "generator": "experiments/09_strict_fxt_heat_benchmark/generate_strict_fxt_heat.py",
+  "legacy_paths_read": [],
+  "oracle_derivative_provenance": "sr/{case}/{case}_boundary.json plus npz oracle_u_t/oracle_u_xx generated from heat PDE",
+  "rejected_count": 2,
+  "rejection_reasons": {
+    "source_not_time_dependent": 1,
+    "source_rms_below_min": 1
+  },
+  "splits": {
+    "test_id": "2D/{case}_test_id.csv and sr/{case}/{case}_test_id.csv",
+    "test_ood": "2D/{case}_ood.csv and sr/{case}/{case}_test_ood.csv",
+    "train": "2D/{case}.csv and sr/{case}/{case}_train.csv"
+  },
+  "strict_version": "strict_fxt_heat_v1",
+  "suite_id": "experiments/09_strict_fxt_heat_benchmark/suite_v1",
+  "suite_kind": "strict f(t,x)-only heat benchmark suite",
+  "suite_version": "strict_fxt_heat_v1",
+  "uses_legacy_evidence": false
+}

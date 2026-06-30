@@ -1,0 +1,132 @@
+{
+  "alpha": 0.018,
+  "artifacts": {
+    "arrays": "npz/HFXT_FOURIER_001.npz",
+    "ood_grid": "2D/HFXT_FOURIER_001_ood.csv",
+    "oracle_provenance": "sr/HFXT_FOURIER_001/HFXT_FOURIER_001_boundary.json",
+    "sr_test_id": "sr/HFXT_FOURIER_001/HFXT_FOURIER_001_test_id.csv",
+    "sr_test_ood": "sr/HFXT_FOURIER_001/HFXT_FOURIER_001_test_ood.csv",
+    "sr_train": "sr/HFXT_FOURIER_001/HFXT_FOURIER_001_train.csv",
+    "test_id_grid": "2D/HFXT_FOURIER_001_test_id.csv",
+    "train_grid": "2D/HFXT_FOURIER_001.csv"
+  },
+  "beta": -0.025,
+  "case_id": "HFXT_FOURIER_001",
+  "coefficients": {
+    "sin_2pi_t": 1.0,
+    "sin_3pi_x_cos_1p5pi_t": 0.65,
+    "sin_pi_x": 1.7
+  },
+  "data_source": "standalone_strict_fxt_heat_generator_v1",
+  "derivative_source": "oracle_derivatives",
+  "does_not_use_existing_benchmarks": true,
+  "does_not_use_legacy_evidence": true,
+  "effect_bucket": "oscillatory_id_ood_forcing",
+  "equation": "u_t = alpha*u_xx + beta*u + gamma*f(t,x)",
+  "equation_kind": "heat",
+  "excluded_benchmarks": [
+    "ID_01",
+    "experiments/06_large_pde",
+    "legacy f(x)-only corpora"
+  ],
+  "family_bucket": "fourier",
+  "fxt_only": true,
+  "gamma": 0.9,
+  "gate_diagnostics": {
+    "effect_rel_id": 1.0,
+    "effect_rel_late_ood": 1.0,
+    "effect_rel_ood": 1.0,
+    "growth_ratio": 1.834009583341268,
+    "solution_max_abs": 2.5382498074573214,
+    "solution_rms": 0.6730671950316685,
+    "source_rms": 1.8246104843160649,
+    "source_solution_max_abs_corr": 0.12966011739820696,
+    "source_solution_min_shape_residual": 0.991558497495878,
+    "space_variance_mean": 0.5507087916648018,
+    "time_variance_mean": 0.7269107052124238
+  },
+  "generation": {
+    "alpha": 0.018,
+    "beta": -0.025,
+    "coefficients": {
+      "sin_2pi_t": 1.0,
+      "sin_3pi_x_cos_1p5pi_t": 0.65,
+      "sin_pi_x": 1.7
+    },
+    "derivative_source": "oracle_derivatives",
+    "effect_metrics": {
+      "effect_rel_id": 1.0,
+      "effect_rel_late_ood": 1.0,
+      "effect_rel_ood": 1.0,
+      "source_solution_max_abs_corr": 0.12966011739820696,
+      "source_solution_min_shape_residual": 0.991558497495878
+    },
+    "gamma": 0.9,
+    "numerical_diagnostics": {
+      "growth_ratio": 1.834009583341268,
+      "solution_max_abs": 2.5382498074573214,
+      "solution_rms": 0.6730671950316685,
+      "source_rms": 1.8246104843160649
+    },
+    "parameter_source": "generator_config",
+    "source_family": "fourier",
+    "source_formula": "1.7*sin(pi*x)*(1.1+sin(2*pi*t))+0.65*sin(3*pi*x)*cos(1.5*pi*t)",
+    "source_variables": [
+      "t",
+      "x"
+    ],
+    "splits": {
+      "ood": {
+        "mask": "t > t_train_end"
+      },
+      "test_id": {
+        "mask": "0.70*t_train_end < t <= t_train_end"
+      },
+      "train": {
+        "mask": "t <= 0.70*t_train_end"
+      }
+    }
+  },
+  "name": "HFXT_FOURIER_001",
+  "parameter_source": "generator_config",
+  "parameters": {
+    "alpha": 0.018,
+    "beta": -0.025,
+    "boundary_condition": "zero_dirichlet",
+    "gamma": 0.9
+  },
+  "provenance": {
+    "generator_path": "experiments/09_strict_fxt_heat_benchmark/generate_strict_fxt_heat.py",
+    "input_data_sources": [
+      "closed_form_f_t_x_formulas",
+      "local_heat_solver"
+    ],
+    "legacy_paths_read": [],
+    "oracle_derivative_provenance": "computed from generated heat PDE fields: u_t=alpha*u_xx+beta*u+gamma*f(t,x)"
+  },
+  "shape_bucket": "multi_mode_fourier_time_space",
+  "source_family": "fourier",
+  "source_formula": "1.7*sin(pi*x)*(1.1+sin(2*pi*t))+0.65*sin(3*pi*x)*cos(1.5*pi*t)",
+  "source_type": "f(t,x)-only heat source",
+  "source_variables": [
+    "t",
+    "x"
+  ],
+  "splits": {
+    "ood": {
+      "t_max": 1.6,
+      "t_min": 1.024
+    },
+    "test_id": {
+      "t_max": 1.0,
+      "t_min": 0.7000000000000001
+    },
+    "train": {
+      "t_max": 0.7000000000000001,
+      "t_min": 0.0
+    }
+  },
+  "strict_version": "strict_fxt_heat_v1",
+  "time_space_formula": "1.7*sin(pi*x)*(1.1+sin(2*pi*t))+0.65*sin(3*pi*x)*cos(1.5*pi*t)",
+  "uses_legacy_evidence": false
+}

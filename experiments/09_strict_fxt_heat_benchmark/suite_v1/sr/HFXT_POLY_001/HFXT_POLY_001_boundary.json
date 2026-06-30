@@ -1,0 +1,12 @@
+{
+  "boundary_condition": "zero_dirichlet",
+  "derivative_source": "oracle_derivatives",
+  "does_not_use_legacy_evidence": true,
+  "oracle_fields": [
+    "oracle_u_t",
+    "oracle_u_xx",
+    "oracle_u_x"
+  ],
+  "parameter_source": "generator_config",
+  "problem": "HFXT_POLY_001"
+}

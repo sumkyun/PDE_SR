@@ -1,5 +1,3 @@
-<!-- markdownlint-disable MD013 MD060 -->
-
 # f(t,x) GPU benchmark smoke report
 
 Status: smoke_pass
@@ -10,13 +8,10 @@ Status: smoke_pass
 - PDE form: `u_t = alpha*u_xx + beta*u + q(t,x)`, with `q(t,x) = gamma * f(t,x)`.
 - Unknowns: `alpha`, `beta`, `lambda`, and `gamma` are treated as unknown; `gamma` and `f` are scale-ambiguous, so the primary scored target is `q(t,x)`.
 - Excluded / not used as benchmark evidence: `ID_01` and `experiments/06_large_pde` historical `f(x)` assets.
-- Acceptance criteria: both oracle derivative and raw `u,t,x` finite-difference arms must report q-NMSE; summaries must carry `does_not_use_existing_benchmarks=true` and the explicit exclusion list.
 
 ## Environment / device evidence
 
 - Metrics JSON: `experiments/08_fxt_gpu_benchmark/reports/leader_gpu_smoke.json`.
-- Reproducible CPU/auto smoke JSON path: `experiments/08_fxt_gpu_benchmark/reports/smoke_report.json`.
-- Dataset provenance artifacts: `experiments/08_fxt_gpu_benchmark/datasets/poly_even_modes.{npz,json}` and `experiments/08_fxt_gpu_benchmark/datasets/oscillatory_even_modes.{npz,json}`.
 - Torch available: `True`.
 - CUDA used by smoke: `True`.
 - Leader CUDA check: `torch 2.11.0+cu128`, device0 `NVIDIA RTX A6000`.
