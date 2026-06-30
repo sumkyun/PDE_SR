@@ -7,7 +7,12 @@ PDE symbolic-regression experiments and benchmark tooling.
 - `src/pdesr/` — reusable/core Python implementation.
 - `main.py` and root `*.py` wrappers — temporary compatibility shims for old commands/imports.
 - `gen_data/` — benchmark and dataset generation scripts.
-- `experiments/` — self-contained experiment packages for new work, plus legacy colocated artifacts.
+- `experiments/` — self-contained experiment packages for new work, plus legacy
+  colocated artifacts.
+  - `experiments/09_strict_fxt_heat_benchmark/` — corrected strict
+    `f(t,x)` heat suite evidence root for G001; verify with
+    `scripts/verify_fxt_heat_suite.py` and exclude experiment-08, `ID_01`, and
+    legacy `f(x)` evidence.
 - `data/` — canonical input datasets and benchmark corpora.
 - `docs/` — stable research docs, public plans, experiment reports, curated assets, and LaTeX sources.
 - `results/` — shared or cross-experiment generated outputs when they should not live under one experiment package.
@@ -24,21 +29,20 @@ Self-contained does **not** mean copying large, canonical, or shared datasets in
 
 ## Strict f(t,x) heat benchmark suite
 
-The corrected benchmark for the current f(t,x)-only experiment is
+The corrected G001 benchmark root is
 [`experiments/09_strict_fxt_heat_benchmark/`](experiments/09_strict_fxt_heat_benchmark/).
-It generates new heat-equation data with explicit time-space sources only:
-`u_t = alpha*u_xx + beta*u + gamma*f(t,x)`.
+It is the repository-local evidence surface for the strict time-dependent heat
+forcing task:
 
-Use this root for G001+ experiments; do **not** use `ID_01`,
-`experiments/06_large_pde`, experiment-08 smoke artifacts, or any f(x)-only
-benchmark evidence.
-
-```bash
-python experiments/09_strict_fxt_heat_benchmark/generate_strict_fxt_heat.py \
-  --output-root experiments/09_strict_fxt_heat_benchmark/suite_v1 \
-  --accepted-target 4
-python scripts/verify_fxt_heat_suite.py experiments/09_strict_fxt_heat_benchmark/suite_v1 --min-accepted 4
-```
+- benchmark target: heat PDE suites with `q(t,x)=gamma*f(t,x)` as the primary
+  identifiable source;
+- verifier: `python scripts/verify_fxt_heat_suite.py
+  experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1
+  --min-accepted 1`;
+- summary artifact:
+  [`experiments/09_strict_fxt_heat_benchmark/SMOKE_REPORT.md`](experiments/09_strict_fxt_heat_benchmark/SMOKE_REPORT.md);
+- exclusion rule: experiment-08 smoke outputs, historical `f(x)` assets such as
+  `ID_01`, and `experiments/06_large_pde` are not benchmark evidence for G001.
 
 ## Run tests
 

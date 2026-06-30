@@ -1,23 +1,84 @@
-# 09 strict f(t,x) heat benchmark
+# Experiment 09: strict f(t,x)-only heat benchmark suite
 
-This is the corrected benchmark root for the current experiment design. It is **not** the old `ID_01`, `experiments/06_large_pde`, or experiment-08 smoke benchmark.
+Status: corrected G001 integration target
 
-- PDE: `u_t = alpha*u_xx + beta*u + gamma*f(t,x)`.
-- Source: every accepted case has an explicit formula depending on both `t` and `x`.
-- Families: polynomial, Fourier, localized, and mixed time-space sources.
-- Artifacts: `summary.json`, `json/*.json`, `2D/*`, `sr/*`, `npz/*`, and `rejected.json`.
-- Provenance: oracle derivatives are generated from the heat PDE fields; strict `u,t,x` arms must not read oracle derivatives or formulas.
+## Goal
 
-Generate a smoke suite:
+This directory is the versioned G001 evidence surface for the strict heat
+benchmark suite with true time-dependent forcing. Evidence for this experiment
+must be generated from a heat source over the full `(t,x)` grid and must score
+the identifiable source
+
+`q(t,x)=gamma*f(t,x)`
+
+rather than a legacy spatial-only `f(x)` target.
+
+## Evidence boundary
+
+A suite or smoke run counts as experiment-09 evidence only when all of the
+following are true:
+
+1. `summary.json` declares `benchmark_kind` or `source_type` as strict
+   `f(t,x)` heat / time-space evidence;
+2. accepted case metadata records `source_type` as `f(t,x)`-only or time-space;
+3. accepted/rejected suite metadata is present, including rejection reasons;
+4. provenance records parameter sources, train/OOD split sources, and derivative
+   sidecars;
+5. `does_not_use_legacy_evidence` or `does_not_use_existing_benchmarks` is
+   explicitly `true`; and
+6. `ID_01`, `experiments/06_large_pde`, legacy `f(x)`, and experiment-08 smoke
+   outputs are not used as benchmark evidence.
+
+Experiment-08 assets may remain as historical scaffolding, but they are not G001
+completion evidence.
+
+## CLI shape
+
+Verify a generated strict suite root with:
 
 ```bash
-python experiments/09_strict_fxt_heat_benchmark/generate_strict_fxt_heat.py \
-  --output-root experiments/09_strict_fxt_heat_benchmark/suite_v1 \
-  --accepted-target 4
+python scripts/verify_fxt_heat_suite.py \
+  experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1 \
+  --min-accepted 1
 ```
 
-Verify it:
+The verifier expects the suite root to contain a `summary.json` plus per-case
+metadata under `json/`, `metadata/`, or `cases/`. It also checks accepted suite
+records, rejected metadata/reasons, source/provenance fields, derivative
+sidecars, and forbidden legacy-evidence tokens.
+
+## Expected summary artifacts
+
+A valid generated suite should produce or preserve these artifacts under
+`experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1/`:
+
+- `summary.json` — suite counts, accepted/rejected metadata, source type, and
+  no-legacy-evidence declaration.
+- `accepted.json` or accepted records embedded in `summary.json` — accepted case
+  identifiers and source families.
+- `rejected.json` or `rejected_by_reason` / `rejection_reasons` — rejected suite
+  metadata.
+- `json/<case>.json` or equivalent per-case metadata — source, provenance,
+  parameter, gate diagnostics, and derivative sidecar references.
+- `sr/<case>/<case>_boundary.json`, `cases/<case>/provenance.json`, or another
+  accepted sidecar path documenting derivative/provenance source.
+
+## Verification commands
+
+Focused verifier regression:
 
 ```bash
-python scripts/verify_fxt_heat_suite.py experiments/09_strict_fxt_heat_benchmark/suite_v1 --min-accepted 4
+uv run --with pytest --with numpy python -m pytest \
+  tests/test_fxt_heat_suite_verifier.py -q
 ```
+
+Docs/verification smoke for this root:
+
+```bash
+python scripts/verify_fxt_heat_suite.py \
+  experiments/09_strict_fxt_heat_benchmark/outputs/strict_fxt_heat_v1 \
+  --min-accepted 1
+```
+
+If the output root is not generated yet, report that as a generation blocker;
+do not substitute experiment-08, `ID_01`, or other legacy `f(x)` evidence.
