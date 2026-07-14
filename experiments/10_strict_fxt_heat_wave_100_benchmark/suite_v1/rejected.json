@@ -1,0 +1,125 @@
+{
+  "records": [
+    {
+      "accepted": false,
+      "attempted_scales": [
+        {
+          "accepted": false,
+          "effect_metrics": {
+            "effect_corr_id": 0.9999744572333095,
+            "effect_corr_ood": 0.6707586424266622,
+            "effect_final_rel_id": 0.026196633826144258,
+            "effect_final_rel_ood": 0.8535933071457601,
+            "effect_rel_id": 0.005220505547049246,
+            "effect_rel_late_ood": 0.7840901263191268,
+            "effect_rel_ood": 0.5509425884808465
+          },
+          "f_scale": 1.0,
+          "numerical_diagnostics": {
+            "growth_ratio": 2.5854202974208538,
+            "solution_max_abs": 0.1363403866256874,
+            "solution_rms": 0.024303462135342926,
+            "source_rms": 0.0005631452190647417,
+            "source_solution_max_abs_corr": 0.2501987178899198,
+            "source_solution_min_shape_residual": 0.9681945060607606
+          },
+          "reason": "weak_effect_id;source_rms_below_min"
+        },
+        {
+          "accepted": false,
+          "effect_metrics": {
+            "effect_corr_id": 0.999897566611983,
+            "effect_corr_ood": 0.4123036311177583,
+            "effect_final_rel_id": 0.05239326765228814,
+            "effect_final_rel_ood": 0.9253076280115845,
+            "effect_rel_id": 0.010441011094098371,
+            "effect_rel_late_ood": 0.8902289010894846,
+            "effect_rel_ood": 0.771910178782057
+          },
+          "f_scale": 2.0,
+          "numerical_diagnostics": {
+            "growth_ratio": 3.8683436583638335,
+            "solution_max_abs": 0.2586266781907916,
+            "solution_rms": 0.024302826166596642,
+            "source_rms": 0.0011262904381294835,
+            "source_solution_max_abs_corr": 0.25009941141071973,
+            "source_solution_min_shape_residual": 0.9682201631922419
+          },
+          "reason": "weak_effect_id;source_rms_below_min"
+        },
+        {
+          "accepted": false,
+          "effect_metrics": {
+            "effect_corr_id": 0.9995882514662966,
+            "effect_corr_ood": 0.2210429924864655,
+            "effect_final_rel_id": 0.10478653530457625,
+            "effect_final_rel_ood": 0.962512208194246,
+            "effect_rel_id": 0.020882022188196743,
+            "effect_rel_late_ood": 0.9457372684135046,
+            "effect_rel_ood": 0.9046512494253967
+          },
+          "f_scale": 4.0,
+          "numerical_diagnostics": {
+            "growth_ratio": 5.337112542576143,
+            "solution_max_abs": 0.5037295745577215,
+            "solution_rms": 0.024301554649754708,
+            "source_rms": 0.002252580876258967,
+            "source_solution_max_abs_corr": 0.24990077568388722,
+            "source_solution_min_shape_residual": 0.9682714507371326
+          },
+          "reason": "weak_effect_id;source_rms_below_min"
+        },
+        {
+          "accepted": false,
+          "effect_metrics": {
+            "effect_corr_id": 0.9983382723952049,
+            "effect_corr_ood": 0.11296605807330136,
+            "effect_final_rel_id": 0.20957307060915256,
+            "effect_final_rel_ood": 0.9812580818255678,
+            "effect_rel_id": 0.04176404437639347,
+            "effect_rel_late_ood": 0.9732130918264272,
+            "effect_rel_ood": 0.961519282452501
+          },
+          "f_scale": 8.0,
+          "numerical_diagnostics": {
+            "growth_ratio": 6.6330006447898375,
+            "solution_max_abs": 0.993935367291582,
+            "solution_rms": 0.02429901329898149,
+            "source_rms": 0.004505161752517934,
+            "source_solution_max_abs_corr": 0.24950341322348182,
+            "source_solution_min_shape_residual": 0.9683739188917845
+          },
+          "reason": "weak_effect_id;source_rms_below_min"
+        },
+        {
+          "accepted": false,
+          "effect_metrics": {
+            "effect_corr_id": 0.9932588018577982,
+            "effect_corr_ood": 0.057122631869149856,
+            "effect_final_rel_id": 0.41914614121830496,
+            "effect_final_rel_ood": 0.9906347967747758,
+            "effect_rel_id": 0.08352808875278686,
+            "effect_rel_late_ood": 0.9867198330092943,
+            "effect_rel_ood": 0.9836622028593772
+          },
+          "f_scale": 16.0,
+          "numerical_diagnostics": {
+            "growth_ratio": 7.534864914691314,
+            "solution_max_abs": 1.9743469527593018,
+            "solution_rms": 0.024293937331541494,
+            "source_rms": 0.009010323505035868,
+            "source_solution_max_abs_corr": 0.24870832481254496,
+            "source_solution_min_shape_residual": 0.9685784269582601
+          },
+          "reason": "weak_effect_id;source_rms_below_min"
+        }
+      ],
+      "case_id": "WFXTW_0043",
+      "equation_kind": "wave",
+      "original_f_expr": "-5.40752*x*(1-x)*exp(-((t-1.40858)^2/0.093684+(x-0.698158)^2/0.0263139)) + 6.28222*x*(1-x)*exp(-((t-1.34841)^2/0.0499168+(x-0.529227)^2/0.0765235))",
+      "reason": "weak_effect_id;source_rms_below_min",
+      "source_family": "localized"
+    }
+  ],
+  "rejected_count": 1
+}

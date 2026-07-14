@@ -1,0 +1,236 @@
+{
+  "accepted": true,
+  "alpha": 0.020169079794617246,
+  "artifacts": {
+    "arrays": "npz/HFXTW_0037.npz",
+    "ood_grid": "2D/HFXTW_0037_ood.csv",
+    "provenance_sidecar": "sr/HFXTW_0037/HFXTW_0037_provenance.json",
+    "sr_test_id": "sr/HFXTW_0037/HFXTW_0037_test_id.csv",
+    "sr_test_ood": "sr/HFXTW_0037/HFXTW_0037_test_ood.csv",
+    "sr_train": "sr/HFXTW_0037/HFXTW_0037_train.csv",
+    "test_id_grid": "2D/HFXTW_0037_test_id.csv",
+    "train_grid": "2D/HFXTW_0037.csv"
+  },
+  "attempted_scales": [
+    {
+      "accepted": true,
+      "effect_metrics": {
+        "effect_corr_id": 0.4080172146713869,
+        "effect_corr_ood": 0.24471864999111365,
+        "effect_final_rel_id": 0.9883702858135789,
+        "effect_final_rel_ood": 0.993975321088466,
+        "effect_rel_id": 0.9816472536311983,
+        "effect_rel_late_ood": 0.9932079569486737,
+        "effect_rel_ood": 0.9894966051461576
+      },
+      "f_scale": 1.0,
+      "numerical_diagnostics": {
+        "growth_ratio": 1.959150146583247,
+        "solution_max_abs": 2.1157674546930325,
+        "solution_rms": 0.4294154481164609,
+        "source_rms": 0.975494928341292,
+        "source_solution_max_abs_corr": 0.6767855452490026,
+        "source_solution_min_shape_residual": 0.7361802263997657
+      },
+      "reason": "accepted"
+    }
+  ],
+  "beta": -0.05362221889572859,
+  "case_id": "HFXTW_0037",
+  "coefficients": {
+    "difficulty_profile": "balanced_moderate",
+    "max_freq_t": 1,
+    "max_freq_x": 3,
+    "term_count": 3,
+    "terms": [
+      {
+        "a_t": -0.35438950394318114,
+        "amp": -2.27265517439506,
+        "b_t2": 0.08594910430365021,
+        "c_x": 0.01833752202193406,
+        "kind": "poly"
+      },
+      {
+        "amp": -1.0270499039563925,
+        "base": 0.5932497374658375,
+        "kind": "fourier",
+        "kx": 3,
+        "mix": -0.02417637704692549,
+        "phase": 3.587497186994498,
+        "wt": 1
+      },
+      {
+        "a_t": 0.3915436715196299,
+        "amp": -2.9130876215842156,
+        "b_t2": -0.04127334932337359,
+        "c_x": 0.5352989313571738,
+        "kind": "poly"
+      }
+    ]
+  },
+  "counterfactual": "same IC/BC/PDE coefficients/grid/time/solver except f(t,x)=0",
+  "counterfactual_artifacts": {
+    "forced_array": "npz:u_forced",
+    "n_id": 41,
+    "zero_forcing_array": "npz:u_zero"
+  },
+  "derivative_source": "solver_trace",
+  "difficulty_constraints": {
+    "max_freq_t": 3,
+    "max_freq_x": 4,
+    "no_discontinuities": true,
+    "no_explosive_terms": true,
+    "term_count_max": 5,
+    "term_count_min": 2
+  },
+  "difficulty_profile": "balanced_moderate",
+  "does_not_use_existing_benchmarks": true,
+  "does_not_use_legacy_evidence": true,
+  "effect_bucket": "counterfactual_forcing_separation",
+  "effect_metrics": {
+    "effect_corr_id": 0.4080172146713869,
+    "effect_corr_ood": 0.24471864999111365,
+    "effect_final_rel_id": 0.9883702858135789,
+    "effect_final_rel_ood": 0.993975321088466,
+    "effect_rel_id": 0.9816472536311983,
+    "effect_rel_late_ood": 0.9932079569486737,
+    "effect_rel_ood": 0.9894966051461576
+  },
+  "effect_rel_id": 0.9816472536311983,
+  "effect_rel_late_ood": 0.9932079569486737,
+  "effect_rel_ood": 0.9894966051461576,
+  "equation": "u_t = alpha*u_xx + beta*u + gamma*f(t,x)",
+  "equation_kind": "heat",
+  "excluded_benchmarks": [
+    "ID_01",
+    "experiments/06_large_pde",
+    "experiment-09 outputs",
+    "legacy f(x)-only corpora"
+  ],
+  "f_scale": 1.0,
+  "f_scale_schedule": "1,2,4,8,16",
+  "family_bucket": "polynomial",
+  "fxt_only": true,
+  "gamma": 1.1428053524881485,
+  "gate_diagnostics": {
+    "effect_corr_id": 0.4080172146713869,
+    "effect_corr_ood": 0.24471864999111365,
+    "effect_final_rel_id": 0.9883702858135789,
+    "effect_final_rel_ood": 0.993975321088466,
+    "effect_rel_id": 0.9816472536311983,
+    "effect_rel_late_ood": 0.9932079569486737,
+    "effect_rel_ood": 0.9894966051461576,
+    "growth_ratio": 1.959150146583247,
+    "solution_max_abs": 2.1157674546930325,
+    "solution_rms": 0.4294154481164609,
+    "source_rms": 0.975494928341292,
+    "source_solution_max_abs_corr": 0.6767855452490026,
+    "source_solution_min_shape_residual": 0.7361802263997657,
+    "space_variance_mean": 0.4155867518988333,
+    "time_variance_mean": 0.3036737955605064
+  },
+  "gate_policy": {
+    "effect_metric_definition": "strict counterfactual ||U_f-U_0||/max(||U_f||,||U_0||,eps)",
+    "enabled_effect_gates": [
+      "effect_rel_id",
+      "effect_rel_ood",
+      "effect_rel_late_ood"
+    ],
+    "equation_kind": "heat",
+    "name": "strict_fxt_heat_wave_v1_heat_effect",
+    "strict_version": "strict_fxt_heat_wave_v1",
+    "thresholds": {
+      "effect_final_rel_ood": null,
+      "effect_rel_id": 0.3,
+      "effect_rel_late_ood": 0.25,
+      "effect_rel_ood": 0.3
+    }
+  },
+  "growth_ratio": 1.959150146583247,
+  "legacy_paths_read": [],
+  "max_freq_t": 1,
+  "max_freq_x": 3,
+  "name": "HFXTW_0037",
+  "numerical_diagnostics": {
+    "growth_ratio": 1.959150146583247,
+    "solution_max_abs": 2.1157674546930325,
+    "solution_rms": 0.4294154481164609,
+    "source_rms": 0.975494928341292,
+    "source_solution_max_abs_corr": 0.6767855452490026,
+    "source_solution_min_shape_residual": 0.7361802263997657,
+    "space_variance_mean": 0.4155867518988333,
+    "time_variance_mean": 0.3036737955605064
+  },
+  "original_f_expr": "-2.27266*x*(1-x)*(1+-0.35439*t+0.0859491*t^2)*(1+0.0183375*(x-0.5)) - 1.02705*sin(3*pi*x)*(0.59325+sin(1*pi*t+3.5875)+-0.0241764*cos(2*pi*t)) - 2.91309*x*(1-x)*(1+0.391544*t+-0.0412733*t^2)*(1+0.535299*(x-0.5))",
+  "parameter_source": "generator_config",
+  "parameters": {
+    "alpha": 0.020169079794617246,
+    "beta": -0.05362221889572859,
+    "boundary_condition": "zero_dirichlet",
+    "gamma": 1.1428053524881485,
+    "initial_condition_seed": 20262033
+  },
+  "provenance": {
+    "generator_path": "experiments/10_strict_fxt_heat_wave_100_benchmark/generate_strict_fxt_heat_wave_100.py",
+    "guideline": "omx_wiki/benchmark-production-guidelines.md",
+    "input_data_sources": [
+      "closed_form_f_t_x_formulas",
+      "local_numpy_pde_solvers"
+    ],
+    "legacy_paths_read": [],
+    "requirements_spec": ".omx/specs/deep-interview-benchmark-100-fxt.md"
+  },
+  "scale_policy": "smallest whole-expression f_scale passing all hard gates; PDE coefficients, IC, BC, grid, and solver unchanged",
+  "scaled_f_expr": "-2.27266*x*(1-x)*(1+-0.35439*t+0.0859491*t^2)*(1+0.0183375*(x-0.5)) - 1.02705*sin(3*pi*x)*(0.59325+sin(1*pi*t+3.5875)+-0.0241764*cos(2*pi*t)) - 2.91309*x*(1-x)*(1+0.391544*t+-0.0412733*t^2)*(1+0.535299*(x-0.5))",
+  "shape_bucket": "balanced_polynomial_3term_time_space",
+  "solution_max_abs": 2.1157674546930325,
+  "solution_rms": 0.4294154481164609,
+  "source_family": "polynomial",
+  "source_formula": "-2.27266*x*(1-x)*(1+-0.35439*t+0.0859491*t^2)*(1+0.0183375*(x-0.5)) - 1.02705*sin(3*pi*x)*(0.59325+sin(1*pi*t+3.5875)+-0.0241764*cos(2*pi*t)) - 2.91309*x*(1-x)*(1+0.391544*t+-0.0412733*t^2)*(1+0.535299*(x-0.5))",
+  "source_rms": 0.975494928341292,
+  "source_solution_max_abs_corr": 0.6767855452490026,
+  "source_solution_min_shape_residual": 0.7361802263997657,
+  "source_type": "f(t,x)-only time-space source",
+  "source_variables": [
+    "t",
+    "x"
+  ],
+  "splits": {
+    "n_id_for_counterfactual_metrics": 41,
+    "ood": {
+      "t_max": 1.6,
+      "t_min": 1.0250000000000001
+    },
+    "test_id": {
+      "t_max": 1.0,
+      "t_min": 0.7250000000000001
+    },
+    "train": {
+      "t_max": 0.7000000000000001,
+      "t_min": 0.0
+    }
+  },
+  "strict_gate_policy": {
+    "effect_metric_definition": "strict counterfactual ||U_f-U_0||/max(||U_f||,||U_0||,eps)",
+    "enabled_effect_gates": [
+      "effect_rel_id",
+      "effect_rel_ood",
+      "effect_rel_late_ood"
+    ],
+    "equation_kind": "heat",
+    "name": "strict_fxt_heat_wave_v1_heat_effect",
+    "strict_version": "strict_fxt_heat_wave_v1",
+    "thresholds": {
+      "effect_final_rel_ood": null,
+      "effect_rel_id": 0.3,
+      "effect_rel_late_ood": 0.25,
+      "effect_rel_ood": 0.3
+    }
+  },
+  "strict_version": "strict_fxt_heat_wave_v1",
+  "suite_kind": "strict heat+wave f(t,x)-only benchmark suite",
+  "term_count": 3,
+  "time_operator_field": "u_t",
+  "time_space_formula": "-2.27266*x*(1-x)*(1+-0.35439*t+0.0859491*t^2)*(1+0.0183375*(x-0.5)) - 1.02705*sin(3*pi*x)*(0.59325+sin(1*pi*t+3.5875)+-0.0241764*cos(2*pi*t)) - 2.91309*x*(1-x)*(1+0.391544*t+-0.0412733*t^2)*(1+0.535299*(x-0.5))",
+  "uses_legacy_evidence": false
+}

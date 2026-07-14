@@ -1,0 +1,14 @@
+{
+  "boundary_condition": "zero_dirichlet",
+  "case_id": "WFXTW_0006",
+  "counterfactual": "same IC/BC/PDE coefficients/grid/time/solver except f(t,x)=0",
+  "derivative_source": "solver_trace",
+  "does_not_use_legacy_evidence": true,
+  "equation_kind": "wave",
+  "oracle_fields": [
+    "oracle_u_xx",
+    "oracle_time_operator"
+  ],
+  "parameter_source": "generator_config",
+  "time_operator_field": "u_tt"
+}

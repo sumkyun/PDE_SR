@@ -13,6 +13,12 @@ PDE symbolic-regression experiments and benchmark tooling.
     `f(t,x)` heat suite evidence root for G001; verify with
     `scripts/verify_fxt_heat_suite.py` and exclude experiment-08, `ID_01`, and
     legacy `f(x)` evidence.
+  - `experiments/10_strict_fxt_heat_wave_100_benchmark/` — strict
+    100-case heat+wave `f(t,x)` benchmark; verify with
+    `scripts/verify_strict_fxt_heat_wave_suite.py`.
+  - `experiments/11_fxt_heat_wave_100_experiments/` — local non-oracle
+    baselines, oracle/diagnostic upper bounds, leakage audit, and aggregate report
+    for the 100-case benchmark.
 - `data/` — canonical input datasets and benchmark corpora.
 - `docs/` — stable research docs, public plans, experiment reports, curated assets, and LaTeX sources.
 - `results/` — shared or cross-experiment generated outputs when they should not live under one experiment package.
@@ -49,9 +55,38 @@ forcing task:
 - exclusion rule: experiment-08 smoke outputs, historical `f(x)` assets such as
   `ID_01`, and `experiments/06_large_pde` are not benchmark evidence for G001.
 
+
+## Strict f(t,x) heat+wave 100-case benchmark and experiments
+
+The latest completed benchmark/evaluation pass is the strict heat+wave 100-case
+suite:
+
+- benchmark root:
+  [`experiments/10_strict_fxt_heat_wave_100_benchmark/`](experiments/10_strict_fxt_heat_wave_100_benchmark/)
+- verifier:
+  `scripts/verify_strict_fxt_heat_wave_suite.py`
+- local experiment root:
+  [`experiments/11_fxt_heat_wave_100_experiments/`](experiments/11_fxt_heat_wave_100_experiments/)
+- aggregate report:
+  [`experiments/11_fxt_heat_wave_100_experiments/results_v1/REPORT.md`](experiments/11_fxt_heat_wave_100_experiments/results_v1/REPORT.md)
+
+Current result status:
+
+- 100 accepted cases: 50 heat and 50 wave.
+- Families: polynomial 26, Fourier 26, localized 24, mixed 24.
+- Non-oracle arms are leakage-bounded to observed `u_forced`, `t`, `x`, split
+  masks, and declared PDE/run parameters before prediction freeze.
+- External LLM/SR/API calls were not executed in this pass; they are recorded as
+  dry-run/credential-gated candidates.
+
+Companion research notes:
+
+- [`docs/latest_experiment_results_summary.md`](docs/latest_experiment_results_summary.md)
+- [`docs/related_work_citations.md`](docs/related_work_citations.md)
+- [`docs/llm_symbolic_formula_search_plan.md`](docs/llm_symbolic_formula_search_plan.md)
+
 ## Run tests
 
 ```bash
 uv run --with-requirements requirements.txt --with pytest python -m pytest -q
 ```
-# PDE_SR

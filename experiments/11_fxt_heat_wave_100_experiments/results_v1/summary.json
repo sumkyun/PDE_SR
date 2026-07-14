@@ -1,0 +1,1436 @@
+{
+  "arm_count": 7,
+  "arms": {
+    "counterfactual_difference_upper_bound": 100,
+    "generic_library_ridge": 100,
+    "oracle_derivatives_upper_bound": 100,
+    "oracle_library_upper_bound": 100,
+    "raw_finite_difference": 100,
+    "smoothed_finite_difference": 100,
+    "zero_source_baseline": 100
+  },
+  "case_count": 100,
+  "cases_with_full_metrics": 100,
+  "experiment_id": "fxt_heat_wave_100_experiments_v1",
+  "full_case_count": 100,
+  "generated_at": "2026-07-01T10:18:19.018969Z",
+  "leakage_audit": {
+    "non_oracle_truth_loaded_before_prediction": false,
+    "path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/leakage_audit.json",
+    "status": "passed"
+  },
+  "max_cases": null,
+  "metric_splits": [
+    "full",
+    "train",
+    "test_id",
+    "ood"
+  ],
+  "metrics_rows": 2800,
+  "metrics_summary": {
+    "by_arm_split": {
+      "counterfactual_difference_upper_bound::full": {
+        "f_nmse_mean": 0.0027552689279783608,
+        "q_corr_mean": 0.9983715623371006,
+        "q_mae_mean": 0.027255342214170728,
+        "q_nmse_mean": 0.0027552689279777202,
+        "rows": 100
+      },
+      "counterfactual_difference_upper_bound::ood": {
+        "f_nmse_mean": 0.004965390112667974,
+        "q_corr_mean": 0.9971179343453457,
+        "q_mae_mean": 0.02964423451039246,
+        "q_nmse_mean": 0.004965390112664088,
+        "rows": 100
+      },
+      "counterfactual_difference_upper_bound::test_id": {
+        "f_nmse_mean": 0.004977416017637756,
+        "q_corr_mean": 0.9966619964146579,
+        "q_mae_mean": 0.027194458709820433,
+        "q_nmse_mean": 0.004977416017637705,
+        "rows": 100
+      },
+      "counterfactual_difference_upper_bound::train": {
+        "f_nmse_mean": 0.0022305730757934566,
+        "q_corr_mean": 0.9987056512827164,
+        "q_mae_mean": 0.025303521074270096,
+        "q_nmse_mean": 0.002230573075793134,
+        "rows": 100
+      },
+      "generic_library_ridge::full": {
+        "f_nmse_mean": 6.163005392608283,
+        "q_corr_mean": 0.551276394291277,
+        "q_mae_mean": 0.9117595184563657,
+        "q_nmse_mean": 6.163005392604765,
+        "rows": 100
+      },
+      "generic_library_ridge::ood": {
+        "f_nmse_mean": 18.86204403359968,
+        "q_corr_mean": 0.44154734164874376,
+        "q_mae_mean": 2.2827098647913484,
+        "q_nmse_mean": 18.862044033581707,
+        "rows": 100
+      },
+      "generic_library_ridge::test_id": {
+        "f_nmse_mean": 0.8618256689393907,
+        "q_corr_mean": 0.8373704586991921,
+        "q_mae_mean": 0.31076855746833143,
+        "q_nmse_mean": 0.8618256689388395,
+        "rows": 100
+      },
+      "generic_library_ridge::train": {
+        "f_nmse_mean": 0.0023195492202058372,
+        "q_corr_mean": 0.9985868040484986,
+        "q_mae_mean": 0.025865836381083866,
+        "q_nmse_mean": 0.0023195492202057956,
+        "rows": 100
+      },
+      "oracle_derivatives_upper_bound::full": {
+        "f_nmse_mean": 8.730124421425853e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.5115506898112854e-17,
+        "q_nmse_mean": 6.451691548552235e-33,
+        "rows": 100
+      },
+      "oracle_derivatives_upper_bound::ood": {
+        "f_nmse_mean": 1.0073214811952649e-32,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.895851147122693e-17,
+        "q_nmse_mean": 7.806628815886804e-33,
+        "rows": 100
+      },
+      "oracle_derivatives_upper_bound::test_id": {
+        "f_nmse_mean": 1.044554341806011e-32,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.7385063649456945e-17,
+        "q_nmse_mean": 8.151830504766866e-33,
+        "rows": 100
+      },
+      "oracle_derivatives_upper_bound::train": {
+        "f_nmse_mean": 8.672900769139002e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.0995962388772595e-17,
+        "q_nmse_mean": 6.38361632490434e-33,
+        "rows": 100
+      },
+      "oracle_library_upper_bound::full": {
+        "f_nmse_mean": 3.6645121365182036e-05,
+        "q_corr_mean": 0.9999850633520686,
+        "q_mae_mean": 0.00029014349827216314,
+        "q_nmse_mean": 3.664512136517901e-05,
+        "rows": 100
+      },
+      "oracle_library_upper_bound::ood": {
+        "f_nmse_mean": 8.12580487731506e-05,
+        "q_corr_mean": 0.9999805566801936,
+        "q_mae_mean": 0.000778766560857784,
+        "q_nmse_mean": 8.125804877314534e-05,
+        "rows": 100
+      },
+      "oracle_library_upper_bound::test_id": {
+        "f_nmse_mean": 7.209859130008507e-08,
+        "q_corr_mean": 0.9999999668698999,
+        "q_mae_mean": 1.403231993961196e-05,
+        "q_nmse_mean": 7.209859130007574e-08,
+        "rows": 100
+      },
+      "oracle_library_upper_bound::train": {
+        "f_nmse_mean": 5.848775843671784e-14,
+        "q_corr_mean": 0.9999999999999649,
+        "q_mae_mean": 1.8692683739451133e-08,
+        "q_nmse_mean": 5.848775843666021e-14,
+        "rows": 100
+      },
+      "raw_finite_difference::full": {
+        "f_nmse_mean": 0.0027633811154737383,
+        "q_corr_mean": 0.9983659650455627,
+        "q_mae_mean": 0.02731940921293122,
+        "q_nmse_mean": 0.0027633811154730873,
+        "rows": 100
+      },
+      "raw_finite_difference::ood": {
+        "f_nmse_mean": 0.004988863413855597,
+        "q_corr_mean": 0.9971057093548622,
+        "q_mae_mean": 0.029661065322967983,
+        "q_nmse_mean": 0.004988863413851644,
+        "rows": 100
+      },
+      "raw_finite_difference::test_id": {
+        "f_nmse_mean": 0.004999459155917966,
+        "q_corr_mean": 0.9966441676942162,
+        "q_mae_mean": 0.02719080977148391,
+        "q_nmse_mean": 0.004999459155917944,
+        "rows": 100
+      },
+      "raw_finite_difference::train": {
+        "f_nmse_mean": 0.0022416880474660323,
+        "q_corr_mean": 0.9986965441624924,
+        "q_mae_mean": 0.025434700476947972,
+        "q_nmse_mean": 0.0022416880474656954,
+        "rows": 100
+      },
+      "smoothed_finite_difference::full": {
+        "f_nmse_mean": 1.7106256404397784,
+        "q_corr_mean": 0.7014031617192942,
+        "q_mae_mean": 0.28908981568216857,
+        "q_nmse_mean": 1.710625640439183,
+        "rows": 100
+      },
+      "smoothed_finite_difference::ood": {
+        "f_nmse_mean": 5.415534657132476,
+        "q_corr_mean": 0.5904447207233465,
+        "q_mae_mean": 0.6203135304020078,
+        "q_nmse_mean": 5.415534657128166,
+        "rows": 100
+      },
+      "smoothed_finite_difference::test_id": {
+        "f_nmse_mean": 0.21518749801942438,
+        "q_corr_mean": 0.9162019241283492,
+        "q_mae_mean": 0.1251497415207138,
+        "q_nmse_mean": 0.21518749801946677,
+        "rows": 100
+      },
+      "smoothed_finite_difference::train": {
+        "f_nmse_mean": 0.03523069928011917,
+        "q_corr_mean": 0.9778813762543037,
+        "q_mae_mean": 0.0828109100498002,
+        "q_nmse_mean": 0.03523069928011325,
+        "rows": 100
+      },
+      "zero_source_baseline::full": {
+        "f_nmse_mean": 0.9999999999983531,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.8185547771230272,
+        "q_nmse_mean": 0.9999999999980527,
+        "rows": 100
+      },
+      "zero_source_baseline::ood": {
+        "f_nmse_mean": 0.9999999999980203,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.8645807876628686,
+        "q_nmse_mean": 0.9999999999976652,
+        "rows": 100
+      },
+      "zero_source_baseline::test_id": {
+        "f_nmse_mean": 0.9999999999978639,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.8363319189175022,
+        "q_nmse_mean": 0.9999999999974676,
+        "rows": 100
+      },
+      "zero_source_baseline::train": {
+        "f_nmse_mean": 0.9999999999976285,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.7731082269682026,
+        "q_nmse_mean": 0.9999999999972923,
+        "rows": 100
+      }
+    },
+    "by_arm_split_equation": {
+      "counterfactual_difference_upper_bound::full::heat": {
+        "f_nmse_mean": 0.003419597292525109,
+        "q_corr_mean": 0.9979293659370687,
+        "q_mae_mean": 0.04005999747327889,
+        "q_nmse_mean": 0.0034195972925242287,
+        "rows": 50
+      },
+      "counterfactual_difference_upper_bound::full::wave": {
+        "f_nmse_mean": 0.00209094056343161,
+        "q_corr_mean": 0.9988137587371326,
+        "q_mae_mean": 0.014450686955062568,
+        "q_nmse_mean": 0.002090940563431211,
+        "rows": 50
+      },
+      "counterfactual_difference_upper_bound::ood::heat": {
+        "f_nmse_mean": 0.004221685586892448,
+        "q_corr_mean": 0.9976108329265455,
+        "q_mae_mean": 0.038738499241556285,
+        "q_nmse_mean": 0.00422168558689144,
+        "rows": 50
+      },
+      "counterfactual_difference_upper_bound::ood::wave": {
+        "f_nmse_mean": 0.005709094638443505,
+        "q_corr_mean": 0.9966250357641451,
+        "q_mae_mean": 0.020549969779228645,
+        "q_nmse_mean": 0.0057090946384367345,
+        "rows": 50
+      },
+      "counterfactual_difference_upper_bound::test_id::heat": {
+        "f_nmse_mean": 0.004577376663380529,
+        "q_corr_mean": 0.9974943672744488,
+        "q_mae_mean": 0.04054748909300614,
+        "q_nmse_mean": 0.004577376663377263,
+        "rows": 50
+      },
+      "counterfactual_difference_upper_bound::test_id::wave": {
+        "f_nmse_mean": 0.005377455371894983,
+        "q_corr_mean": 0.9958296255548663,
+        "q_mae_mean": 0.013841428326634743,
+        "q_nmse_mean": 0.005377455371898144,
+        "rows": 50
+      },
+      "counterfactual_difference_upper_bound::train::heat": {
+        "f_nmse_mean": 0.0037395284610199832,
+        "q_corr_mean": 0.9977994702060506,
+        "q_mae_mean": 0.040951930512058726,
+        "q_nmse_mean": 0.0037395284610193757,
+        "rows": 50
+      },
+      "counterfactual_difference_upper_bound::train::wave": {
+        "f_nmse_mean": 0.0007216176905669304,
+        "q_corr_mean": 0.9996118323593819,
+        "q_mae_mean": 0.009655111636481466,
+        "q_nmse_mean": 0.000721617690566894,
+        "rows": 50
+      },
+      "generic_library_ridge::full::heat": {
+        "f_nmse_mean": 2.4327195849316006,
+        "q_corr_mean": 0.6703202387330702,
+        "q_mae_mean": 0.503839009998321,
+        "q_nmse_mean": 2.4327195849275127,
+        "rows": 50
+      },
+      "generic_library_ridge::full::wave": {
+        "f_nmse_mean": 9.893291200284965,
+        "q_corr_mean": 0.43223254984948395,
+        "q_mae_mean": 1.31968002691441,
+        "q_nmse_mean": 9.893291200282022,
+        "rows": 50
+      },
+      "generic_library_ridge::ood::heat": {
+        "f_nmse_mean": 8.137899432037415,
+        "q_corr_mean": 0.5290486486101585,
+        "q_mae_mean": 1.206314701424954,
+        "q_nmse_mean": 8.137899432030604,
+        "rows": 50
+      },
+      "generic_library_ridge::ood::wave": {
+        "f_nmse_mean": 29.58618863516194,
+        "q_corr_mean": 0.35404603468732865,
+        "q_mae_mean": 3.3591050281577424,
+        "q_nmse_mean": 29.586188635132817,
+        "rows": 50
+      },
+      "generic_library_ridge::test_id::heat": {
+        "f_nmse_mean": 0.33732639744382853,
+        "q_corr_mean": 0.8779672030234912,
+        "q_mae_mean": 0.21948925234128996,
+        "q_nmse_mean": 0.33732639744312765,
+        "rows": 50
+      },
+      "generic_library_ridge::test_id::wave": {
+        "f_nmse_mean": 1.386324940434953,
+        "q_corr_mean": 0.7967737143748931,
+        "q_mae_mean": 0.40204786259537295,
+        "q_nmse_mean": 1.386324940434551,
+        "rows": 50
+      },
+      "generic_library_ridge::train::heat": {
+        "f_nmse_mean": 0.003858879479430361,
+        "q_corr_mean": 0.9976558481735935,
+        "q_mae_mean": 0.0401417857791892,
+        "q_nmse_mean": 0.003858879479429877,
+        "rows": 50
+      },
+      "generic_library_ridge::train::wave": {
+        "f_nmse_mean": 0.0007802189609813124,
+        "q_corr_mean": 0.9995177599234032,
+        "q_mae_mean": 0.01158988698297852,
+        "q_nmse_mean": 0.0007802189609817154,
+        "rows": 50
+      },
+      "oracle_derivatives_upper_bound::full::heat": {
+        "f_nmse_mean": 8.387465323455554e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.0763690185902136e-17,
+        "q_nmse_mean": 6.003621329647355e-33,
+        "rows": 50
+      },
+      "oracle_derivatives_upper_bound::full::wave": {
+        "f_nmse_mean": 9.07278351939616e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.9467323610323565e-17,
+        "q_nmse_mean": 6.899761767457122e-33,
+        "rows": 50
+      },
+      "oracle_derivatives_upper_bound::ood::heat": {
+        "f_nmse_mean": 8.396979798863956e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.048028529674128e-17,
+        "q_nmse_mean": 6.0703919376988324e-33,
+        "rows": 50
+      },
+      "oracle_derivatives_upper_bound::ood::wave": {
+        "f_nmse_mean": 1.1749449825041338e-32,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 4.743673764571259e-17,
+        "q_nmse_mean": 9.542865694074774e-33,
+        "rows": 50
+      },
+      "oracle_derivatives_upper_bound::test_id::heat": {
+        "f_nmse_mean": 8.48719817477875e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.295405505232703e-17,
+        "q_nmse_mean": 6.216599684941974e-33,
+        "rows": 50
+      },
+      "oracle_derivatives_upper_bound::test_id::wave": {
+        "f_nmse_mean": 1.2403888661341456e-32,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 4.1816072246586864e-17,
+        "q_nmse_mean": 1.0087061324591758e-32,
+        "rows": 50
+      },
+      "oracle_derivatives_upper_bound::train::heat": {
+        "f_nmse_mean": 8.617726777917225e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.0091874287376696e-17,
+        "q_nmse_mean": 6.165085932439632e-33,
+        "rows": 50
+      },
+      "oracle_derivatives_upper_bound::train::wave": {
+        "f_nmse_mean": 8.728074760360772e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.190005049016851e-17,
+        "q_nmse_mean": 6.602146717369047e-33,
+        "rows": 50
+      },
+      "oracle_library_upper_bound::full::heat": {
+        "f_nmse_mean": 7.30727644753577e-05,
+        "q_corr_mean": 0.9999703968766791,
+        "q_mae_mean": 0.000538180791317011,
+        "q_nmse_mean": 7.30727644753516e-05,
+        "rows": 50
+      },
+      "oracle_library_upper_bound::full::wave": {
+        "f_nmse_mean": 2.1747825500637322e-07,
+        "q_corr_mean": 0.999999729827458,
+        "q_mae_mean": 4.2106205227315014e-05,
+        "q_nmse_mean": 2.1747825500641856e-07,
+        "rows": 50
+      },
+      "oracle_library_upper_bound::ood::heat": {
+        "f_nmse_mean": 0.0001614287352456816,
+        "q_corr_mean": 0.9999616437590158,
+        "q_mae_mean": 0.0014478014406804005,
+        "q_nmse_mean": 0.00016142873524567066,
+        "rows": 50
+      },
+      "oracle_library_upper_bound::ood::wave": {
+        "f_nmse_mean": 1.0873623006196402e-06,
+        "q_corr_mean": 0.9999994696013715,
+        "q_mae_mean": 0.00010973168103516645,
+        "q_nmse_mean": 1.0873623006200758e-06,
+        "rows": 50
+      },
+      "oracle_library_upper_bound::test_id::heat": {
+        "f_nmse_mean": 1.3492110177833144e-07,
+        "q_corr_mean": 0.9999999457143345,
+        "q_mae_mean": 1.9490041972621726e-05,
+        "q_nmse_mean": 1.3492110177831014e-07,
+        "rows": 50
+      },
+      "oracle_library_upper_bound::test_id::wave": {
+        "f_nmse_mean": 9.27608082183864e-09,
+        "q_corr_mean": 0.9999999880254654,
+        "q_mae_mean": 8.574597906602194e-06,
+        "q_nmse_mean": 9.276080821841308e-09,
+        "rows": 50
+      },
+      "oracle_library_upper_bound::train::heat": {
+        "f_nmse_mean": 1.0484492088816392e-13,
+        "q_corr_mean": 0.9999999999999473,
+        "q_mae_mean": 2.1943296711479586e-08,
+        "q_nmse_mean": 1.0484492088803127e-13,
+        "rows": 50
+      },
+      "oracle_library_upper_bound::train::wave": {
+        "f_nmse_mean": 1.2130595985271812e-14,
+        "q_corr_mean": 0.9999999999999826,
+        "q_mae_mean": 1.5442070767422672e-08,
+        "q_nmse_mean": 1.213059598528919e-14,
+        "rows": 50
+      },
+      "raw_finite_difference::full::heat": {
+        "f_nmse_mean": 0.003417160789564533,
+        "q_corr_mean": 0.9979307092664007,
+        "q_mae_mean": 0.040077814141850986,
+        "q_nmse_mean": 0.003417160789563651,
+        "rows": 50
+      },
+      "raw_finite_difference::full::wave": {
+        "f_nmse_mean": 0.0021096014413829424,
+        "q_corr_mean": 0.998801220824725,
+        "q_mae_mean": 0.01456100428401147,
+        "q_nmse_mean": 0.0021096014413825234,
+        "rows": 50
+      },
+      "raw_finite_difference::ood::heat": {
+        "f_nmse_mean": 0.004217503230402361,
+        "q_corr_mean": 0.9976137277215671,
+        "q_mae_mean": 0.038735691950373546,
+        "q_nmse_mean": 0.004217503230401354,
+        "rows": 50
+      },
+      "raw_finite_difference::ood::wave": {
+        "f_nmse_mean": 0.005760223597308833,
+        "q_corr_mean": 0.9965976909881572,
+        "q_mae_mean": 0.020586438695562422,
+        "q_nmse_mean": 0.005760223597301935,
+        "rows": 50
+      },
+      "raw_finite_difference::test_id::heat": {
+        "f_nmse_mean": 0.004569603238962395,
+        "q_corr_mean": 0.9974996974431829,
+        "q_mae_mean": 0.04053982368017573,
+        "q_nmse_mean": 0.004569603238959135,
+        "rows": 50
+      },
+      "raw_finite_difference::test_id::wave": {
+        "f_nmse_mean": 0.0054293150728735385,
+        "q_corr_mean": 0.9957886379452493,
+        "q_mae_mean": 0.013841795862792099,
+        "q_nmse_mean": 0.005429315072876755,
+        "rows": 50
+      },
+      "raw_finite_difference::train::heat": {
+        "f_nmse_mean": 0.003741651083550524,
+        "q_corr_mean": 0.9977980563121873,
+        "q_mae_mean": 0.04099735959480136,
+        "q_nmse_mean": 0.003741651083549904,
+        "rows": 50
+      },
+      "raw_finite_difference::train::wave": {
+        "f_nmse_mean": 0.0007417250113815412,
+        "q_corr_mean": 0.9995950320127979,
+        "q_mae_mean": 0.009872041359094565,
+        "q_nmse_mean": 0.0007417250113814862,
+        "rows": 50
+      },
+      "smoothed_finite_difference::full::heat": {
+        "f_nmse_mean": 0.09232969943298328,
+        "q_corr_mean": 0.9444426072529849,
+        "q_mae_mean": 0.12848377072748238,
+        "q_nmse_mean": 0.09232969943297556,
+        "rows": 50
+      },
+      "smoothed_finite_difference::full::wave": {
+        "f_nmse_mean": 3.328921581446573,
+        "q_corr_mean": 0.4583637161856033,
+        "q_mae_mean": 0.44969586063685496,
+        "q_nmse_mean": 3.328921581445391,
+        "rows": 50
+      },
+      "smoothed_finite_difference::ood::heat": {
+        "f_nmse_mean": 0.20066999307629338,
+        "q_corr_mean": 0.9011054419696961,
+        "q_mae_mean": 0.1583171551910094,
+        "q_nmse_mean": 0.20066999307627284,
+        "rows": 50
+      },
+      "smoothed_finite_difference::ood::wave": {
+        "f_nmse_mean": 10.630399321188658,
+        "q_corr_mean": 0.27978399947699695,
+        "q_mae_mean": 1.082309905613006,
+        "q_nmse_mean": 10.63039932118006,
+        "rows": 50
+      },
+      "smoothed_finite_difference::test_id::heat": {
+        "f_nmse_mean": 0.10772197304623939,
+        "q_corr_mean": 0.9396132496521621,
+        "q_mae_mean": 0.12458144308951188,
+        "q_nmse_mean": 0.10772197304620686,
+        "rows": 50
+      },
+      "smoothed_finite_difference::test_id::wave": {
+        "f_nmse_mean": 0.3226530229926093,
+        "q_corr_mean": 0.8927905986045361,
+        "q_mae_mean": 0.1257180399519156,
+        "q_nmse_mean": 0.3226530229927265,
+        "rows": 50
+      },
+      "smoothed_finite_difference::train::heat": {
+        "f_nmse_mean": 0.047208922006758566,
+        "q_corr_mean": 0.970198426314424,
+        "q_mae_mean": 0.10540882950441328,
+        "q_nmse_mean": 0.04720892200675266,
+        "rows": 50
+      },
+      "smoothed_finite_difference::train::wave": {
+        "f_nmse_mean": 0.02325247655347978,
+        "q_corr_mean": 0.9855643261941845,
+        "q_mae_mean": 0.060212990595187005,
+        "q_nmse_mean": 0.02325247655347383,
+        "rows": 50
+      },
+      "zero_source_baseline::full::heat": {
+        "f_nmse_mean": 0.9999999999982211,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.7866106383102092,
+        "q_nmse_mean": 0.9999999999979282,
+        "rows": 50
+      },
+      "zero_source_baseline::full::wave": {
+        "f_nmse_mean": 0.9999999999984864,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.850498915935845,
+        "q_nmse_mean": 0.9999999999981779,
+        "rows": 50
+      },
+      "zero_source_baseline::ood::heat": {
+        "f_nmse_mean": 0.9999999999979583,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.7752329799218995,
+        "q_nmse_mean": 0.9999999999976902,
+        "rows": 50
+      },
+      "zero_source_baseline::ood::wave": {
+        "f_nmse_mean": 0.9999999999980822,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.9539285954038376,
+        "q_nmse_mean": 0.9999999999976407,
+        "rows": 50
+      },
+      "zero_source_baseline::test_id::heat": {
+        "f_nmse_mean": 0.9999999999979444,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.8404973198188398,
+        "q_nmse_mean": 0.9999999999975168,
+        "rows": 50
+      },
+      "zero_source_baseline::test_id::wave": {
+        "f_nmse_mean": 0.9999999999977842,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.832166518016164,
+        "q_nmse_mean": 0.9999999999974176,
+        "rows": 50
+      },
+      "zero_source_baseline::train::heat": {
+        "f_nmse_mean": 0.9999999999973042,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.7737286942831691,
+        "q_nmse_mean": 0.9999999999969367,
+        "rows": 50
+      },
+      "zero_source_baseline::train::wave": {
+        "f_nmse_mean": 0.9999999999979522,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.7724877596532361,
+        "q_nmse_mean": 0.9999999999976482,
+        "rows": 50
+      }
+    },
+    "by_arm_split_family": {
+      "counterfactual_difference_upper_bound::full::fourier": {
+        "f_nmse_mean": 0.0037107353296758202,
+        "q_corr_mean": 0.9980135348077911,
+        "q_mae_mean": 0.04078614565277323,
+        "q_nmse_mean": 0.00371073532967594,
+        "rows": 26
+      },
+      "counterfactual_difference_upper_bound::full::localized": {
+        "f_nmse_mean": 0.0016630500135961662,
+        "q_corr_mean": 0.9990479061755413,
+        "q_mae_mean": 0.015805758892950602,
+        "q_nmse_mean": 0.0016630500135947207,
+        "rows": 24
+      },
+      "counterfactual_difference_upper_bound::full::mixed": {
+        "f_nmse_mean": 0.003112005326884691,
+        "q_corr_mean": 0.9982463167378138,
+        "q_mae_mean": 0.03272227658160232,
+        "q_nmse_mean": 0.0031120053268843,
+        "rows": 24
+      },
+      "counterfactual_difference_upper_bound::full::polynomial": {
+        "f_nmse_mean": 0.002478709463643233,
+        "q_corr_mean": 0.9982208837994988,
+        "q_mae_mean": 0.01924698396368071,
+        "q_nmse_mean": 0.0024787094636423467,
+        "rows": 26
+      },
+      "counterfactual_difference_upper_bound::ood::fourier": {
+        "f_nmse_mean": 0.005151117035620696,
+        "q_corr_mean": 0.9973071364300379,
+        "q_mae_mean": 0.04287883459917728,
+        "q_nmse_mean": 0.005151117035621025,
+        "rows": 26
+      },
+      "counterfactual_difference_upper_bound::ood::localized": {
+        "f_nmse_mean": 0.0062783174840066805,
+        "q_corr_mean": 0.996623121587291,
+        "q_mae_mean": 0.018285179943323703,
+        "q_nmse_mean": 0.00627831748399265,
+        "rows": 24
+      },
+      "counterfactual_difference_upper_bound::ood::mixed": {
+        "f_nmse_mean": 0.004839565739660723,
+        "q_corr_mean": 0.9969081849350895,
+        "q_mae_mean": 0.03442481462321571,
+        "q_nmse_mean": 0.004839565739659555,
+        "rows": 24
+      },
+      "counterfactual_difference_upper_bound::ood::polynomial": {
+        "f_nmse_mean": 0.00368387580664007,
+        "q_corr_mean": 0.9975790973390924,
+        "q_mae_mean": 0.022482072379372737,
+        "q_nmse_mean": 0.0036838758066388153,
+        "rows": 26
+      },
+      "counterfactual_difference_upper_bound::test_id::fourier": {
+        "f_nmse_mean": 0.0055456359993025055,
+        "q_corr_mean": 0.9971338524904343,
+        "q_mae_mean": 0.0390715248696906,
+        "q_nmse_mean": 0.005545635999302068,
+        "rows": 26
+      },
+      "counterfactual_difference_upper_bound::test_id::localized": {
+        "f_nmse_mean": 0.0022384452703027766,
+        "q_corr_mean": 0.9988810209761046,
+        "q_mae_mean": 0.017298772903338748,
+        "q_nmse_mean": 0.0022384452702975516,
+        "rows": 24
+      },
+      "counterfactual_difference_upper_bound::test_id::mixed": {
+        "f_nmse_mean": 0.009682766442125505,
+        "q_corr_mean": 0.9924811846515134,
+        "q_mae_mean": 0.03377735718810387,
+        "q_nmse_mean": 0.009682766442132921,
+        "rows": 24
+      },
+      "counterfactual_difference_upper_bound::test_id::polynomial": {
+        "f_nmse_mean": 0.0025940763339858336,
+        "q_corr_mean": 0.9980010208327557,
+        "q_mae_mean": 0.01837535008367177,
+        "q_nmse_mean": 0.0025940763339840447,
+        "rows": 26
+      },
+      "counterfactual_difference_upper_bound::train::fourier": {
+        "f_nmse_mean": 0.0029928536156268834,
+        "q_corr_mean": 0.9983726342923909,
+        "q_mae_mean": 0.03976376340047304,
+        "q_nmse_mean": 0.0029928536156270695,
+        "rows": 26
+      },
+      "counterfactual_difference_upper_bound::train::localized": {
+        "f_nmse_mean": 0.0017582953660347201,
+        "q_corr_mean": 0.9990961886423267,
+        "q_mae_mean": 0.013136025329722604,
+        "q_nmse_mean": 0.0017582953660344768,
+        "rows": 24
+      },
+      "counterfactual_difference_upper_bound::train::mixed": {
+        "f_nmse_mean": 0.00241011464294223,
+        "q_corr_mean": 0.9986530275808184,
+        "q_mae_mean": 0.03087669450309404,
+        "q_nmse_mean": 0.002410114642941778,
+        "rows": 24
+      },
+      "counterfactual_difference_upper_bound::train::polynomial": {
+        "f_nmse_mean": 0.0017385105137538435,
+        "q_corr_mean": 0.9987267479736157,
+        "q_mae_mean": 0.016930345501042735,
+        "q_nmse_mean": 0.0017385105137530572,
+        "rows": 26
+      },
+      "generic_library_ridge::full::fourier": {
+        "f_nmse_mean": 5.153701424891872,
+        "q_corr_mean": 0.5888627294101559,
+        "q_mae_mean": 1.1272607871960898,
+        "q_nmse_mean": 5.15370142489132,
+        "rows": 26
+      },
+      "generic_library_ridge::full::localized": {
+        "f_nmse_mean": 9.28768072272683,
+        "q_corr_mean": 0.4613315164828619,
+        "q_mae_mean": 0.8640060922899967,
+        "q_nmse_mean": 9.287680722717194,
+        "rows": 24
+      },
+      "generic_library_ridge::full::mixed": {
+        "f_nmse_mean": 4.922252105260505,
+        "q_corr_mean": 0.5718563958344333,
+        "q_mae_mean": 1.020646190531057,
+        "q_nmse_mean": 4.92225210526072,
+        "rows": 24
+      },
+      "generic_library_ridge::full::polynomial": {
+        "f_nmse_mean": 5.43330439776706,
+        "q_corr_mean": 0.5777191757249456,
+        "q_mae_mean": 0.6398275611858814,
+        "q_nmse_mean": 5.433304397762788,
+        "rows": 26
+      },
+      "generic_library_ridge::ood::fourier": {
+        "f_nmse_mean": 15.93688433057622,
+        "q_corr_mean": 0.5236508335410129,
+        "q_mae_mean": 2.7944821586693824,
+        "q_nmse_mean": 15.936884330576053,
+        "rows": 26
+      },
+      "generic_library_ridge::ood::localized": {
+        "f_nmse_mean": 27.82312040378612,
+        "q_corr_mean": 0.2848391419644088,
+        "q_mae_mean": 2.177345229583988,
+        "q_nmse_mean": 27.82312040373149,
+        "rows": 24
+      },
+      "generic_library_ridge::ood::mixed": {
+        "f_nmse_mean": 17.40928721961739,
+        "q_corr_mean": 0.4236900021018983,
+        "q_mae_mean": 2.562255973260489,
+        "q_nmse_mean": 17.409287219616594,
+        "rows": 24
+      },
+      "generic_library_ridge::ood::polynomial": {
+        "f_nmse_mean": 14.85644722320391,
+        "q_corr_mean": 0.520581270585256,
+        "q_mae_mean": 1.610154672517822,
+        "q_nmse_mean": 14.856447223186125,
+        "rows": 26
+      },
+      "generic_library_ridge::test_id::fourier": {
+        "f_nmse_mean": 0.7954208655848789,
+        "q_corr_mean": 0.8075620652270608,
+        "q_mae_mean": 0.42607512038014084,
+        "q_nmse_mean": 0.7954208655845533,
+        "rows": 26
+      },
+      "generic_library_ridge::test_id::localized": {
+        "f_nmse_mean": 0.957416770388761,
+        "q_corr_mean": 0.8290182317606494,
+        "q_mae_mean": 0.28964481259287844,
+        "q_nmse_mean": 0.9574167703872637,
+        "rows": 24
+      },
+      "generic_library_ridge::test_id::mixed": {
+        "f_nmse_mean": 1.0372964421143291,
+        "q_corr_mean": 0.8861119686761286,
+        "q_mae_mean": 0.3253626728080587,
+        "q_nmse_mean": 1.0372964421147337,
+        "rows": 24
+      },
+      "generic_library_ridge::test_id::polynomial": {
+        "f_nmse_mean": 0.6780195111022328,
+        "q_corr_mean": 0.8298964370589601,
+        "q_mae_mean": 0.20148934489719197,
+        "q_nmse_mean": 0.6780195111014466,
+        "rows": 26
+      },
+      "generic_library_ridge::train::fourier": {
+        "f_nmse_mean": 0.0026318068460550715,
+        "q_corr_mean": 0.9985584734258119,
+        "q_mae_mean": 0.03763716948686059,
+        "q_nmse_mean": 0.0026318068460552753,
+        "rows": 26
+      },
+      "generic_library_ridge::train::localized": {
+        "f_nmse_mean": 0.002408665157486479,
+        "q_corr_mean": 0.9987161705326218,
+        "q_mae_mean": 0.01477147371446668,
+        "q_nmse_mean": 0.002408665157486945,
+        "rows": 24
+      },
+      "generic_library_ridge::train::mixed": {
+        "f_nmse_mean": 0.0023450865818367933,
+        "q_corr_mean": 0.9986325267388828,
+        "q_mae_mean": 0.032534722502423404,
+        "q_nmse_mean": 0.002345086581836469,
+        "rows": 24
+      },
+      "generic_library_ridge::train::polynomial": {
+        "f_nmse_mean": 0.0019014577799766638,
+        "q_corr_mean": 0.9984535138947153,
+        "q_mae_mean": 0.018179558547871098,
+        "q_nmse_mean": 0.001901457779976173,
+        "rows": 26
+      },
+      "oracle_derivatives_upper_bound::full::fourier": {
+        "f_nmse_mean": 8.634943149724543e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 4.118213706142492e-17,
+        "q_nmse_mean": 6.573341457156895e-33,
+        "rows": 26
+      },
+      "oracle_derivatives_upper_bound::full::localized": {
+        "f_nmse_mean": 8.918591350506678e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.162862408728608e-17,
+        "q_nmse_mean": 6.403786241374393e-33,
+        "rows": 24
+      },
+      "oracle_derivatives_upper_bound::full::mixed": {
+        "f_nmse_mean": 8.66819591990755e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.882029738480033e-17,
+        "q_nmse_mean": 6.5794607972883e-33,
+        "rows": 24
+      },
+      "oracle_derivatives_upper_bound::full::polynomial": {
+        "f_nmse_mean": 8.708500990761765e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 2.8847731187852433e-17,
+        "q_nmse_mean": 6.256321078509216e-33,
+        "rows": 26
+      },
+      "oracle_derivatives_upper_bound::ood::fourier": {
+        "f_nmse_mean": 8.435441970556309e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 4.2486035686396527e-17,
+        "q_nmse_mean": 6.44767176852985e-33,
+        "rows": 26
+      },
+      "oracle_derivatives_upper_bound::ood::localized": {
+        "f_nmse_mean": 1.387169014041171e-32,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 4.118862238880849e-17,
+        "q_nmse_mean": 1.144165364485183e-32,
+        "rows": 24
+      },
+      "oracle_derivatives_upper_bound::ood::mixed": {
+        "f_nmse_mean": 9.371251502384855e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 4.056076165405596e-17,
+        "q_nmse_mean": 7.197274970414845e-33,
+        "rows": 24
+      },
+      "oracle_derivatives_upper_bound::ood::polynomial": {
+        "f_nmse_mean": 8.852668866680124e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.189342316337067e-17,
+        "q_nmse_mean": 6.372658801557849e-33,
+        "rows": 26
+      },
+      "oracle_derivatives_upper_bound::test_id::fourier": {
+        "f_nmse_mean": 9.984639354506758e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 4.3213443502249007e-17,
+        "q_nmse_mean": 7.951706921299485e-33,
+        "rows": 26
+      },
+      "oracle_derivatives_upper_bound::test_id::localized": {
+        "f_nmse_mean": 9.204066798862536e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.747281125025606e-17,
+        "q_nmse_mean": 6.588025289936104e-33,
+        "rows": 24
+      },
+      "oracle_derivatives_upper_bound::test_id::mixed": {
+        "f_nmse_mean": 1.408793118685154e-32,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 4.1102716166071186e-17,
+        "q_nmse_mean": 1.1880886168191757e-32,
+        "rows": 24
+      },
+      "oracle_derivatives_upper_bound::test_id::polynomial": {
+        "f_nmse_mean": 8.69022180506527e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 2.804400676520641e-17,
+        "q_nmse_mean": 6.353261366455038e-33,
+        "rows": 26
+      },
+      "oracle_derivatives_upper_bound::train::fourier": {
+        "f_nmse_mean": 8.584173582730954e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.926250794800397e-17,
+        "q_nmse_mean": 6.539424864399116e-33,
+        "rows": 26
+      },
+      "oracle_derivatives_upper_bound::train::localized": {
+        "f_nmse_mean": 8.93748125690919e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 2.1298617011693745e-17,
+        "q_nmse_mean": 6.285836594516075e-33,
+        "rows": 24
+      },
+      "oracle_derivatives_upper_bound::train::mixed": {
+        "f_nmse_mean": 8.4446318098709e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.643546401109738e-17,
+        "q_nmse_mean": 6.402554484206705e-33,
+        "rows": 24
+      },
+      "oracle_derivatives_upper_bound::train::polynomial": {
+        "f_nmse_mean": 8.728109621545103e-33,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 2.6659734141621926e-17,
+        "q_nmse_mean": 6.30058462025808e-33,
+        "rows": 26
+      },
+      "oracle_library_upper_bound::full::fourier": {
+        "f_nmse_mean": 2.234110679784045e-19,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 2.6878630685566937e-10,
+        "q_nmse_mean": 2.2341106851624557e-19,
+        "rows": 26
+      },
+      "oracle_library_upper_bound::full::localized": {
+        "f_nmse_mean": 2.2445504079138857e-09,
+        "q_corr_mean": 0.9999999990752545,
+        "q_mae_mean": 4.696908639352781e-06,
+        "q_nmse_mean": 2.2445504079137356e-09,
+        "rows": 24
+      },
+      "oracle_library_upper_bound::full::mixed": {
+        "f_nmse_mean": 0.00015268576113784902,
+        "q_corr_mean": 0.9999377648916979,
+        "q_mae_mean": 0.0012042337415835117,
+        "q_nmse_mean": 0.00015268576113783639,
+        "rows": 24
+      },
+      "oracle_library_upper_bound::full::polynomial": {
+        "f_nmse_mean": 1.223382739896168e-18,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 2.782085993784262e-10,
+        "q_nmse_mean": 1.2233827399086183e-18,
+        "rows": 26
+      },
+      "oracle_library_upper_bound::ood::fourier": {
+        "f_nmse_mean": 3.208619747644085e-19,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.362458914574224e-10,
+        "q_nmse_mean": 3.2086197579253757e-19,
+        "rows": 26
+      },
+      "oracle_library_upper_bound::ood::localized": {
+        "f_nmse_mean": 3.3961109452181876e-09,
+        "q_corr_mean": 0.9999999993251584,
+        "q_mae_mean": 1.2065276643937784e-05,
+        "q_nmse_mean": 3.39611094521797e-09,
+        "rows": 24
+      },
+      "oracle_library_upper_bound::ood::mixed": {
+        "f_nmse_mean": 0.00033857180711051343,
+        "q_corr_mean": 0.9999189868423151,
+        "q_mae_mean": 0.0032327945386351046,
+        "q_nmse_mean": 0.0003385718071104915,
+        "rows": 24
+      },
+      "oracle_library_upper_bound::ood::polynomial": {
+        "f_nmse_mean": 1.876467765069666e-18,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 4.5294954652020934e-10,
+        "q_nmse_mean": 1.876467764418886e-18,
+        "rows": 26
+      },
+      "oracle_library_upper_bound::test_id::fourier": {
+        "f_nmse_mean": 5.846326491232556e-19,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 3.614186714464741e-10,
+        "q_nmse_mean": 5.846326479319353e-19,
+        "rows": 26
+      },
+      "oracle_library_upper_bound::test_id::localized": {
+        "f_nmse_mean": 1.311485470670801e-10,
+        "q_corr_mean": 0.9999999999085861,
+        "q_mae_mean": 1.299124603491347e-06,
+        "q_nmse_mean": 1.3114854706705274e-10,
+        "rows": 24
+      },
+      "oracle_library_upper_bound::test_id::mixed": {
+        "f_nmse_mean": 3.002796485349268e-07,
+        "q_corr_mean": 0.9999998620493301,
+        "q_mae_mean": 5.7168181056191224e-05,
+        "q_nmse_mean": 3.0027964853488795e-07,
+        "rows": 24
+      },
+      "oracle_library_upper_bound::test_id::polynomial": {
+        "f_nmse_mean": 9.7891416585006e-19,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 2.79278590636581e-10,
+        "q_nmse_mean": 9.789141669379374e-19,
+        "rows": 26
+      },
+      "oracle_library_upper_bound::train::fourier": {
+        "f_nmse_mean": 4.7320655800528885e-20,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 1.7462705149250647e-10,
+        "q_nmse_mean": 4.7320656118103135e-20,
+        "rows": 26
+      },
+      "oracle_library_upper_bound::train::localized": {
+        "f_nmse_mean": 1.6678932105216561e-15,
+        "q_corr_mean": 0.9999999999999964,
+        "q_mae_mean": 4.928512466477075e-09,
+        "q_nmse_mean": 1.667893210532096e-15,
+        "rows": 24
+      },
+      "oracle_library_upper_bound::train::mixed": {
+        "f_nmse_mean": 2.420307837749213e-13,
+        "q_corr_mean": 0.9999999999998567,
+        "q_mae_mean": 7.262424177481689e-08,
+        "q_nmse_mean": 2.4203078377466996e-13,
+        "rows": 24
+      },
+      "oracle_library_upper_bound::train::polynomial": {
+        "f_nmse_mean": 2.448340040555174e-19,
+        "q_corr_mean": 1.0,
+        "q_mae_mean": 1.3315264674047253e-10,
+        "q_nmse_mean": 2.448340044288436e-19,
+        "rows": 26
+      },
+      "raw_finite_difference::full::fourier": {
+        "f_nmse_mean": 0.003717151475803551,
+        "q_corr_mean": 0.9980106727664985,
+        "q_mae_mean": 0.040857135326889386,
+        "q_nmse_mean": 0.0037171514758036696,
+        "rows": 26
+      },
+      "raw_finite_difference::full::localized": {
+        "f_nmse_mean": 0.0016779551479441145,
+        "q_corr_mean": 0.9990355983610923,
+        "q_mae_mean": 0.015906356442825106,
+        "q_nmse_mean": 0.001677955147942626,
+        "rows": 24
+      },
+      "raw_finite_difference::full::mixed": {
+        "f_nmse_mean": 0.0031120845732523854,
+        "q_corr_mean": 0.9982470524529145,
+        "q_mae_mean": 0.03277330169319532,
+        "q_nmse_mean": 0.003112084573251997,
+        "rows": 24
+      },
+      "raw_finite_difference::full::polynomial": {
+        "f_nmse_mean": 0.002489662302606363,
+        "q_corr_mean": 0.9982128997342751,
+        "q_mae_mean": 0.019282446443442625,
+        "q_nmse_mean": 0.0024896623026054725,
+        "rows": 26
+      },
+      "raw_finite_difference::ood::fourier": {
+        "f_nmse_mean": 0.005158633191406103,
+        "q_corr_mean": 0.9973059264737626,
+        "q_mae_mean": 0.042895873193472794,
+        "q_nmse_mean": 0.005158633191406429,
+        "rows": 26
+      },
+      "raw_finite_difference::ood::localized": {
+        "f_nmse_mean": 0.006341705304083185,
+        "q_corr_mean": 0.9965894966268337,
+        "q_mae_mean": 0.018320586905482727,
+        "q_nmse_mean": 0.006341705304068895,
+        "rows": 24
+      },
+      "raw_finite_difference::ood::mixed": {
+        "f_nmse_mean": 0.004839612690216427,
+        "q_corr_mean": 0.9969098555404338,
+        "q_mae_mean": 0.03444061614404114,
+        "q_nmse_mean": 0.004839612690215266,
+        "rows": 24
+      },
+      "raw_finite_difference::ood::polynomial": {
+        "f_nmse_mean": 0.003708086405608094,
+        "q_corr_mean": 0.9975627844289985,
+        "q_mae_mean": 0.022482498310689714,
+        "q_nmse_mean": 0.0037080864056068304,
+        "rows": 26
+      },
+      "raw_finite_difference::test_id::fourier": {
+        "f_nmse_mean": 0.005566712006130455,
+        "q_corr_mean": 0.9971277351977039,
+        "q_mae_mean": 0.03908455880189776,
+        "q_nmse_mean": 0.005566712006130006,
+        "rows": 26
+      },
+      "raw_finite_difference::test_id::localized": {
+        "f_nmse_mean": 0.002235228459462641,
+        "q_corr_mean": 0.9988832772655608,
+        "q_mae_mean": 0.017314583427696446,
+        "q_nmse_mean": 0.0022352284594573646,
+        "rows": 24
+      },
+      "raw_finite_difference::test_id::mixed": {
+        "f_nmse_mean": 0.009759941302196056,
+        "q_corr_mean": 0.9924063588894368,
+        "q_mae_mean": 0.033773976238948934,
+        "q_nmse_mean": 0.009759941302203652,
+        "rows": 24
+      },
+      "raw_finite_difference::test_id::polynomial": {
+        "f_nmse_mean": 0.0025895126597152386,
+        "q_corr_mean": 0.9980055533292822,
+        "q_mae_mean": 0.01833680831921385,
+        "q_nmse_mean": 0.002589512659713464,
+        "rows": 26
+      },
+      "raw_finite_difference::train::fourier": {
+        "f_nmse_mean": 0.0029991160093060997,
+        "q_corr_mean": 0.998369828757985,
+        "q_mae_mean": 0.039903383930403075,
+        "q_nmse_mean": 0.002999116009306284,
+        "rows": 26
+      },
+      "raw_finite_difference::train::localized": {
+        "f_nmse_mean": 0.0017934479878839356,
+        "q_corr_mean": 0.9990672099616723,
+        "q_mae_mean": 0.013325657997230659,
+        "q_nmse_mean": 0.0017934479878836604,
+        "rows": 24
+      },
+      "raw_finite_difference::train::mixed": {
+        "f_nmse_mean": 0.0024072127593098647,
+        "q_corr_mean": 0.9986541694948401,
+        "q_mae_mean": 0.030979383025286928,
+        "q_nmse_mean": 0.002407212759309406,
+        "rows": 24
+      },
+      "raw_finite_difference::train::polynomial": {
+        "f_nmse_mean": 0.0017452280989228247,
+        "q_corr_mean": 0.9987202215994363,
+        "q_mae_mean": 0.017025426190919023,
+        "q_nmse_mean": 0.001745228098922021,
+        "rows": 26
+      },
+      "smoothed_finite_difference::full::fourier": {
+        "f_nmse_mean": 0.8424517984089412,
+        "q_corr_mean": 0.7697662891024847,
+        "q_mae_mean": 0.2749238191126052,
+        "q_nmse_mean": 0.8424517984089145,
+        "rows": 26
+      },
+      "smoothed_finite_difference::full::localized": {
+        "f_nmse_mean": 2.4227438326830546,
+        "q_corr_mean": 0.674313927519603,
+        "q_mae_mean": 0.34206039516348735,
+        "q_nmse_mean": 2.42274383268176,
+        "rows": 24
+      },
+      "smoothed_finite_difference::full::mixed": {
+        "f_nmse_mean": 1.476190459605404,
+        "q_corr_mean": 0.7127588819466054,
+        "q_mae_mean": 0.29609722248287496,
+        "q_nmse_mean": 1.4761904596054005,
+        "rows": 24
+      },
+      "smoothed_finite_difference::full::polynomial": {
+        "f_nmse_mean": 2.1378613180931665,
+        "q_corr_mean": 0.6475632780029154,
+        "q_mae_mean": 0.2478915172221702,
+        "q_nmse_mean": 2.1378613180921047,
+        "rows": 26
+      },
+      "smoothed_finite_difference::ood::fourier": {
+        "f_nmse_mean": 2.206127603372068,
+        "q_corr_mean": 0.6434076273866592,
+        "q_mae_mean": 0.5242569907540024,
+        "q_nmse_mean": 2.2061276033720434,
+        "rows": 26
+      },
+      "smoothed_finite_difference::ood::localized": {
+        "f_nmse_mean": 8.288501350894721,
+        "q_corr_mean": 0.5792928054128041,
+        "q_mae_mean": 0.8251119881489979,
+        "q_nmse_mean": 8.28850135087981,
+        "rows": 24
+      },
+      "smoothed_finite_difference::ood::mixed": {
+        "f_nmse_mean": 4.950674910021181,
+        "q_corr_mean": 0.5881620937511435,
+        "q_mae_mean": 0.5943492751028009,
+        "q_nmse_mean": 4.950674910021859,
+        "rows": 24
+      },
+      "smoothed_finite_difference::ood::polynomial": {
+        "f_nmse_mean": 6.402073760138155,
+        "q_corr_mean": 0.5498829300133375,
+        "q_mae_mean": 0.5512923447135981,
+        "q_nmse_mean": 6.402073760134747,
+        "rows": 26
+      },
+      "smoothed_finite_difference::test_id::fourier": {
+        "f_nmse_mean": 0.22979612647202446,
+        "q_corr_mean": 0.901941644794623,
+        "q_mae_mean": 0.16132099527503518,
+        "q_nmse_mean": 0.22979612647200195,
+        "rows": 26
+      },
+      "smoothed_finite_difference::test_id::localized": {
+        "f_nmse_mean": 0.10747969453040213,
+        "q_corr_mean": 0.955502415459641,
+        "q_mae_mean": 0.08511003474030676,
+        "q_nmse_mean": 0.10747969453031898,
+        "rows": 24
+      },
+      "smoothed_finite_difference::test_id::mixed": {
+        "f_nmse_mean": 0.4204636323200972,
+        "q_corr_mean": 0.87061049313703,
+        "q_mae_mean": 0.1570978011887373,
+        "q_nmse_mean": 0.42046363232043643,
+        "rows": 24
+      },
+      "smoothed_finite_difference::test_id::polynomial": {
+        "f_nmse_mean": 0.11051579497145426,
+        "q_corr_mean": 0.9362692246867165,
+        "q_mae_mean": 0.0964477004855154,
+        "q_nmse_mean": 0.11051579497140342,
+        "rows": 26
+      },
+      "smoothed_finite_difference::train::fourier": {
+        "f_nmse_mean": 0.04422855134972962,
+        "q_corr_mean": 0.9755737810501641,
+        "q_mae_mean": 0.1155871903766503,
+        "q_nmse_mean": 0.044228551349729736,
+        "rows": 26
+      },
+      "smoothed_finite_difference::train::localized": {
+        "f_nmse_mean": 0.02185325957762416,
+        "q_corr_mean": 0.9866162155506193,
+        "q_mae_mean": 0.048617846660932745,
+        "q_nmse_mean": 0.021853259577612735,
+        "rows": 24
+      },
+      "smoothed_finite_difference::train::mixed": {
+        "f_nmse_mean": 0.04722303758393561,
+        "q_corr_mean": 0.9721650510663449,
+        "q_mae_mean": 0.10678493947085531,
+        "q_nmse_mean": 0.047223037583930434,
+        "rows": 24
+      },
+      "smoothed_finite_difference::train::polynomial": {
+        "f_nmse_mean": 0.027511402347750527,
+        "q_corr_mean": 0.97740265074304,
+        "q_mae_mean": 0.059467584154776675,
+        "q_nmse_mean": 0.027511402347742867,
+        "rows": 26
+      },
+      "zero_source_baseline::full::fourier": {
+        "f_nmse_mean": 0.9999999999992137,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.92756602962361,
+        "q_nmse_mean": 0.9999999999992083,
+        "rows": 26
+      },
+      "zero_source_baseline::full::localized": {
+        "f_nmse_mean": 0.9999999999970135,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.745488272440452,
+        "q_nmse_mean": 0.9999999999962416,
+        "rows": 24
+      },
+      "zero_source_baseline::full::mixed": {
+        "f_nmse_mean": 0.9999999999991469,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.8917667494827057,
+        "q_nmse_mean": 0.9999999999990868,
+        "rows": 24
+      },
+      "zero_source_baseline::full::polynomial": {
+        "f_nmse_mean": 0.999999999997998,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.7094092467666553,
+        "q_nmse_mean": 0.999999999997615,
+        "rows": 26
+      },
+      "zero_source_baseline::ood::fourier": {
+        "f_nmse_mean": 0.9999999999989911,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.9348675164064679,
+        "q_nmse_mean": 0.9999999999990012,
+        "rows": 26
+      },
+      "zero_source_baseline::ood::localized": {
+        "f_nmse_mean": 0.9999999999960699,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.8796076331206781,
+        "q_nmse_mean": 0.9999999999951336,
+        "rows": 24
+      },
+      "zero_source_baseline::ood::mixed": {
+        "f_nmse_mean": 0.9999999999988637,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.8831764406207921,
+        "q_nmse_mean": 0.9999999999987552,
+        "rows": 24
+      },
+      "zero_source_baseline::ood::polynomial": {
+        "f_nmse_mean": 0.999999999998071,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.7632579065355153,
+        "q_nmse_mean": 0.999999999997661,
+        "rows": 26
+      },
+      "zero_source_baseline::test_id::fourier": {
+        "f_nmse_mean": 0.9999999999986788,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.85735280695427,
+        "q_nmse_mean": 0.9999999999986474,
+        "rows": 26
+      },
+      "zero_source_baseline::test_id::localized": {
+        "f_nmse_mean": 0.9999999999965558,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.9185913728443488,
+        "q_nmse_mean": 0.9999999999953998,
+        "rows": 24
+      },
+      "zero_source_baseline::test_id::mixed": {
+        "f_nmse_mean": 0.9999999999984057,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.8469560655170404,
+        "q_nmse_mean": 0.9999999999983832,
+        "rows": 24
+      },
+      "zero_source_baseline::test_id::polynomial": {
+        "f_nmse_mean": 0.9999999999977569,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.7295723227025321,
+        "q_nmse_mean": 0.9999999999973497,
+        "rows": 26
+      },
+      "zero_source_baseline::train::fourier": {
+        "f_nmse_mean": 0.9999999999991869,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.9505771671837303,
+        "q_nmse_mean": 0.9999999999991844,
+        "rows": 26
+      },
+      "zero_source_baseline::train::localized": {
+        "f_nmse_mean": 0.9999999999947443,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.5628640703310664,
+        "q_nmse_mean": 0.9999999999939555,
+        "rows": 24
+      },
+      "zero_source_baseline::train::mixed": {
+        "f_nmse_mean": 0.9999999999989693,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.9174183225955992,
+        "q_nmse_mean": 0.9999999999988837,
+        "rows": 24
+      },
+      "zero_source_baseline::train::polynomial": {
+        "f_nmse_mean": 0.9999999999974928,
+        "q_corr_mean": null,
+        "q_mae_mean": 0.6565014969155117,
+        "q_nmse_mean": 0.9999999999970122,
+        "rows": 26
+      }
+    }
+  },
+  "ok": true,
+  "outputs": {
+    "manifest": "experiments/11_fxt_heat_wave_100_experiments/results_v1/manifest.json",
+    "metrics_csv": "experiments/11_fxt_heat_wave_100_experiments/results_v1/metrics/per_case_arm_metrics.csv",
+    "metrics_json": "experiments/11_fxt_heat_wave_100_experiments/results_v1/metrics/per_case_arm_metrics.json",
+    "per_case_predictions": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions"
+  },
+  "results_root": "experiments/11_fxt_heat_wave_100_experiments/results_v1",
+  "source_suite": {
+    "accepted_count": 100,
+    "equation_counts": {
+      "heat": 50,
+      "wave": 50
+    },
+    "family_counts": {
+      "fourier": 26,
+      "localized": 24,
+      "mixed": 24,
+      "polynomial": 26
+    },
+    "root": "experiments/10_strict_fxt_heat_wave_100_benchmark/suite_v1",
+    "strict_version": "strict_fxt_heat_wave_v1",
+    "suite_id": "experiments/10_strict_fxt_heat_wave_100_benchmark/suite_v1",
+    "summary_json": "experiments/10_strict_fxt_heat_wave_100_benchmark/suite_v1/summary.json",
+    "summary_sha256": "d8fdc4bc6daec647052dcaabfa72f54124507fff1dac8dd356d9bf9bca285d94"
+  }
+}

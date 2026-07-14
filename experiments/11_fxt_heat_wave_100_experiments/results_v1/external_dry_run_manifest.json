@@ -1,0 +1,52 @@
+{
+  "boundary": "No LLM/SR/API calls were executed. Candidate external or legacy scripts are listed for accounting only and require explicit credential/cost authorization plus f(t,x) heat+wave compatibility work before any real run.",
+  "candidate_scripts": [
+    {
+      "matched_pattern": "*sr*.py",
+      "path": "experiments/02_strict_v2_llm_method_validation/iterative_sr_pilot.py",
+      "reason": "Dry-run only in this Ultragoal pass: previous scripts are either legacy/f(x)-only, heat-only, four-case exp09-specific, or potentially credential/API-gated. The completed run uses the new local experiment-11 runner on suite_v1 instead.",
+      "status": "not_run"
+    },
+    {
+      "matched_pattern": "*symbolic*.py",
+      "path": "experiments/02_strict_v2_llm_method_validation/symbolic_recovery_hypothesis_sweep.py",
+      "reason": "Dry-run only in this Ultragoal pass: previous scripts are either legacy/f(x)-only, heat-only, four-case exp09-specific, or potentially credential/API-gated. The completed run uses the new local experiment-11 runner on suite_v1 instead.",
+      "status": "not_run"
+    },
+    {
+      "matched_pattern": "*llm*.py",
+      "path": "experiments/03_strict_v3_diverse_3000_template_benchmark/heat_llm_single_case_log_deep_dive.py",
+      "reason": "Dry-run only in this Ultragoal pass: previous scripts are either legacy/f(x)-only, heat-only, four-case exp09-specific, or potentially credential/API-gated. The completed run uses the new local experiment-11 runner on suite_v1 instead.",
+      "status": "not_run"
+    },
+    {
+      "matched_pattern": "*llm*.py",
+      "path": "experiments/03_strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_report.py",
+      "reason": "Dry-run only in this Ultragoal pass: previous scripts are either legacy/f(x)-only, heat-only, four-case exp09-specific, or potentially credential/API-gated. The completed run uses the new local experiment-11 runner on suite_v1 instead.",
+      "status": "not_run"
+    },
+    {
+      "matched_pattern": "*llm*.py",
+      "path": "experiments/03_strict_v3_diverse_3000_template_benchmark/heat_llm_top_effect_runner.py",
+      "reason": "Dry-run only in this Ultragoal pass: previous scripts are either legacy/f(x)-only, heat-only, four-case exp09-specific, or potentially credential/API-gated. The completed run uses the new local experiment-11 runner on suite_v1 instead.",
+      "status": "not_run"
+    },
+    {
+      "matched_pattern": "known_previous_experiment_script",
+      "path": "experiments/08_fxt_gpu_benchmark/fxt_benchmark.py",
+      "reason": "Dry-run only in this Ultragoal pass: previous scripts are either legacy/f(x)-only, heat-only, four-case exp09-specific, or potentially credential/API-gated. The completed run uses the new local experiment-11 runner on suite_v1 instead.",
+      "status": "not_run"
+    },
+    {
+      "matched_pattern": "known_previous_experiment_script",
+      "path": "experiments/09_strict_fxt_heat_benchmark/formula_match_experiment.py",
+      "reason": "Dry-run only in this Ultragoal pass: previous scripts are either legacy/f(x)-only, heat-only, four-case exp09-specific, or potentially credential/API-gated. The completed run uses the new local experiment-11 runner on suite_v1 instead.",
+      "status": "not_run"
+    }
+  ],
+  "external_api_calls_executed": false,
+  "generated_at": "2026-07-01T10:18:19.196591Z",
+  "local_runner_executed": "experiments/11_fxt_heat_wave_100_experiments/run_local_experiments.py",
+  "paid_or_credential_gated_calls_executed": false,
+  "status": "dry_run_only"
+}
