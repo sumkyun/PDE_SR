@@ -1,0 +1,42 @@
+{
+  "arm": "actual_llm_openrouter",
+  "case_id": "HFXTW_0003",
+  "coefficients": [
+    0.31734786387869957,
+    1.9365363688030035,
+    -0.002859142520295245,
+    -0.1613490631666266
+  ],
+  "equation_kind": "heat",
+  "f_hat_range": [
+    -2.100744574489925,
+    1.8029013193481584
+  ],
+  "fit": {
+    "fit_rel_l2_to_residual_estimate": 0.5949140537050582,
+    "fit_samples": 1363.0
+  },
+  "llm_response": {
+    "confidence": 0.9,
+    "reason": "The residual samples show a strong oscillatory behavior in space, particularly at t=0. The peaks and troughs suggest sinusoidal components. The overall trend also indicates a time-dependent component. The `sin_pi_x` and `cos_pi_x` terms capture the spatial oscillations, and the `sin_pi_t` term captures the time evolution. The `const` term accounts for any baseline offset.",
+    "selected_terms": [
+      "sin_pi_x",
+      "cos_pi_x",
+      "sin_pi_t",
+      "const"
+    ]
+  },
+  "model_requested": "google/gemini-2.5-flash-lite",
+  "model_returned": "google/gemini-2.5-flash-lite",
+  "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/HFXTW_0003.npz",
+  "q_hat_range": [
+    -1.9907210842092544,
+    1.70847694325071
+  ],
+  "selected_terms": [
+    "sin_pi_x",
+    "cos_pi_x",
+    "sin_pi_t",
+    "const"
+  ]
+}

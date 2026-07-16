@@ -1,0 +1,42 @@
+{
+  "arm": "actual_llm_openrouter",
+  "case_id": "WFXTW_0001",
+  "coefficients": [
+    0.40515674025492093,
+    0.004355005536785241,
+    -0.07804331713185798,
+    0.2218549005192218
+  ],
+  "equation_kind": "wave",
+  "f_hat_range": [
+    -0.2394682656387417,
+    0.6270116407741427
+  ],
+  "fit": {
+    "fit_rel_l2_to_residual_estimate": 0.3850901286401316,
+    "fit_samples": 1363.0
+  },
+  "llm_response": {
+    "confidence": 0.9,
+    "reason": "The residual samples show a clear oscillatory pattern in space, particularly at t=0. The peaks at x=0.333 and x=0.666 suggest a spatial frequency related to sin(pi*x) or cos(pi*x). The values are positive and negative, indicating a sinusoidal behavior. The time evolution shows a decay and then a resurgence of these oscillations, but the dominant feature is the spatial oscillation. The 'gauss' terms are less likely given the smooth, continuous nature of the oscillations. The 'tx' and 't2', 'x2' terms are also less likely to capture this specific oscillatory behavior.",
+    "selected_terms": [
+      "sin_pi_x",
+      "cos_pi_x",
+      "sin_pi_t",
+      "cos_pi_t"
+    ]
+  },
+  "model_requested": "google/gemini-2.5-flash-lite",
+  "model_returned": "google/gemini-2.5-flash-lite",
+  "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/WFXTW_0001.npz",
+  "q_hat_range": [
+    -0.19479051597342575,
+    0.510029672207139
+  ],
+  "selected_terms": [
+    "sin_pi_x",
+    "cos_pi_x",
+    "sin_pi_t",
+    "cos_pi_t"
+  ]
+}

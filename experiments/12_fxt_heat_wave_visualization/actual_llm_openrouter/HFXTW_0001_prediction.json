@@ -1,0 +1,51 @@
+{
+  "arm": "actual_llm_openrouter",
+  "case_id": "HFXTW_0001",
+  "coefficients": [
+    0.8466112177190488,
+    -1.2222554541122386,
+    1.0333159433478287,
+    -0.00643899108739832,
+    -0.06164975476514888,
+    0.03656392038344629,
+    0.04948599227844392
+  ],
+  "equation_kind": "heat",
+  "f_hat_range": [
+    -1.2286657053954315,
+    1.2748376525868015
+  ],
+  "fit": {
+    "fit_rel_l2_to_residual_estimate": 0.6403810719650742,
+    "fit_samples": 1363.0
+  },
+  "llm_response": {
+    "confidence": 0.9,
+    "reason": "The residual samples show a strong oscillatory behavior in space, particularly at t=0, with peaks and troughs that align well with sinusoidal functions of x. The amplitude of these oscillations appears to grow with time, and there are also some localized features that suggest Gaussian terms might be beneficial. The presence of large positive and negative values indicates the need for terms that can capture significant variations.",
+    "selected_terms": [
+      "sin_pi_x",
+      "cos_pi_x",
+      "sin_2pi_x",
+      "cos_2pi_x",
+      "gauss_x_050",
+      "gauss_t_040",
+      "gauss_t_080"
+    ]
+  },
+  "model_requested": "google/gemini-2.5-flash-lite",
+  "model_returned": "google/gemini-2.5-flash-lite",
+  "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/HFXTW_0001.npz",
+  "q_hat_range": [
+    -1.0620829838879324,
+    1.1019949300174485
+  ],
+  "selected_terms": [
+    "sin_pi_x",
+    "cos_pi_x",
+    "sin_2pi_x",
+    "cos_2pi_x",
+    "gauss_x_050",
+    "gauss_t_040",
+    "gauss_t_080"
+  ]
+}

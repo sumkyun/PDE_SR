@@ -9,9 +9,9 @@ Default usage:
       --arm generic_library_ridge \
       --representative-8
 
-The ``f_llm`` panel is intentionally a baseline stand-in loaded from
-``{arm}__f_hat`` (for the approved command, ``generic_library_ridge__f_hat``),
-not an actual LLM prediction.
+The default ``generic_library_ridge`` arm is a baseline stand-in loaded from
+``generic_library_ridge__f_hat``.  Actual LLM-generated arms can also be plotted
+when their ``{arm}__f_hat`` arrays are present in the per-case prediction NPZs.
 """
 
 from __future__ import annotations
@@ -70,6 +70,16 @@ class CaseData:
 def _read_json(path: Path) -> Any:
     with path.open("r", encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def f_llm_label_for_arm(arm: str) -> str:
+    """Return an honest label for the plotted f_llm prediction arm."""
+    normalized = arm.lower()
+    if normalized == "generic_library_ridge":
+        return f"{arm} baseline stand-in; not real LLM"
+    if "llm" in normalized or "openrouter" in normalized:
+        return f"{arm} actual LLM-guided prediction"
+    return f"{arm} prediction"
 
 
 def _case_records(manifest: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -478,7 +488,7 @@ def render_case_page(
         ("u_zero", case.u_zero),
         ("u_ground-u_zero", diff),
         ("f", case.f),
-        (f"f_llm ({arm} baseline stand-in; not real LLM)", case.f_llm),
+        (f"f_llm ({f_llm_label_for_arm(arm)})", case.f_llm),
         ("u_llm", u_llm),
     ]
     norm, vmin, vmax = global_color_normalization(arr for _, arr in panels)
@@ -558,7 +568,7 @@ def generate_six_panel_benchmark(
         "selected_case_ids": safe_case_ids,
         "panel_order": list(PANEL_ORDER),
         "arm": arm,
-        "f_llm_label": f"{arm} baseline stand-in; not real LLM",
+        "f_llm_label": f_llm_label_for_arm(arm),
         "wave_substeps": int(wave_substeps),
         "color_scale_contract": "one page-level shared Normalize, same colormap, same vmin/vmax, one shared colorbar",
         "pages": pages,

@@ -1,0 +1,57 @@
+{
+  "arm": "actual_llm_openrouter",
+  "case_id": "WFXTW_0003",
+  "coefficients": [
+    0.4080351427194832,
+    0.0608639953935604,
+    0.10680480337863661,
+    -0.37578456120004966,
+    -1.258549769938333,
+    -1.579116928892278,
+    -0.5663904999671732,
+    0.8515729293058376,
+    0.12017320315542386
+  ],
+  "equation_kind": "wave",
+  "f_hat_range": [
+    -1.0919345604481907,
+    0.3606297281899736
+  ],
+  "fit": {
+    "fit_rel_l2_to_residual_estimate": 0.45377693181153356,
+    "fit_samples": 1363.0
+  },
+  "llm_response": {
+    "confidence": 0.8,
+    "reason": "The residual samples show strong oscillatory behavior in time and space, particularly around x=0.333 and x=0.666. The negative values at t=0.1 and t=0.2 suggest a dampening effect or a phase shift. The localized bumps in the residual at t=0.4 and t=0.7, especially around x=0.333, indicate the need for localized terms. The combination of oscillatory and localized features points to terms like sin/cos and Gaussians.",
+    "selected_terms": [
+      "sin_pi_x",
+      "cos_pi_x",
+      "sin_2pi_x",
+      "cos_2pi_x",
+      "gauss_x_025",
+      "gauss_x_050",
+      "gauss_x_075",
+      "gauss_t_040",
+      "gauss_t_080"
+    ]
+  },
+  "model_requested": "google/gemini-2.5-flash-lite",
+  "model_returned": "google/gemini-2.5-flash-lite",
+  "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/WFXTW_0003.npz",
+  "q_hat_range": [
+    -1.1809629731144011,
+    0.3900328567509215
+  ],
+  "selected_terms": [
+    "sin_pi_x",
+    "cos_pi_x",
+    "sin_2pi_x",
+    "cos_2pi_x",
+    "gauss_x_025",
+    "gauss_x_050",
+    "gauss_x_075",
+    "gauss_t_040",
+    "gauss_t_080"
+  ]
+}

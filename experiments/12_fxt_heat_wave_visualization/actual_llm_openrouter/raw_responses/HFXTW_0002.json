@@ -1,0 +1,42 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "```json\n{\n  \"confidence\": 0.8,\n  \"reason\": \"The residual samples show significant oscillations in space and time, particularly around x=0.333 and x=0.666, and also exhibit localized bumps. The terms `sin_pi_x`, `cos_pi_x`, `sin_2pi_x`, `cos_2pi_x` capture the spatial oscillations. The `gauss_x_050` term accounts for a localized feature around the center of the spatial domain. The time dependence is less clear from these samples alone, but the overall pattern suggests a combination of oscillatory and localized behavior. The selected terms aim to capture these dominant features.\",\n  \"selected_terms\": [\n    \"sin_pi_x\",\n    \"cos_pi_x\",\n    \"sin_2pi_x\",\n    \"cos_2pi_x\",\n    \"gauss_x_050\"\n  ]\n}\n```",
+        "reasoning": null,
+        "refusal": null,
+        "role": "assistant"
+      },
+      "native_finish_reason": "STOP"
+    }
+  ],
+  "created": 1784236813,
+  "id": "gen-1784236813-2O3E9OPucty4rIYxF1Tq",
+  "model": "google/gemini-2.5-flash-lite",
+  "usage": {
+    "completion_tokens": 216,
+    "completion_tokens_details": {
+      "audio_tokens": 0,
+      "image_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    "cost": 0.0003937,
+    "cost_details": {
+      "upstream_inference_completions_cost": 8.64e-05,
+      "upstream_inference_cost": 0.0003937,
+      "upstream_inference_prompt_cost": 0.0003073
+    },
+    "is_byok": false,
+    "prompt_tokens": 3073,
+    "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "video_tokens": 0
+    },
+    "total_tokens": 3289
+  }
+}

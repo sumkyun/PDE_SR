@@ -1,0 +1,326 @@
+{
+  "allowed_terms": [
+    {
+      "description": "constant offset",
+      "name": "const"
+    },
+    {
+      "description": "linear time",
+      "name": "t"
+    },
+    {
+      "description": "linear space",
+      "name": "x"
+    },
+    {
+      "description": "quadratic time",
+      "name": "t2"
+    },
+    {
+      "description": "quadratic space",
+      "name": "x2"
+    },
+    {
+      "description": "time-space product",
+      "name": "tx"
+    },
+    {
+      "description": "cubic time",
+      "name": "t3"
+    },
+    {
+      "description": "cubic space",
+      "name": "x3"
+    },
+    {
+      "description": "sin(pi*x)",
+      "name": "sin_pi_x"
+    },
+    {
+      "description": "cos(pi*x)",
+      "name": "cos_pi_x"
+    },
+    {
+      "description": "sin(2*pi*x)",
+      "name": "sin_2pi_x"
+    },
+    {
+      "description": "cos(2*pi*x)",
+      "name": "cos_2pi_x"
+    },
+    {
+      "description": "sin(3*pi*x)",
+      "name": "sin_3pi_x"
+    },
+    {
+      "description": "cos(3*pi*x)",
+      "name": "cos_3pi_x"
+    },
+    {
+      "description": "sin(pi*t)",
+      "name": "sin_pi_t"
+    },
+    {
+      "description": "cos(pi*t)",
+      "name": "cos_pi_t"
+    },
+    {
+      "description": "sin(2*pi*t)",
+      "name": "sin_2pi_t"
+    },
+    {
+      "description": "cos(2*pi*t)",
+      "name": "cos_2pi_t"
+    },
+    {
+      "description": "sin(pi*x)*cos(pi*t)",
+      "name": "sin_pi_x_cos_pi_t"
+    },
+    {
+      "description": "cos(pi*x)*sin(pi*t)",
+      "name": "cos_pi_x_sin_pi_t"
+    },
+    {
+      "description": "sin(2*pi*x)*cos(pi*t)",
+      "name": "sin_2pi_x_cos_pi_t"
+    },
+    {
+      "description": "cos(2*pi*x)*sin(2*pi*t)",
+      "name": "cos_2pi_x_sin_2pi_t"
+    },
+    {
+      "description": "localized bump near x=0.25",
+      "name": "gauss_x_025"
+    },
+    {
+      "description": "localized bump near x=0.50",
+      "name": "gauss_x_050"
+    },
+    {
+      "description": "localized bump near x=0.75",
+      "name": "gauss_x_075"
+    },
+    {
+      "description": "localized bump near t=0.40",
+      "name": "gauss_t_040"
+    },
+    {
+      "description": "localized bump near t=0.80",
+      "name": "gauss_t_080"
+    },
+    {
+      "description": "localized bump near t=1.20",
+      "name": "gauss_t_120"
+    },
+    {
+      "description": "localized bump near x=0.25,t=0.40",
+      "name": "gauss_x_025_t_040"
+    },
+    {
+      "description": "localized bump near x=0.50,t=0.80",
+      "name": "gauss_x_050_t_080"
+    },
+    {
+      "description": "localized bump near x=0.75,t=1.20",
+      "name": "gauss_x_075_t_120"
+    }
+  ],
+  "case_id": "WFXTW_0003",
+  "equation_kind": "wave",
+  "grid": {
+    "n_t": 65,
+    "n_x": 49,
+    "t_max": 1.6,
+    "t_min": 0.0,
+    "x_max": 1.0,
+    "x_min": 0.0
+  },
+  "instructions": [
+    "Do not invent term names; choose only from allowed_terms.name.",
+    "Do not use hidden source family labels or true f; they are not provided.",
+    "Choose 3 to 10 terms that best explain the residual samples.",
+    "Prefer simpler terms unless localized or oscillatory samples require otherwise."
+  ],
+  "pde_parameters": {
+    "alpha": 0.03750226641114086,
+    "beta": -0.028897897821387554,
+    "gamma": 1.081532736384558
+  },
+  "required_json_schema": {
+    "confidence": 0.0,
+    "reason": "short reason",
+    "selected_terms": [
+      "term_name_1",
+      "term_name_2"
+    ]
+  },
+  "residual_f_estimate_samples": [
+    {
+      "residual_f_est": -0.024152,
+      "t": 0.0,
+      "x": 0.02083
+    },
+    {
+      "residual_f_est": -0.541608,
+      "t": 0.0,
+      "x": 0.33333
+    },
+    {
+      "residual_f_est": -0.565093,
+      "t": 0.0,
+      "x": 0.66667
+    },
+    {
+      "residual_f_est": -0.035348,
+      "t": 0.0,
+      "x": 0.97917
+    },
+    {
+      "residual_f_est": -0.039814,
+      "t": 0.1,
+      "x": 0.02083
+    },
+    {
+      "residual_f_est": -0.795273,
+      "t": 0.1,
+      "x": 0.33333
+    },
+    {
+      "residual_f_est": -0.791914,
+      "t": 0.1,
+      "x": 0.66667
+    },
+    {
+      "residual_f_est": -0.050402,
+      "t": 0.1,
+      "x": 0.97917
+    },
+    {
+      "residual_f_est": -0.02127,
+      "t": 0.2,
+      "x": 0.02083
+    },
+    {
+      "residual_f_est": -0.639599,
+      "t": 0.2,
+      "x": 0.33333
+    },
+    {
+      "residual_f_est": -0.557913,
+      "t": 0.2,
+      "x": 0.66667
+    },
+    {
+      "residual_f_est": -0.029275,
+      "t": 0.2,
+      "x": 0.97917
+    },
+    {
+      "residual_f_est": 0.017854,
+      "t": 0.3,
+      "x": 0.02083
+    },
+    {
+      "residual_f_est": -0.252408,
+      "t": 0.3,
+      "x": 0.33333
+    },
+    {
+      "residual_f_est": -0.017883,
+      "t": 0.3,
+      "x": 0.66667
+    },
+    {
+      "residual_f_est": 0.016537,
+      "t": 0.3,
+      "x": 0.97917
+    },
+    {
+      "residual_f_est": 0.044926,
+      "t": 0.4,
+      "x": 0.02083
+    },
+    {
+      "residual_f_est": -0.05867,
+      "t": 0.4,
+      "x": 0.33333
+    },
+    {
+      "residual_f_est": 0.37002,
+      "t": 0.4,
+      "x": 0.66667
+    },
+    {
+      "residual_f_est": 0.052187,
+      "t": 0.4,
+      "x": 0.97917
+    },
+    {
+      "residual_f_est": 0.046123,
+      "t": 0.5,
+      "x": 0.02083
+    },
+    {
+      "residual_f_est": -0.20732,
+      "t": 0.5,
+      "x": 0.33333
+    },
+    {
+      "residual_f_est": 0.347699,
+      "t": 0.5,
+      "x": 0.66667
+    },
+    {
+      "residual_f_est": 0.05691,
+      "t": 0.5,
+      "x": 0.97917
+    },
+    {
+      "residual_f_est": 0.027425,
+      "t": 0.6,
+      "x": 0.02083
+    },
+    {
+      "residual_f_est": -0.564154,
+      "t": 0.6,
+      "x": 0.33333
+    },
+    {
+      "residual_f_est": -0.021537,
+      "t": 0.6,
+      "x": 0.66667
+    },
+    {
+      "residual_f_est": 0.033351,
+      "t": 0.6,
+      "x": 0.97917
+    },
+    {
+      "residual_f_est": 0.003414,
+      "t": 0.7,
+      "x": 0.02083
+    },
+    {
+      "residual_f_est": -0.896837,
+      "t": 0.7,
+      "x": 0.33333
+    },
+    {
+      "residual_f_est": -0.460174,
+      "t": 0.7,
+      "x": 0.66667
+    },
+    {
+      "residual_f_est": 0.000844,
+      "t": 0.7,
+      "x": 0.97917
+    }
+  ],
+  "residual_f_estimate_stats_train_interior": {
+    "max": 0.450367,
+    "mean": -0.231617,
+    "min": -1.028017,
+    "std": 0.350046
+  },
+  "task": "Select basis terms for f_hat(t,x) from observed PDE residual samples. Return strict JSON only."
+}

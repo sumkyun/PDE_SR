@@ -1,0 +1,39 @@
+{
+  "arm": "actual_llm_openrouter",
+  "case_id": "WFXTW_0004",
+  "coefficients": [
+    0.24960881488983602,
+    -0.17240192782503524,
+    -0.6118276290584356
+  ],
+  "equation_kind": "wave",
+  "f_hat_range": [
+    -0.5346207419936349,
+    0.8614364439482716
+  ],
+  "fit": {
+    "fit_rel_l2_to_residual_estimate": 0.8085654467840359,
+    "fit_samples": 1363.0
+  },
+  "llm_response": {
+    "confidence": 0.8,
+    "reason": "The residual samples show a clear oscillatory behavior in time and space, particularly evident at t=0.0 and x=0.66667, and also at t=0.7 and x=0.33333. The terms 'sin_pi_x' and 'cos_pi_t' capture this oscillatory nature. The 'const' term accounts for the non-zero mean residual.",
+    "selected_terms": [
+      "const",
+      "sin_pi_x",
+      "cos_pi_t"
+    ]
+  },
+  "model_requested": "google/gemini-2.5-flash-lite",
+  "model_returned": "google/gemini-2.5-flash-lite",
+  "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/WFXTW_0004.npz",
+  "q_hat_range": [
+    -0.641528492481119,
+    1.0336973107208964
+  ],
+  "selected_terms": [
+    "const",
+    "sin_pi_x",
+    "cos_pi_t"
+  ]
+}

@@ -16,14 +16,15 @@ exactly six heatmap panels:
 6. `u_llm`
 
 The visualization is diagnostic/reporting-oriented. Ground-truth fields are
-allowed in the figure because the goal is to compare benchmark truth, baseline
-forcing prediction, and the resulting forced PDE solution.
+allowed in the figure because the goal is to compare benchmark truth, an actual
+LLM-guided forcing prediction, and the resulting forced PDE solution.
 
 ## Implementation
 
-Script:
+Scripts:
 
 ```text
+experiments/12_fxt_heat_wave_visualization/run_actual_llm_predictions.py
 experiments/12_fxt_heat_wave_visualization/plot_six_panel_benchmark.py
 ```
 
@@ -33,24 +34,26 @@ Tests:
 tests/test_fxt_heat_wave_visualization.py
 ```
 
-Default output directory:
+Default actual-LLM output directories:
 
 ```text
-experiments/12_fxt_heat_wave_visualization/outputs/
+experiments/12_fxt_heat_wave_visualization/actual_llm_openrouter/
+experiments/12_fxt_heat_wave_visualization/outputs_actual_llm/
 ```
 
-Generated representative output files:
+Generated representative actual-LLM output files:
 
 ```text
-experiments/12_fxt_heat_wave_visualization/outputs/six_panel_benchmark.pdf
-experiments/12_fxt_heat_wave_visualization/outputs/six_panel_benchmark_metadata.json
+experiments/12_fxt_heat_wave_visualization/outputs_actual_llm/six_panel_benchmark.pdf
+experiments/12_fxt_heat_wave_visualization/outputs_actual_llm/six_panel_benchmark_metadata.json
 ```
 
 ## Figure gallery
 
 The rendered representative-8 images are checked into `docs/assets` so this
-Markdown file shows the benchmark figures directly. Each image is one benchmark
-case with the six required panels in order:
+Markdown file shows the benchmark figures directly. These images use the actual
+OpenRouter LLM-guided arm `actual_llm_openrouter`, not the old baseline stand-in.
+Each image is one benchmark case with the six required panels in order:
 
 ```text
 u_ground, u_zero, u_ground-u_zero, f, f_llm, u_llm
@@ -88,25 +91,30 @@ u_ground, u_zero, u_ground-u_zero, f, f_llm, u_llm
 
 ![WFXTW_0004 six-panel benchmark visualization](assets/benchmark_six_panel_visualization/WFXTW_0004_six_panel.png)
 
-## Default command
+## Actual LLM command
+
+First run the actual OpenRouter LLM-guided prediction step. The LLM is given
+observed residual samples and an allowed basis list; it does **not** receive the
+true `f` array or hidden source-family labels. It selects basis terms, then the
+coefficients are fitted locally against the observed residual estimate.
 
 ```bash
-python experiments/12_fxt_heat_wave_visualization/plot_six_panel_benchmark.py \
+python experiments/12_fxt_heat_wave_visualization/run_actual_llm_predictions.py \
   --suite-root experiments/10_strict_fxt_heat_wave_100_benchmark/suite_v1 \
   --results-root experiments/11_fxt_heat_wave_100_experiments/results_v1 \
-  --output-dir experiments/12_fxt_heat_wave_visualization/outputs \
-  --arm generic_library_ridge \
-  --representative-8
+  --output-dir experiments/12_fxt_heat_wave_visualization/actual_llm_openrouter \
+  --arm actual_llm_openrouter \
+  --model google/gemini-2.5-flash-lite
 ```
 
-Optional PNG pages can be emitted with:
+Then render the six-panel figures from the actual LLM arm:
 
 ```bash
 python experiments/12_fxt_heat_wave_visualization/plot_six_panel_benchmark.py \
   --suite-root experiments/10_strict_fxt_heat_wave_100_benchmark/suite_v1 \
   --results-root experiments/11_fxt_heat_wave_100_experiments/results_v1 \
-  --output-dir experiments/12_fxt_heat_wave_visualization/outputs \
-  --arm generic_library_ridge \
+  --output-dir experiments/12_fxt_heat_wave_visualization/outputs_actual_llm \
+  --arm actual_llm_openrouter \
   --representative-8 \
   --save-png
 ```
@@ -164,7 +172,13 @@ Per-case prediction NPZ path:
 experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/{CASE_ID}.npz
 ```
 
-Default prediction field:
+Actual LLM prediction field:
+
+```text
+actual_llm_openrouter__f_hat
+```
+
+The previous baseline field remains available for comparison:
 
 ```text
 generic_library_ridge__f_hat
@@ -172,11 +186,32 @@ generic_library_ridge__f_hat
 
 ## `f_llm` and `u_llm`
 
-`f_llm` is not a paid/API LLM output. It is an approved baseline stand-in:
+For the figures in this document, `f_llm` is the actual OpenRouter LLM-guided
+prediction:
 
 ```text
-f_llm = generic_library_ridge__f_hat
+f_llm = actual_llm_openrouter__f_hat
 ```
+
+The LLM run artifacts are stored under:
+
+```text
+experiments/12_fxt_heat_wave_visualization/actual_llm_openrouter/
+```
+
+The LLM selected basis terms from observed residual samples, and local
+least-squares fitted the coefficients. Summary:
+
+| Case ID | Model | Selected terms | Fit rel L2 to residual estimate |
+| --- | --- | --- | --- |
+| `HFXTW_0001` | `google/gemini-2.5-flash-lite` | `sin_pi_x, cos_pi_x, sin_2pi_x, cos_2pi_x, gauss_x_050, gauss_t_040, gauss_t_080` | 0.640 |
+| `HFXTW_0002` | `google/gemini-2.5-flash-lite` | `sin_pi_x, cos_pi_x, sin_2pi_x, cos_2pi_x, gauss_x_050` | 0.894 |
+| `HFXTW_0003` | `google/gemini-2.5-flash-lite` | `sin_pi_x, cos_pi_x, sin_pi_t, const` | 0.595 |
+| `HFXTW_0004` | `google/gemini-2.5-flash-lite` | `gauss_x_050, t, t2, cos_pi_t` | 0.714 |
+| `WFXTW_0001` | `google/gemini-2.5-flash-lite` | `sin_pi_x, cos_pi_x, sin_pi_t, cos_pi_t` | 0.385 |
+| `WFXTW_0002` | `google/gemini-2.5-flash-lite` | `sin_pi_x_cos_pi_t, gauss_x_025_t_040, gauss_x_050_t_080, const` | 0.887 |
+| `WFXTW_0003` | `google/gemini-2.5-flash-lite` | `sin_pi_x, cos_pi_x, sin_2pi_x, cos_2pi_x, gauss_x_025, gauss_x_050, gauss_x_075, gauss_t_040, gauss_t_080` | 0.454 |
+| `WFXTW_0004` | `google/gemini-2.5-flash-lite` | `const, sin_pi_x, cos_pi_t` | 0.809 |
 
 `u_llm` is computed by forward-solving the same case PDE with `f_llm` as the
 forcing input:

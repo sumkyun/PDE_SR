@@ -1,0 +1,42 @@
+{
+  "arm": "actual_llm_openrouter",
+  "case_id": "HFXTW_0004",
+  "coefficients": [
+    0.16318828668706045,
+    -4.245356993554742,
+    5.062685344596353,
+    0.040837571335645896
+  ],
+  "equation_kind": "heat",
+  "f_hat_range": [
+    -0.8801957361338973,
+    6.343711082717854
+  ],
+  "fit": {
+    "fit_rel_l2_to_residual_estimate": 0.7135347272358341,
+    "fit_samples": 1363.0
+  },
+  "llm_response": {
+    "confidence": 0.8,
+    "reason": "The residual samples show a strong negative trend in the middle of the spatial domain (around x=0.333) that shifts and changes amplitude over time. The 'gauss_x_050' term captures the general spatial localization of this feature, and the time-dependent terms 't', 't2', and 'cos_pi_t' help to model the observed temporal evolution and oscillations.",
+    "selected_terms": [
+      "gauss_x_050",
+      "t",
+      "t2",
+      "cos_pi_t"
+    ]
+  },
+  "model_requested": "google/gemini-2.5-flash-lite",
+  "model_returned": "google/gemini-2.5-flash-lite",
+  "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/HFXTW_0004.npz",
+  "q_hat_range": [
+    -1.0138640307497782,
+    7.307079805324078
+  ],
+  "selected_terms": [
+    "gauss_x_050",
+    "t",
+    "t2",
+    "cos_pi_t"
+  ]
+}

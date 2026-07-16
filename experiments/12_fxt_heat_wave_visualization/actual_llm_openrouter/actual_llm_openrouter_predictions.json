@@ -1,0 +1,380 @@
+{
+  "arm": "actual_llm_openrouter",
+  "case_ids": [
+    "HFXTW_0001",
+    "HFXTW_0002",
+    "HFXTW_0003",
+    "HFXTW_0004",
+    "WFXTW_0001",
+    "WFXTW_0002",
+    "WFXTW_0003",
+    "WFXTW_0004"
+  ],
+  "created_at": "2026-07-16T21:20:24.692040Z",
+  "model": "google/gemini-2.5-flash-lite",
+  "notes": "Actual OpenRouter LLM calls selected basis terms from observed residual samples; coefficients fitted locally without true f/source-family prompt leakage.",
+  "results": [
+    {
+      "arm": "actual_llm_openrouter",
+      "case_id": "HFXTW_0001",
+      "coefficients": [
+        0.8466112177190488,
+        -1.2222554541122386,
+        1.0333159433478287,
+        -0.00643899108739832,
+        -0.06164975476514888,
+        0.03656392038344629,
+        0.04948599227844392
+      ],
+      "equation_kind": "heat",
+      "f_hat_range": [
+        -1.2286657053954315,
+        1.2748376525868015
+      ],
+      "fit": {
+        "fit_rel_l2_to_residual_estimate": 0.6403810719650742,
+        "fit_samples": 1363.0
+      },
+      "llm_response": {
+        "confidence": 0.9,
+        "reason": "The residual samples show a strong oscillatory behavior in space, particularly at t=0, with peaks and troughs that align well with sinusoidal functions of x. The amplitude of these oscillations appears to grow with time, and there are also some localized features that suggest Gaussian terms might be beneficial. The presence of large positive and negative values indicates the need for terms that can capture significant variations.",
+        "selected_terms": [
+          "sin_pi_x",
+          "cos_pi_x",
+          "sin_2pi_x",
+          "cos_2pi_x",
+          "gauss_x_050",
+          "gauss_t_040",
+          "gauss_t_080"
+        ]
+      },
+      "model_requested": "google/gemini-2.5-flash-lite",
+      "model_returned": "google/gemini-2.5-flash-lite",
+      "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/HFXTW_0001.npz",
+      "q_hat_range": [
+        -1.0620829838879324,
+        1.1019949300174485
+      ],
+      "selected_terms": [
+        "sin_pi_x",
+        "cos_pi_x",
+        "sin_2pi_x",
+        "cos_2pi_x",
+        "gauss_x_050",
+        "gauss_t_040",
+        "gauss_t_080"
+      ]
+    },
+    {
+      "arm": "actual_llm_openrouter",
+      "case_id": "HFXTW_0002",
+      "coefficients": [
+        -0.2533633391898878,
+        1.3997867065893042,
+        -1.176529755805103,
+        0.0002101010807044392,
+        9.311817336246177e-05
+      ],
+      "equation_kind": "heat",
+      "f_hat_range": [
+        -1.3995765483874214,
+        1.3999968647911867
+      ],
+      "fit": {
+        "fit_rel_l2_to_residual_estimate": 0.8942160530549228,
+        "fit_samples": 1363.0
+      },
+      "llm_response": {
+        "confidence": 0.8,
+        "reason": "The residual samples show significant oscillations in space and time, particularly around x=0.333 and x=0.666, and also exhibit localized bumps. The terms `sin_pi_x`, `cos_pi_x`, `sin_2pi_x`, `cos_2pi_x` capture the spatial oscillations. The `gauss_x_050` term accounts for a localized feature around the center of the spatial domain. The time dependence is less clear from these samples alone, but the overall pattern suggests a combination of oscillatory and localized behavior. The selected terms aim to capture these dominant features.",
+        "selected_terms": [
+          "sin_pi_x",
+          "cos_pi_x",
+          "sin_2pi_x",
+          "cos_2pi_x",
+          "gauss_x_050"
+        ]
+      },
+      "model_requested": "google/gemini-2.5-flash-lite",
+      "model_returned": "google/gemini-2.5-flash-lite",
+      "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/HFXTW_0002.npz",
+      "q_hat_range": [
+        -1.6514480787691845,
+        1.6519440364345748
+      ],
+      "selected_terms": [
+        "sin_pi_x",
+        "cos_pi_x",
+        "sin_2pi_x",
+        "cos_2pi_x",
+        "gauss_x_050"
+      ]
+    },
+    {
+      "arm": "actual_llm_openrouter",
+      "case_id": "HFXTW_0003",
+      "coefficients": [
+        0.31734786387869957,
+        1.9365363688030035,
+        -0.002859142520295245,
+        -0.1613490631666266
+      ],
+      "equation_kind": "heat",
+      "f_hat_range": [
+        -2.100744574489925,
+        1.8029013193481584
+      ],
+      "fit": {
+        "fit_rel_l2_to_residual_estimate": 0.5949140537050582,
+        "fit_samples": 1363.0
+      },
+      "llm_response": {
+        "confidence": 0.9,
+        "reason": "The residual samples show a strong oscillatory behavior in space, particularly at t=0. The peaks and troughs suggest sinusoidal components. The overall trend also indicates a time-dependent component. The `sin_pi_x` and `cos_pi_x` terms capture the spatial oscillations, and the `sin_pi_t` term captures the time evolution. The `const` term accounts for any baseline offset.",
+        "selected_terms": [
+          "sin_pi_x",
+          "cos_pi_x",
+          "sin_pi_t",
+          "const"
+        ]
+      },
+      "model_requested": "google/gemini-2.5-flash-lite",
+      "model_returned": "google/gemini-2.5-flash-lite",
+      "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/HFXTW_0003.npz",
+      "q_hat_range": [
+        -1.9907210842092544,
+        1.70847694325071
+      ],
+      "selected_terms": [
+        "sin_pi_x",
+        "cos_pi_x",
+        "sin_pi_t",
+        "const"
+      ]
+    },
+    {
+      "arm": "actual_llm_openrouter",
+      "case_id": "HFXTW_0004",
+      "coefficients": [
+        0.16318828668706045,
+        -4.245356993554742,
+        5.062685344596353,
+        0.040837571335645896
+      ],
+      "equation_kind": "heat",
+      "f_hat_range": [
+        -0.8801957361338973,
+        6.343711082717854
+      ],
+      "fit": {
+        "fit_rel_l2_to_residual_estimate": 0.7135347272358341,
+        "fit_samples": 1363.0
+      },
+      "llm_response": {
+        "confidence": 0.8,
+        "reason": "The residual samples show a strong negative trend in the middle of the spatial domain (around x=0.333) that shifts and changes amplitude over time. The 'gauss_x_050' term captures the general spatial localization of this feature, and the time-dependent terms 't', 't2', and 'cos_pi_t' help to model the observed temporal evolution and oscillations.",
+        "selected_terms": [
+          "gauss_x_050",
+          "t",
+          "t2",
+          "cos_pi_t"
+        ]
+      },
+      "model_requested": "google/gemini-2.5-flash-lite",
+      "model_returned": "google/gemini-2.5-flash-lite",
+      "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/HFXTW_0004.npz",
+      "q_hat_range": [
+        -1.0138640307497782,
+        7.307079805324078
+      ],
+      "selected_terms": [
+        "gauss_x_050",
+        "t",
+        "t2",
+        "cos_pi_t"
+      ]
+    },
+    {
+      "arm": "actual_llm_openrouter",
+      "case_id": "WFXTW_0001",
+      "coefficients": [
+        0.40515674025492093,
+        0.004355005536785241,
+        -0.07804331713185798,
+        0.2218549005192218
+      ],
+      "equation_kind": "wave",
+      "f_hat_range": [
+        -0.2394682656387417,
+        0.6270116407741427
+      ],
+      "fit": {
+        "fit_rel_l2_to_residual_estimate": 0.3850901286401316,
+        "fit_samples": 1363.0
+      },
+      "llm_response": {
+        "confidence": 0.9,
+        "reason": "The residual samples show a clear oscillatory pattern in space, particularly at t=0. The peaks at x=0.333 and x=0.666 suggest a spatial frequency related to sin(pi*x) or cos(pi*x). The values are positive and negative, indicating a sinusoidal behavior. The time evolution shows a decay and then a resurgence of these oscillations, but the dominant feature is the spatial oscillation. The 'gauss' terms are less likely given the smooth, continuous nature of the oscillations. The 'tx' and 't2', 'x2' terms are also less likely to capture this specific oscillatory behavior.",
+        "selected_terms": [
+          "sin_pi_x",
+          "cos_pi_x",
+          "sin_pi_t",
+          "cos_pi_t"
+        ]
+      },
+      "model_requested": "google/gemini-2.5-flash-lite",
+      "model_returned": "google/gemini-2.5-flash-lite",
+      "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/WFXTW_0001.npz",
+      "q_hat_range": [
+        -0.19479051597342575,
+        0.510029672207139
+      ],
+      "selected_terms": [
+        "sin_pi_x",
+        "cos_pi_x",
+        "sin_pi_t",
+        "cos_pi_t"
+      ]
+    },
+    {
+      "arm": "actual_llm_openrouter",
+      "case_id": "WFXTW_0002",
+      "coefficients": [
+        -1.199405048923013,
+        0.5203475041130909,
+        -2.4815317404501887,
+        0.23911997610571323
+      ],
+      "equation_kind": "wave",
+      "f_hat_range": [
+        -1.3079344006708198,
+        0.8982762034327367
+      ],
+      "fit": {
+        "fit_rel_l2_to_residual_estimate": 0.8866929123648797,
+        "fit_samples": 1363.0
+      },
+      "llm_response": {
+        "confidence": 0.8,
+        "reason": "The residual samples show a clear oscillatory pattern in time and space, with a dominant frequency. The `sin_pi_x_cos_pi_t` term captures this behavior well. Additionally, there are localized features, particularly around x=0.333 and t=0.4, which are suggested by the `gauss_x_025_t_040` and `gauss_x_050_t_080` terms. The negative mean residual suggests a slight overall offset that might be captured by `const` or implicitly by the other terms.",
+        "selected_terms": [
+          "sin_pi_x_cos_pi_t",
+          "gauss_x_025_t_040",
+          "gauss_x_050_t_080",
+          "const"
+        ]
+      },
+      "model_requested": "google/gemini-2.5-flash-lite",
+      "model_returned": "google/gemini-2.5-flash-lite",
+      "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/WFXTW_0002.npz",
+      "q_hat_range": [
+        -1.5403593400727076,
+        1.0579033162618898
+      ],
+      "selected_terms": [
+        "sin_pi_x_cos_pi_t",
+        "gauss_x_025_t_040",
+        "gauss_x_050_t_080",
+        "const"
+      ]
+    },
+    {
+      "arm": "actual_llm_openrouter",
+      "case_id": "WFXTW_0003",
+      "coefficients": [
+        0.4080351427194832,
+        0.0608639953935604,
+        0.10680480337863661,
+        -0.37578456120004966,
+        -1.258549769938333,
+        -1.579116928892278,
+        -0.5663904999671732,
+        0.8515729293058376,
+        0.12017320315542386
+      ],
+      "equation_kind": "wave",
+      "f_hat_range": [
+        -1.0919345604481907,
+        0.3606297281899736
+      ],
+      "fit": {
+        "fit_rel_l2_to_residual_estimate": 0.45377693181153356,
+        "fit_samples": 1363.0
+      },
+      "llm_response": {
+        "confidence": 0.8,
+        "reason": "The residual samples show strong oscillatory behavior in time and space, particularly around x=0.333 and x=0.666. The negative values at t=0.1 and t=0.2 suggest a dampening effect or a phase shift. The localized bumps in the residual at t=0.4 and t=0.7, especially around x=0.333, indicate the need for localized terms. The combination of oscillatory and localized features points to terms like sin/cos and Gaussians.",
+        "selected_terms": [
+          "sin_pi_x",
+          "cos_pi_x",
+          "sin_2pi_x",
+          "cos_2pi_x",
+          "gauss_x_025",
+          "gauss_x_050",
+          "gauss_x_075",
+          "gauss_t_040",
+          "gauss_t_080"
+        ]
+      },
+      "model_requested": "google/gemini-2.5-flash-lite",
+      "model_returned": "google/gemini-2.5-flash-lite",
+      "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/WFXTW_0003.npz",
+      "q_hat_range": [
+        -1.1809629731144011,
+        0.3900328567509215
+      ],
+      "selected_terms": [
+        "sin_pi_x",
+        "cos_pi_x",
+        "sin_2pi_x",
+        "cos_2pi_x",
+        "gauss_x_025",
+        "gauss_x_050",
+        "gauss_x_075",
+        "gauss_t_040",
+        "gauss_t_080"
+      ]
+    },
+    {
+      "arm": "actual_llm_openrouter",
+      "case_id": "WFXTW_0004",
+      "coefficients": [
+        0.24960881488983602,
+        -0.17240192782503524,
+        -0.6118276290584356
+      ],
+      "equation_kind": "wave",
+      "f_hat_range": [
+        -0.5346207419936349,
+        0.8614364439482716
+      ],
+      "fit": {
+        "fit_rel_l2_to_residual_estimate": 0.8085654467840359,
+        "fit_samples": 1363.0
+      },
+      "llm_response": {
+        "confidence": 0.8,
+        "reason": "The residual samples show a clear oscillatory behavior in time and space, particularly evident at t=0.0 and x=0.66667, and also at t=0.7 and x=0.33333. The terms 'sin_pi_x' and 'cos_pi_t' capture this oscillatory nature. The 'const' term accounts for the non-zero mean residual.",
+        "selected_terms": [
+          "const",
+          "sin_pi_x",
+          "cos_pi_t"
+        ]
+      },
+      "model_requested": "google/gemini-2.5-flash-lite",
+      "model_returned": "google/gemini-2.5-flash-lite",
+      "prediction_path": "experiments/11_fxt_heat_wave_100_experiments/results_v1/per_case_predictions/WFXTW_0004.npz",
+      "q_hat_range": [
+        -0.641528492481119,
+        1.0336973107208964
+      ],
+      "selected_terms": [
+        "const",
+        "sin_pi_x",
+        "cos_pi_t"
+      ]
+    }
+  ],
+  "results_root": "experiments/11_fxt_heat_wave_100_experiments/results_v1",
+  "suite_root": "experiments/10_strict_fxt_heat_wave_100_benchmark/suite_v1"
+}

@@ -1,0 +1,42 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "```json\n{\n  \"confidence\": 0.8,\n  \"reason\": \"The residual samples show a strong negative trend in the middle of the spatial domain (around x=0.333) that shifts and changes amplitude over time. The 'gauss_x_050' term captures the general spatial localization of this feature, and the time-dependent terms 't', 't2', and 'cos_pi_t' help to model the observed temporal evolution and oscillations.\",\n  \"selected_terms\": [\n    \"gauss_x_050\",\n    \"t\",\n    \"t2\",\n    \"cos_pi_t\"\n  ]\n}\n```",
+        "reasoning": null,
+        "refusal": null,
+        "role": "assistant"
+      },
+      "native_finish_reason": "STOP"
+    }
+  ],
+  "created": 1784236815,
+  "id": "gen-1784236815-fkj8RYFz6VGtwoVqywfZ",
+  "model": "google/gemini-2.5-flash-lite",
+  "usage": {
+    "completion_tokens": 152,
+    "completion_tokens_details": {
+      "audio_tokens": 0,
+      "image_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    "cost": 0.0003679,
+    "cost_details": {
+      "upstream_inference_completions_cost": 6.08e-05,
+      "upstream_inference_cost": 0.0003679,
+      "upstream_inference_prompt_cost": 0.0003071
+    },
+    "is_byok": false,
+    "prompt_tokens": 3071,
+    "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cache_write_tokens": 0,
+      "cached_tokens": 0,
+      "video_tokens": 0
+    },
+    "total_tokens": 3223
+  }
+}
