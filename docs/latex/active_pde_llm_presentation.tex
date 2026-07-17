@@ -1,0 +1,412 @@
+\documentclass[aspectratio=169]{beamer}
+\nofiles
+\usepackage[utf8]{inputenc}
+\usepackage{kotex}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, calc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\definecolor{CAUblue}{RGB}{33,85,164}
+\definecolor{DeepBlue}{RGB}{20,60,130}
+\definecolor{LightBlue}{RGB}{232,241,252}
+\definecolor{LightGreen}{RGB}{232,248,238}
+\definecolor{LightRed}{RGB}{255,238,238}
+\definecolor{LightYellow}{RGB}{255,248,220}
+\definecolor{DarkGreen}{RGB}{25,120,60}
+\definecolor{DarkRed}{RGB}{170,55,55}
+
+\setbeamercolor{structure}{fg=CAUblue}
+\setbeamercolor{palette primary}{bg=CAUblue, fg=white}
+\setbeamercolor{palette secondary}{bg=CAUblue, fg=white}
+\setbeamercolor{palette tertiary}{bg=CAUblue, fg=white}
+\setbeamercolor{palette quaternary}{bg=CAUblue, fg=white}
+\setbeamercolor{titlelike}{bg=CAUblue, fg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hfill\usebeamerfont{page number in head/foot}\insertframenumber\hspace{1em}\vspace{0.6em}%
+}
+
+\graphicspath{{../assets/benchmark_six_panel_visualization/}}
+
+\newcommand{\good}{\textcolor{DarkGreen}{\textbf{좋음}}}
+\newcommand{\weak}{\textcolor{DarkRed}{\textbf{약함}}}
+\newcommand{\role}[1]{\textcolor{CAUblue}{\textbf{#1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title[ActivePDE-LLM]{ActivePDE-LLM}
+\subtitle{LLM-Guided Active Sensing for PDE Source Identification}
+\author{PDE\_SR Research Planning}
+\institute{Sparse Sensors \(\rightarrow\) Hidden Source Discovery}
+\date{2026년 7월 17일}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{문제의식: 지금 LLM 사용은 조금 어색하다}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{현재 설정}
+\begin{itemize}
+    \item 전체 field \(u(x,t)\)를 거의 다 봄
+    \item 숨겨진 source \(f(x,t)\)를 복원
+    \item LLM은 basis term을 고르고, 계수는 least-squares가 맞춤
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{alertblock}{약한 지점}
+\begin{itemize}
+    \item LLM이 직접 PDE를 푸는 것은 아님
+    \item dense numerical field 예측은 LLM의 강점이 아님
+    \item ``LLM이 왜 꼭 필요한가?''가 약함
+\end{itemize}
+\end{alertblock}
+\end{column}
+\end{columns}
+
+\vspace{0.8em}
+\centering
+\Large\textbf{방향 전환: LLM을 predictor가 아니라 scientific agent로 사용한다.}
+\end{frame}
+
+\begin{frame}{새 연구 주제}
+\centering
+\Large
+\textbf{LLM-Guided Active Sensing for PDE Source Identification}
+
+\vspace{1.2em}
+\normalsize
+\begin{block}{한 줄 정의}
+적은 sensor 관측값만 가지고 PDE 안의 숨겨진 source \(f(x,t)\)를 찾기 위해,\newline
+LLM agent가 \textbf{다음에 어디를 측정할지}와 \textbf{어떤 source 가설을 시험할지}를 결정한다.
+\end{block}
+
+\vspace{0.8em}
+\begin{exampleblock}{핵심 변화}
+\textbf{Full field inverse problem} \(\rightarrow\) \textbf{Sparse active inverse problem}
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{수학적 문제 정의}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Known PDE}
+Heat:
+\[
+    u_t = \alpha u_{xx} + \beta u + \gamma f(x,t)
+\]
+Wave:
+\[
+    u_{tt} = \alpha u_{xx} + \beta u + \gamma f(x,t)
+\]
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Sparse observations}
+\[
+\mathcal{D}_k = \{(x_i,t_i,u(x_i,t_i))\}_{i=1}^{k}
+\]
+\[
+\hat f = \arg\min_f \sum_{(x_i,t_i)\in\mathcal{D}_k}
+\left|U_f(x_i,t_i)-u_i\right|^2
+\]
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.5em}
+\begin{alertblock}{Active sensing objective}
+관측 budget \(B\) 안에서 다음 query point \((x_{k+1},t_{k+1})\)를 고르며, 최종 \(\hat f\)의 error를 최소화한다.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{역할 분담: LLM이 할 일과 solver가 할 일}
+\begin{table}
+\centering
+\begin{tabular}{p{0.28\textwidth}p{0.31\textwidth}p{0.31\textwidth}}
+\toprule
+구성요소 & 역할 & 산출물 \\
+\midrule
+\role{LLM agent} & source family 가설, 다음 측정 위치, 결과 해석 & candidate terms, query plan, report \\
+\role{Numerical solver} & 후보 \(f\)로 PDE forward solve & \(\hat u = U_{\hat f}\) \\
+\role{Optimizer} & 후보 basis의 계수/위치/폭 조정 & fitted \(\hat f\) \\
+\role{Evaluator} & 관측값과 simulation 비교 & residual, uncertainty, metrics \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.7em}
+\centering
+\Large
+\textbf{LLM = hypothesis generator + experiment planner}\newline
+\textbf{Solver = physics validator}
+\end{frame}
+
+\begin{frame}{반복 루프: Hypothesize \(\rightarrow\) Simulate \(\rightarrow\) Query \(\rightarrow\) Refine}
+\centering
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.0cm,
+    box/.style={draw=CAUblue, rounded corners, thick, fill=LightBlue, minimum width=3.1cm, minimum height=1.0cm, align=center},
+    greenbox/.style={draw=DarkGreen, rounded corners, thick, fill=LightGreen, minimum width=3.1cm, minimum height=1.0cm, align=center},
+    redbox/.style={draw=DarkRed, rounded corners, thick, fill=LightRed, minimum width=3.1cm, minimum height=1.0cm, align=center},
+    arrow/.style={-{Latex[length=3mm]}, thick}
+]
+\node[box] (obs) {Sparse sensor data\\\(\mathcal{D}_k\)};
+\node[greenbox, right=of obs] (llm) {LLM proposes\\source hypotheses};
+\node[box, right=of llm] (fit) {Fit candidates\\\(\hat f_1,\ldots,\hat f_m\)};
+\node[box, below=of fit] (solve) {Forward solve\\\(\hat u_j=U_{\hat f_j}\)};
+\node[redbox, left=of solve] (compare) {Compare with data\\residual / disagreement};
+\node[greenbox, left=of compare] (query) {Choose next sensors\\\((x,t)\) queries};
+
+\draw[arrow] (obs) -- (llm);
+\draw[arrow] (llm) -- (fit);
+\draw[arrow] (fit) -- (solve);
+\draw[arrow] (solve) -- (compare);
+\draw[arrow] (compare) -- (query);
+\draw[arrow] (query) -- (obs);
+\end{tikzpicture}
+
+\vspace{0.8em}
+\begin{block}{핵심 아이디어}
+후보 source들이 가장 다르게 예측하는 위치, 또는 residual이 큰 위치를 추가 측정한다.
+\end{block}
+\end{frame}
+
+\begin{frame}{예시 시나리오}
+\begin{enumerate}
+    \item 초기 sensor 10개만 제공한다.
+    \item LLM이 첫 가설을 제안한다.
+\end{enumerate}
+
+\begin{exampleblock}{Round 1 hypothesis}
+\[
+    f_1(x,t) = A\exp\left(-\frac{(x-0.60)^2}{s_x}-\frac{(t-0.40)^2}{s_t}\right)
+\]
+\end{exampleblock}
+
+\begin{enumerate}
+\setcounter{enumi}{2}
+    \item Solver가 \(f_1\)로 PDE를 풀고 관측값과 비교한다.
+    \item \((x=0.80,t=0.55)\) 근처 residual이 크면, LLM이 두 번째 source 가능성을 제안한다.
+\end{enumerate}
+
+\begin{exampleblock}{Refined hypothesis}
+\[
+    f_2(x,t)=A_1G(x,t;0.60,0.40)+A_2G(x,t;0.82,0.55)
+\]
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{현재 benchmark와 연결}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{이미 있는 자산}
+\begin{itemize}
+    \item Heat/Wave \(f(x,t)\) 100-case suite
+    \item Ground truth \(u_{ground}\), \(u_{zero}\), \(f\)
+    \item Actual LLM-guided arm
+    \item Six-panel diagnostic figures
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{바꿀 점}
+\begin{itemize}
+    \item 전체 \(u(x,t)\)를 입력으로 주지 않는다
+    \item sparse sensor만 공개한다
+    \item LLM이 query point를 선택한다
+    \item query budget별 성능을 본다
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.1em}
+\centering
+\includegraphics[width=0.40\textwidth]{HFXTW_0003_six_panel.png}
+\end{frame}
+
+\begin{frame}{MVP 실험 설계}
+\begin{block}{최소 실험 범위}
+\begin{itemize}
+    \item PDE: 1D heat equation부터 시작
+    \item Cases: 20개 synthetic benchmark
+    \item Source families: localized Gaussian, Fourier, mixed
+    \item Observation: clean sparse sensors
+    \item Budget: 초기 10개 + 5 rounds \(\times\) 5 queries = 총 35개
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{MVP 질문}
+LLM-guided active sensing은 random/uniform sensing보다 적은 측정으로 \(f(x,t)\)를 더 잘 복원하는가?
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Baselines}
+\begin{table}
+\centering
+\begin{tabular}{p{0.24\textwidth}p{0.62\textwidth}}
+\toprule
+Baseline & 의미 \\
+\midrule
+Random sensing & 무작위로 다음 sensor 위치 선택 \\
+Uniform sensing & 고정된 균등 grid에서 측정 \\
+Residual-greedy & 현재 best model의 residual이 클 것 같은 위치 선택 \\
+Uncertainty sensing & 후보 model들의 disagreement가 큰 위치 선택 \\
+No-LLM library search & LLM 없이 모든 basis library를 기계적으로 탐색 \\
+LLM-guided active sensing & LLM이 source hypothesis와 query strategy를 조정 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+
+\begin{frame}{Metrics}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.50\textwidth}
+\begin{block}{Source error}
+\[
+E_f = \frac{\|f-\hat f\|_2}{\|f\|_2}
+\]
+\end{block}
+\begin{block}{Solution error}
+\[
+E_u = \frac{\|u-U_{\hat f}\|_2}{\|u\|_2}
+\]
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{Localization error}
+\[
+E_{loc}=|x^*-\hat x|+|t^*-\hat t|
+\]
+\end{block}
+\begin{block}{Measurement efficiency}
+같은 error에 도달하는 데 필요한 sensor 수
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.7em}
+\centering
+\Large
+\textbf{핵심 그래프: sensor budget 대비 error curve}
+\end{frame}
+
+\begin{frame}{LLM prompt / output design}
+\begin{block}{LLM input}
+\begin{itemize}
+    \item PDE type and parameters: \(\alpha,\beta,\gamma\)
+    \item Current sensor table: \((x,t,u)\)
+    \item Current fitted hypotheses and residual summary
+    \item Allowed source primitives: Gaussian, Fourier, polynomial, mixed
+\end{itemize}
+\end{block}
+
+\begin{block}{LLM output: structured JSON}
+\begin{itemize}
+    \item selected source family
+    \item basis terms to add/remove
+    \item next query points \((x,t)\)
+    \item short reason and uncertainty
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{왜 이 방향이 더 실용적인가?}
+\begin{columns}[T,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\begin{exampleblock}{실제 응용과 맞음}
+\begin{itemize}
+    \item thermal anomaly / heat leak
+    \item acoustic or vibration source localization
+    \item pollution source tracking
+    \item sparse sensor deployment
+\end{itemize}
+\end{exampleblock}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{exampleblock}{LLM 역할이 자연스러움}
+\begin{itemize}
+    \item dense 숫자 field 생성 X
+    \item scientific hypothesis 생성 O
+    \item next experiment 설계 O
+    \item 결과 설명 O
+\end{itemize}
+\end{exampleblock}
+\end{column}
+\end{columns}
+
+\vspace{0.8em}
+\centering
+\Large
+\textbf{LLM은 계산기가 아니라 실험 설계자다.}
+\end{frame}
+
+\begin{frame}{예상 contribution}
+\begin{enumerate}
+    \item \textbf{Problem reframing}\newline
+    LLM을 PDE predictor가 아니라 active inverse modeling agent로 정의한다.
+
+    \vspace{0.5em}
+    \item \textbf{Algorithm}\newline
+    Hypothesis generation, PDE simulation, residual/disagreement analysis, active query를 결합한다.
+
+    \vspace{0.5em}
+    \item \textbf{Benchmark}\newline
+    Heat/Wave source identification benchmark를 sparse active sensing setting으로 확장한다.
+
+    \vspace{0.5em}
+    \item \textbf{Evaluation}\newline
+    Random/uniform/residual/uncertainty baseline 대비 sensor efficiency를 비교한다.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{구현 로드맵}
+\begin{table}
+\centering
+\begin{tabular}{p{0.16\textwidth}p{0.68\textwidth}}
+\toprule
+단계 & 작업 \\
+\midrule
+1 & 기존 100-case suite에서 sparse sensor sampler 만들기 \\
+2 & candidate source library와 coefficient fitting 모듈 정리 \\
+3 & random / uniform / residual baseline 구현 \\
+4 & LLM JSON agent: hypothesis + next-query 제안 구현 \\
+5 & budget별 \(E_f\), \(E_u\), localization error 평가 \\
+6 & heat MVP 성공 후 wave/noise/OOD로 확장 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+
+\begin{frame}{발표용 핵심 메시지}
+\centering
+\Large
+\textbf{우리는 LLM으로 PDE field를 직접 맞히려 하지 않는다.}
+
+\vspace{1.0em}
+\normalsize
+대신 LLM을 \textbf{active scientific agent}로 사용한다.
+
+\vspace{0.8em}
+\begin{block}{Takeaway}
+Sparse sensor data를 보고 source 가설을 만들고, 그 가설들을 가장 잘 구분할 수 있는 다음 측정 위치를 선택한다. Numerical solver는 물리 계산을 담당하고, LLM은 가설 생성과 실험 설계를 담당한다.
+\end{block}
+
+\vspace{0.5em}
+\Large
+\textbf{Sparse sensors \(\rightarrow\) Active queries \(\rightarrow\) Hidden source discovery}
+\end{frame}
+
+\end{document}
